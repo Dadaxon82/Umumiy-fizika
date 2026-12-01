@@ -6,7 +6,8 @@ L = []
 L.append(dict(
  n=25, short="Atom tuzilishi", sim="bohr", refs=[1, 2, 3, 4, 5], intl=["krane", "openstax3", "atkins"], tn=["TN5", "TN10"],
  phet=[("Models of the Hydrogen Atom", "models-of-the-hydrogen-atom"), ("Rutherford Scattering", "rutherford-scattering")],
- sim3d={"default": "atom", "poster": "img/yadro3d-atom.webp", "scenes": [("atom", "01 · Atomdan yadroga"), ("tarkib", "02 · Yadro tarkibi")]},
+ sim3d={"solo": "atom", "title": "3D model: atomdan yadroga",
+        "text": "Atom — deyarli bo‘sh fazo: markazdagi yadro atomdan 10 ming – 100 ming marta kichik, ammo atom massasining deyarli hammasi unda to‘plangan. Modelni sichqoncha bilan aylantiring; o‘ng paneldagi «Atomdan yadroga sho‘ng‘ish» tugmasi kamerani yadro ichiga — protonlar va neytronlar orasiga olib kiradi."},
  title="Atom tuzilishi. Tomson va Rezerford modellari. Vodorod atomi spektri. Bor postulatlari va vodorod atomi nazariyasi",
  goal="Atom tuzilishi haqidagi tasavvurlarning rivojlanishini (Tomson modeli, Rezerford tajribasi, yadro modeli), vodorod atomining chiziqli spektri va Ridberg formulasini, Bor postulatlari va vodorod atomi uchun Bor nazariyasini hamda Frank–Gers tajribasini o‘rganish.",
  outcomes=["Tomson va Rezerford modellarini tajriba natijalari asosida taqqoslaydi;", "Ridberg formulasi bo‘yicha vodorod spektral chiziqlari to‘lqin uzunligini hisoblaydi va seriyalarni farqlaydi;", "Bor postulatlaridan orbita radiusi, tezligi va energetik sathlarni hisoblaydi;", "Bor nazariyasining yutuqlari va cheklovlarini, kvant mexanikasiga o‘tish zaruriyatini tushuntiradi."],
@@ -29,7 +30,7 @@ $$r_n=a_0n^2,\quad a_0=0{,}529\cdot10^{-10}\ \text{m};\qquad E_n=-\frac{m_ee^4}{
            r"\(\frac1\lambda=1{,}097\cdot10^7\left(\frac14-\frac19\right)=1{,}524\cdot10^6\) m⁻¹ \(\Rightarrow\lambda=656\) nm (qizil H\(_\alpha\) chizig‘i). \(E=13{,}6\,(1/4-1/9)=1{,}89\) eV."),
           ("Bor orbitasi", r"Vodorod atomining asosiy holatida elektron orbitasi radiusi va tezligini toping.",
            r"\(r_1=a_0=0{,}529\cdot10^{-10}\) m. \(m_evr=\hbar\Rightarrow v=\frac{\hbar}{m_ea_0}=\frac{1{,}055\cdot10^{-34}}{9{,}11\cdot10^{-31}\cdot0{,}529\cdot10^{-10}}=2{,}19\cdot10^6\) m/s \(\approx c/137\).")],
- simtask=["3 → 2 o‘tishni tanlang va to‘lqin uzunligini 1-misol bilan solishtiring; spektrdagi chiziq rangini ayting.", "Balmer seriyasining ko‘rinadigan chiziqlarini (n_yu = 3…6) toping va jadvalga yozing.", "Layman va Pashen seriyalari nima uchun ko‘zga ko‘rinmaydi? Spektr shkalasidan tushuntiring.", "3D sayohat («01 · Atomdan yadroga»): «Atomdan yadroga sho‘ng‘ish» tugmasini bosing va masshtab jadvalidagi qiymatlarni (atom ~10⁻¹⁰ m, yadro ~10⁻¹⁴ m) kuzatilgan manzara bilan solishtiring."],
+ simtask=["3 → 2 o‘tishni tanlang va to‘lqin uzunligini 1-misol bilan solishtiring; spektrdagi chiziq rangini ayting.", "Balmer seriyasining ko‘rinadigan chiziqlarini (n_yu = 3…6) toping va jadvalga yozing.", "Layman va Pashen seriyalari nima uchun ko‘zga ko‘rinmaydi? Spektr shkalasidan tushuntiring.", "3D modelda «Atomdan yadroga sho‘ng‘ish» tugmasini bosing va o‘ng paneldagi masshtab jadvalidagi qiymatlarni (atom ~10⁻¹⁰ m, yadro ~10⁻¹⁴ m) kuzatilgan manzara bilan solishtiring."],
  mistakes=[("“Elektron atomda sayyora kabi aniq orbita bo‘ylab aylanadi.”", "Bu Bor modelining soddalashtirilgan tasviri; kvant mexanikasida elektron holati ehtimollik bulutlari (orbitallar) bilan tavsiflanadi."),
            ("“Atom istalgan energiyali fotonni yutadi.”", "Atom faqat sathlar farqiga teng energiyali fotonlarni yutadi (rezonans yutilish)."),
            ("“Yadro atom hajmining katta qismini egallaydi.”", "Yadro o‘lchami atomnikidan 10⁴–10⁵ marta kichik; atom asosan bo‘shliqdan iborat.")],

@@ -118,6 +118,12 @@ def sim3d_block(L):
     c = L.get("sim3d")
     if not c:
         return ""
+    if c.get("solo"):  # M25: faqat bitta sahna va uning o'ng paneli, sahifa o'sha joyga yetganda o'zi yuklanadi
+        s = c["solo"]
+        return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
+                f'<div class="sim3d-stage"><iframe src="yadro-modellari.html?embed=1&amp;solo={s}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
+                '<p class="muted" style="font-size:.85rem">Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; chap yuqoridagi tugma modelni to‘liq ekranda ochadi. '
+                'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.</p></div>')
     n, d = L["n"], c["default"]
     chips = "".join(f'<button type="button" class="chip sim3d-scene{" on" if k == d else ""}" data-scene="{k}">{t}</button>' for k, t in c["scenes"])
     return (f'<div class="sim3d" data-scene="{d}" data-from="lecture{n}.html"><h3>3D ilmiy sayohat: atom yadrosining modellari</h3><p>{SIM3D_TXT}</p>'
