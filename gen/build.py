@@ -75,8 +75,17 @@ def plain_subs(html):
     return "".join(out)
 
 
+# Matndagi yalang'och "<" (masalan, "A < 20") teg deb o'qilmasligi uchun &lt; ga aylantiriladi (skriptlardan tashqari)
+SCRIPT_RE = re.compile(r"(<script\b.*?</script>|<style\b.*?</style>)", re.S)
+
+
+def esc_bare_lt(html):
+    parts = SCRIPT_RE.split(html)
+    return "".join(p if i % 2 else re.sub(r"<(?=[\s\d=])", "&lt;", p) for i, p in enumerate(parts))
+
+
 def write(name, html):
-    html = html_to_new(plain_subs(fix_math(html)))
+    html = html_to_new(plain_subs(esc_bare_lt(fix_math(html))))
     path = os.path.join(OUT, name)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
@@ -98,6 +107,26 @@ def shuffled_quiz(items, seed):
 def sims_of(x):
     s = x.get("sim")
     return [] if not s else ([s] if isinstance(s, str) else list(s))
+
+
+SIM3D_TXT = ("Atom yadrosi bo‘yicha 11 sahnali interaktiv 3D sayohat: har bir sahnada ma’ruza matni, o‘qituvchi rejimi, formulalar izohi va boshqaruvlar; "
+             "oxirida «Yadro laboratoriyasi» va «Nuclear Detective» o‘yini. Pastdagi tugmalar bilan kerakli sahnani tanlang.")
+
+
+def sim3d_block(L):
+    """M25–M27: yadro-modellari.html 3D simulyatsiyasi (poster bosilganda shu yerda yuklanadi, js/app.js)."""
+    c = L.get("sim3d")
+    if not c:
+        return ""
+    n, d = L["n"], c["default"]
+    chips = "".join(f'<button type="button" class="chip sim3d-scene{" on" if k == d else ""}" data-scene="{k}">{t}</button>' for k, t in c["scenes"])
+    return (f'<div class="sim3d" data-scene="{d}" data-from="lecture{n}.html"><h3>3D ilmiy sayohat: atom yadrosining modellari</h3><p>{SIM3D_TXT}</p>'
+            f'<div class="sim3d-stage"><button type="button" class="sim3d-poster" style="background-image:url(\'{c["poster"]}\')" aria-label="3D simulyatsiyani shu yerda ishga tushirish">'
+            '<span class="sim3d-play" aria-hidden="true">▶</span><span class="sim3d-cap">3D simulyatsiyani ishga tushirish</span></button></div>'
+            f'<div class="sim3d-scenes" role="group" aria-label="3D sahnalar">{chips}</div>'
+            f'<div class="sim3d-actions"><button type="button" class="secondary sim3d-fs">⛶ To‘liq ekranda</button><a class="secondary sim3d-open" href="yadro-modellari.html?from=lecture{n}.html#{d}" target="_blank" rel="noopener">↗ Alohida oynada ochish</a></div>'
+            '<p class="muted" style="font-size:.85rem">Simulyatsiya Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi; kompyuter, noutbuk va proyektor uchun mo‘ljallangan. '
+            'Sahna ichida: ← → — sahnalar, L — ma’ruza matni, T — o‘qituvchi rejimi, F — to‘liq ekran.</p></div>')
 
 
 def sim_block(sim, uid):
@@ -165,7 +194,7 @@ def lecture_page(L):
     phet = ""
     if L.get("phet"):
         phet = '<h3>Qo‘shimcha virtual laboratoriya (PhET, Kolorado universiteti)</h3>' + ul([f'<a href="https://phet.colorado.edu/en/simulations/{slug}" target="_blank" rel="noopener"><span lang="en">{name}</span></a>' for name, slug in L["phet"]])
-    S.append(sec("model", 5, "Interaktiv model" + (f": {SIMNAME[sims[0]]}" if len(sims) == 1 else "lar"), f'{simh}<h3>Model bilan topshiriqlar</h3>{ul(L["simtask"], True)}<p class="muted" style="font-size:.85rem">Modellar o‘quv maqsadida soddalashtirilgan (havo qarshiligi, issiqlik yo‘qotishlari va asbob xatoliklari hisobga olinmagan bo‘lishi mumkin). Ularni tajriba natijalari va nazariya bilan solishtiring.</p>{phet}'))
+    S.append(sec("model", 5, "Interaktiv model" + (f": {SIMNAME[sims[0]]}" if len(sims) == 1 else "lar"), f'{simh}{sim3d_block(L)}<h3>Model bilan topshiriqlar</h3>{ul(L["simtask"], True)}<p class="muted" style="font-size:.85rem">Modellar o‘quv maqsadida soddalashtirilgan (havo qarshiligi, issiqlik yo‘qotishlari va asbob xatoliklari hisobga olinmagan bo‘lishi mumkin). Ularni tajriba natijalari va nazariya bilan solishtiring.</p>{phet}'))
     S.append(sec("si", 6, "Sun’iy intellekt bilan ishlash topshirig‘i", f'<div class="callout ai"><b>Qoidalar</b>SI — tekshirilishi shart bo‘lgan yordamchi. Har bir formula va son darslik yoki mustaqil hisob bilan solishtiriladi. Baholanadigan ishda SI dan qanday foydalanilgani (prompt va tekshiruv) ilova qilinadi.</div>{prompt(f"ai-{n}", L["ai"])}<h3>Javobni tekshirish ro‘yxati</h3>{ul(["Birliklar va o‘lchamlilik to‘g‘rimi (SI)?", "Limit holatlar mantiqiymi (masalan, \\(m\\to0\\), \\(t\\to\\infty\\), \\(\\alpha\\to0\\))?", "Sonlar darslikdagi ishlangan misol bilan mos keladimi?", "Manba ko‘rsatilmagan qiymatlar “taxmin” deb belgilanganmi?"])}'))
     S.append(sec("xatolar", 7, "Tipik xato tushunchalar", table(["Noto‘g‘ri tasavvur", "To‘g‘ri tushuncha"], L["mistakes"])))
     S.append(sec("test", 8, f"Nazorat testi ({len(L['quiz'])} savol, o‘z-o‘zini tekshirish)", quiz(shuffled_quiz(L["quiz"], 1000 + n), f"m{n}") + '<p class="muted" style="font-size:.85rem;margin-top:.6rem">Bu test o‘z-o‘zini tekshirish uchun; rasmiy oraliq nazorat HEMIS’da o‘tkaziladi.</p>'))
@@ -297,7 +326,7 @@ def index_page():
 {sim_block("projectile", "i1")}<div style="margin-top:1.4rem">{sim_block("lens", "i2")}</div></div></section>
 <section id="ai-lab" class="section"><div class="container"><div class="section-head"><div class="eyebrow">SI integratsiyasi</div><h2>Prompt generatori</h2><p class="muted">Mavzu va rolni tanlang — tekshiruv qoidalari kiritilgan tayyor prompt hosil bo‘ladi.</p></div><div class="grid grid-2"><div class="card"><label class="control">Mavzu<select id="p-topic">{''.join(f'<option>{strip_tags(L["short"])}</option>' for L in LECT)}</select></label><label class="control" style="margin-top:.8rem">Daraja<select id="p-level"><option>Boshlang‘ich</option><option selected>O‘rta</option><option>Ilg‘or</option></select></label><label class="control" style="margin-top:.8rem">Rol<select id="p-role"><option value="student">talaba</option><option value="teacher">o‘qituvchi</option></select></label><button class="primary" id="gen-prompt" style="margin-top:1rem" type="button">Prompt yaratish</button></div><div class="card"><div class="prompt-box"><button class="secondary copy" type="button" data-copy="p-out">Nusxalash</button><pre id="p-out">Prompt shu yerda ko‘rinadi…</pre></div></div></div></div></section>
 <section id="hemis" class="section"><div class="container"><div class="card" style="border-left:4px solid #38bdf8"><div class="eyebrow">Rasmiy jarayonlar</div><h2>Baholash va topshiriqlarni topshirish — HEMIS’da</h2><p class="muted">Ushbu sayt ochiq o‘quv materiallari to‘plami bo‘lib, hisob yaratmaydi va baho qo‘ymaydi. Mustaqil ta’lim topshiriqlari (1-MT, 2-MT), oraliq nazorat testi (12-hafta) va yakuniy nazorat natijalari universitetning HEMIS axborot tizimida belgilangan tartibda yuritiladi.</p></div></div></section>
-<section id="muallif" class="section"><div class="container"><div class="card author-card"><div class="author-info"><div class="eyebrow">Muallif</div><h2>{AUTHOR_FULL}</h2><p class="author-role">Elektron darslik muallifi</p><p class="muted">Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi.</p><p class="muted">Fan dasturini tuzuvchilar: Meliqo‘ziyev Dadaqo‘zi Jo‘raqo‘ziyevich (PhD), Mirsultonov Ilhomjon Mirzaxakimovich (PhD). Taqrizchilar: N.X. Yo‘ldoshev — f.-m.f.d., professor (Farg‘ona davlat texnika universiteti); F.O. Dadaboyeva — p.f.f.d. (PhD), dotsent (Qo‘qon davlat universiteti).</p><p class="muted" style="font-size:.85rem">Dizayn va tuzilma: I.M. Eshboltayevning “Yarimo‘tkazgich asboblar fizikasi” interaktiv elektron darsligi asosida.</p></div></div></div></section>
+<section id="muallif" class="section"><div class="container"><div class="card author-card" style="grid-template-columns:260px minmax(0,1fr)"><img class="author-photo" src="https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/img/muallif.webp" alt="D.J. Meliqo‘ziyev — muallif surati" width="293" height="219" loading="lazy" style="aspect-ratio:auto;object-fit:contain"><div class="author-info"><div class="eyebrow">Muallif</div><h2>D.J. Meliqo‘ziyev</h2><p class="author-role">Fizika va astronomiya kafedrasi v.v.b. dotsenti, PhD</p><p class="muted">Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi. «Umumiy fizika» fani o‘quv dasturi (UMF11210) tuzuvchisi.</p><p class="muted">Taqrizchi: M. Qo‘chqorov — f.-m.f.b.f.d. (PhD), dotsent, Qo‘qon davlat universiteti Fizika va astronomiya kafedrasi mudiri.</p></div></div></div></section>
 </main>""" + footer(sims=True)
     write("index.html", html)
 
@@ -315,7 +344,13 @@ def sims_page():
         cards = "".join(f'<div class="card"><span class="badge">model</span><h3>{SIMNAME[s]}</h3><p class="sim-links">{"".join(f'<a class="sim-link {c}" href="{h}" title="{tip} — modelni ochish" aria-label="{tip} — modelni ochish"><span>{t}</span><i aria-hidden="true">→</i></a>' for h, t, tip, c in used.get(s, []))}</p></div>' for s in keys)
         S.append(sec(f"g{k}", k, g, f'<div class="grid grid-3">{cards}</div>'))
         toc.append((f"g{k}", g))
-    S.append(sec("demo", len(groups) + 1, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
+    y3 = ('<div class="card"><span class="badge">3D · WebGL</span><h3>Atom yadrosining modellari — 3D ilmiy sayohat</h3>'
+          f'<p class="muted">{SIM3D_TXT}</p><p class="muted">Sahnalar: atomdan yadroga, yadro tarkibi, yadro kuchlari, tomchi modeli va bo‘linish, qobiq modeli, sehrli sonlar, kollektiv model, spin va magnit moment, gamma o‘tishlar, modellarni taqqoslash, yakun.</p>'
+          '<div class="actions"><a class="primary" href="yadro-modellari.html" target="_blank" rel="noopener">▶ 3D sayohatni ochish</a>'
+          '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture26.html#model">M26 · Radioaktivlik</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
+    S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohat: atom yadrosining modellari", y3))
+    toc.append(("yadro3d", "3D: atom yadrosi"))
+    S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
     toc.append(("demo", "Namoyish modellari"))
     html = head("Simulyatorlar", f"{len(SIMNAME)} ta interaktiv fizik model: mexanika, termodinamika, elektr, optika, atom fizikasi") + header("simulyatorlar.html") + '<main id="main">' + hero([("index.html", "Bosh sahifa"), ("", "Simulyatorlar")], "Interaktiv modellar", "Fizik jarayonlar simulyatorlari", "Har bir model tegishli ma’ruza yoki laboratoriya sahifasida ochiladi; modellar internetsiz ham ishlaydi.", [("c", f"{len(SIMNAME)} model"), ("v", "Ovozli namoyish")]) + doc(toc, S) + "</main>" + footer(sims=True)
     write("simulyatorlar.html", html)

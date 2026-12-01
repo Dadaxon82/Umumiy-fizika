@@ -19,6 +19,7 @@ Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizik
 | O‘qituvchi uchun qo‘llanma, 2 × 15 haftalik taqvim | `oqituvchi.html` |
 | Atamalar lug‘ati (141 atama, UZ–RU–EN), dasturiy vositalar va onlayn resurslar | `glossariy.html`, `vositalar.html` |
 | 36 ta interaktiv model (brauzerda, ovozli namoyish bilan) | `simulyatorlar.html`, `js/sims.js` |
+| 3D ilmiy sayohat «Atom yadrosining modellari» (Three.js): 11 sahna, yadro laboratoriyasi, «Nuclear Detective» o‘yini; M25–M27 ma’ruzalarining 5-bo‘limiga joylangan | `yadro-modellari.html` |
 
 Ko‘p mashg‘ulotli ishlarning ikkinchi sahifalari (`lab7`, `lab14`, `lab16`, `lab32`) va eski manzillar (`lectures/`, `labs/`, `yoriqnomalar/`) yangi sahifalarga avtomatik yo‘naltiriladi.
 
@@ -40,6 +41,8 @@ Sahifalar `gen/` papkasidagi Python fayllaridan yaratiladi (HTML fayllarni qo‘
 - `gen/tours.py` — modellarning ovozli namoyish bosqichlari;
 - `gen/common.py` — sarlavha, menyu, adabiyotlar, xalqaro manbalar; `gen/build.py` — sahifa shablonlari va TN matritsasi.
 
+`yadro-modellari.html` — alohida (generatorsiz) fayl: to‘g‘ridan-to‘g‘ri tahrirlanadi. Sahnaga havola `yadro-modellari.html#tomchi` ko‘rinishida (sahnalar: atom, tarkib, kuchlar, tomchi, qobiq, sehrli, kollektiv, spin, gamma, taqqos, yakun, lab, detektiv); `?embed=1` — ma’ruza ichidagi ko‘rinish. Ma’ruzaga ulash: `gen/lec_atom.py` dagi `sim3d` maydoni.
+
 O‘zgartirgandan so‘ng repozitoriya ildizida:
 
 ```bash
@@ -57,6 +60,8 @@ Lokal (Python 3.10+, `pip install edge-tts playwright` va `python -m playwright 
 python tools/tts_extract.py . audio/uz/texts.json
 TTS_PARALLEL=8 python tools/tts_generate.py audio/uz
 ```
+
+Playwright brauzeri o‘rnatilmagan bo‘lsa, kompyuterdagi Edge yoki Chrome ishlatiladi: `CHROME_PATH="C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"`.
 
 ## GitHub Pages
 

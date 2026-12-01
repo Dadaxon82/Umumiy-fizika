@@ -246,12 +246,18 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       }
       if (c === '^') {
         i++; const g = group();
+        // asossiz daraja: izotop (\(^{60}\)Co → ^{60}, normUz uni "kobalt-60" qiladi) yoki belgi (\(^A_ZX\) → A)
+        const nb = !out.length || out[out.length - 1] === '\u0001'; if (out[out.length - 1] === '\u0001') out.pop();
+        if (nb) { const e0 = tex2words(g, lang), e = e0.replace(/\s+/g, ''); out.push(lang === 'uz' && /^\d+m?$/.test(e) ? `^{${e}}` : e0); continue; }
+        // ishora: β⁻ → beta-minus, 4⁺ → 4-plyus
+        if (/^[+\-−]$/.test(g)) { const b = out.pop() || ''; out.push(`${b}-${g === '+' ? W.plus : W.minus}`); continue; }
         if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube); else if (g === '\circ') out.push(W.circ); else if (g === '\prime' || g === "'") { /* shtrix */ }
         else if (lang === 'uz') { const e = tex2words(g, lang); const simple = /^(minus )?[A-Za-z0-9]{1,3}$/.test(e); const b = out.pop() || ''; out.push(`${b} ning ${e}${simple ? '-darajasi' : ' darajasi'},`); }
         else out.push(`${W.pow} ${tex2words(g, lang)}`);
         continue;
       }
-      if (c === '_') { i++; out.push(tex2words(group(), lang)); continue; }
+      if (c === '_') { i++; const g = group(); if (out.length && /^\^\{\d+m?\}$/.test(out[out.length - 1])) continue; out.push(tex2words(g, lang)); continue; }
+      if (c === '{' && s[i + 1] === '}') { out.push('\u0001'); i += 2; continue; }
       if (c === '{' || c === '}') { i++; continue; }
       if (c === '=') out.push(W.eq); else if (c === '+') out.push(W.plus); else if (c === '-' || c === '−') out.push(W.minus);
       else if (c === '<') out.push(W.lt); else if (c === '>') out.push(W.gt); else if (c === '/') out.push(W.over);
@@ -260,14 +266,15 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       else out.push(c);
       i++;
     }
-    return out.join(' ').replace(/\s+([,.])/g, '$1').replace(/\s{2,}/g, ' ').replace(/(\d) , (\d)/g, '$1,$2').trim();
+    return out.filter(x => x !== '\u0001').join(' ').replace(/\s+([,.])/g, '$1').replace(/\s{2,}/g, ' ').replace(/(\d) , (\d)/g, '$1,$2').trim();
   }
   function textOf(el) {
     let t = '';
     el.childNodes.forEach(n => {
       if (n.nodeType === 3) t += n.nodeValue;
       else if (n.nodeType === 1) {
-        if (n.classList.contains('katex')) { const a = n.querySelector('annotation'); t += ' ' + (a ? tex2words(a.textContent, LANG) : n.textContent) + ' '; }
+        const kx = n.classList.contains('katex') ? n : (n.childElementCount === 1 && n.firstElementChild.classList.contains('katex') ? n.firstElementChild : null);
+        if (kx) { const a = kx.querySelector('annotation'); t += ' ' + (a ? tex2words(a.textContent, LANG) : kx.textContent) + ' '; }
         else if (n.classList.contains('num')) t += '';
         else if (n.tagName === 'SUP') t += '^{' + n.textContent + '}';
         else if (n.tagName === 'SUB') t += ' ' + n.textContent + ' ';
@@ -279,13 +286,13 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
 
   /* ---- O'zbekcha neyron ovoz: oldindan tayyorlangan MP3 (barcha qurilmalarda bir xil) ---- */
   const SUPD = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
-  const UNIT = { eV: 'elektron-volt', meV: 'millielektron-volt', keV: 'kiloelektron-volt', mA: 'milliamper', mkA: 'mikroamper', nA: 'nanoamper', pA: 'pikoamper', kA: 'kiloamper', A: 'amper', mV: 'millivolt', kV: 'kilovolt', mkV: 'mikrovolt', V: 'volt', mVt: 'millivatt', mkVt: 'mikrovatt', kVt: 'kilovatt', Vt: 'vatt', K: 'kelvin', Om: 'om', kOm: 'kiloom', MOm: 'megaom', mOm: 'milliom', mkm: 'mikrometr', nm: 'nanometr', mm: 'millimetr', sm: 'santimetr', km: 'kilometr', m: 'metr', ns: 'nanosekund', ps: 'pikosekund', fs: 'femtosekund', mks: 'mikrosekund', ms: 'millisekund', s: 'sekund', Hz: 'gers', kHz: 'kilogers', Gs: 'gers', kGs: 'kilogers', MGs: 'megagers', GGs: 'gigagers', TGs: 'teragers', mS: 'millisimens', S: 'simens', MHz: 'megagers', GHz: 'gigagers', THz: 'teragers', pF: 'pikofarad', nF: 'nanofarad', mkF: 'mikrofarad', F: 'farad', dB: 'detsibel', Gy: 'grey', rad: 'rad', T: 'tesla', W: 'vatt', Pa: 'paskal', J: 'joul', C: 'kulon', kg: 'kilogramm', g: 'gramm', mg: 'milligramm', N: 'nyuton', kN: 'kilonyuton', mN: 'millinyuton', kPa: 'kilopaskal', MPa: 'megapaskal', GPa: 'gigapaskal', hPa: 'gektopaskal', atm: 'atmosfera', mol: 'mol', kmol: 'kilomol', L: 'litr', ml: 'millilitr', kJ: 'kilojoul', MJ: 'megajoul', mJ: 'millijoul', cd: 'kandela', lm: 'lyumen', lk: 'lyuks', lx: 'lyuks', Bq: 'bekkerel', Sv: 'zivert', Wb: 'veber', Vb: 'veber', Gn: 'genri', mGn: 'milligenri', mkGn: 'mikrogenri', H: 'genri', mH: 'milligenri', Tl: 'tesla', mT: 'millitesla', mkT: 'mikrotesla', mTl: 'millitesla', mkTl: 'mikrotesla', MeV: 'megaelektron-volt', GeV: 'gigaelektron-volt', dptr: 'dioptriya', min: 'minut', soat: 'soat', sut: 'sutka', kVA: 'kilovolt-amper', mkF: 'mikrofarad', Kl: 'kulon', mKl: 'millikulon', mkKl: 'mikrokulon', nKl: 'nanokulon', dm: 'detsimetr', mkm: 'mikrometr', Angstrom: 'angstrem', u: 'atom massa birligi', aem: 'atom massa birligi', pm: 'pikometr' };
+  const UNIT = { eV: 'elektron-volt', meV: 'millielektron-volt', keV: 'kiloelektron-volt', mA: 'milliamper', mkA: 'mikroamper', nA: 'nanoamper', pA: 'pikoamper', kA: 'kiloamper', A: 'amper', mV: 'millivolt', kV: 'kilovolt', mkV: 'mikrovolt', V: 'volt', mVt: 'millivatt', mkVt: 'mikrovatt', kVt: 'kilovatt', Vt: 'vatt', K: 'kelvin', Om: 'om', kOm: 'kiloom', MOm: 'megaom', mOm: 'milliom', mkm: 'mikrometr', nm: 'nanometr', mm: 'millimetr', sm: 'santimetr', km: 'kilometr', m: 'metr', ns: 'nanosekund', ps: 'pikosekund', fs: 'femtosekund', mks: 'mikrosekund', ms: 'millisekund', s: 'sekund', Hz: 'gers', kHz: 'kilogers', Gs: 'gers', kGs: 'kilogers', MGs: 'megagers', GGs: 'gigagers', TGs: 'teragers', mS: 'millisimens', S: 'simens', MHz: 'megagers', GHz: 'gigagers', THz: 'teragers', pF: 'pikofarad', nF: 'nanofarad', mkF: 'mikrofarad', F: 'farad', dB: 'detsibel', Gy: 'grey', rad: 'rad', T: 'tesla', W: 'vatt', Pa: 'paskal', J: 'joul', C: 'kulon', kg: 'kilogramm', g: 'gramm', mg: 'milligramm', N: 'nyuton', kN: 'kilonyuton', mN: 'millinyuton', kPa: 'kilopaskal', MPa: 'megapaskal', GPa: 'gigapaskal', hPa: 'gektopaskal', atm: 'atmosfera', mol: 'mol', kmol: 'kilomol', L: 'litr', ml: 'millilitr', kJ: 'kilojoul', MJ: 'megajoul', mJ: 'millijoul', cd: 'kandela', lm: 'lyumen', lk: 'lyuks', lx: 'lyuks', Bq: 'bekkerel', Sv: 'zivert', Wb: 'veber', Vb: 'veber', Gn: 'genri', mGn: 'milligenri', mkGn: 'mikrogenri', H: 'genri', mH: 'milligenri', Tl: 'tesla', mT: 'millitesla', mkT: 'mikrotesla', mTl: 'millitesla', mkTl: 'mikrotesla', MeV: 'megaelektron-volt', GeV: 'gigaelektron-volt', dptr: 'dioptriya', min: 'minut', soat: 'soat', sut: 'sutka', kVA: 'kilovolt-amper', mkF: 'mikrofarad', Kl: 'kulon', mKl: 'millikulon', mkKl: 'mikrokulon', nKl: 'nanokulon', dm: 'detsimetr', mkm: 'mikrometr', Angstrom: 'angstrem', u: 'atom massa birligi', aem: 'atom massa birligi', pm: 'pikometr', fm: 'femtometr' };
   const DEN = ['', 'o‘ndan', 'yuzdan', 'mingdan', 'o‘n mingdan', 'yuz mingdan', 'milliondan'];
   const LET = { a: 'a', b: 'be', c: 'se', d: 'de', e: 'e', f: 'ef', g: 'ge', h: 'ha', i: 'i', j: 'je', k: 'ka', l: 'el', m: 'em', n: 'en', p: 'pe', q: 'ku', r: 'er', s: 'es', t: 'te', v: 've', w: 'dubl-ve', x: 'iks', y: 'igrek', z: 'zet' };
   const MULTI = { ox: 'oks', kT: 'ka te', qV: 'ku ve', qN: 'ku en', qn: 'ku en', qE: 'ku e', Fn: 'ef en', Fp: 'ef pe', max: 'maks', VAX: 'volt-amper xarakteristika', VAXi: 'volt-amper xarakteristikasi', VAXini: 'volt-amper xarakteristikasini', VAXlari: 'volt-amper xarakteristikalari', VAXda: 'volt-amper xarakteristikada' };
   const UGR = { 'α': 'alfa', 'β': 'beta', 'γ': 'gamma', 'δ': 'delta', 'Δ': 'delta', 'ε': 'epsilon', 'η': 'eta', 'θ': 'teta', 'λ': 'lyambda', 'μ': 'myu', 'ν': 'nyu', 'π': 'pi', 'ρ': 'ro', 'σ': 'sigma', 'τ': 'tau', 'φ': 'fi', 'Φ': 'fi', 'χ': 'xi', 'ψ': 'psi', 'ω': 'omega', 'Ω': 'om', 'ħ': 'h chiziqli', '∞': 'cheksizlik', '±': 'plyus-minus', '∝': 'proporsional', '·': ' ko‘paytirilgan ', 'Γ': 'gamma', 'ξ': 'ksi', 'ζ': 'dzeta', 'κ': 'kappa', 'Λ': 'lyambda', 'Σ': 'sigma', 'Ψ': 'psi', 'Θ': 'teta', '∫': 'integral', '∑': 'yig‘indi', '≠': 'teng emas', '∼': 'taxminan' };
   // izotoplar: ¹³¹I → yod-131
-  const ELEM = { H: 'vodorod', He: 'geliy', Li: 'litiy', Be: 'berilliy', B: 'bor', C: 'uglerod', N: 'azot', O: 'kislorod', F: 'ftor', Ne: 'neon', Na: 'natriy', Mg: 'magniy', Al: 'alyuminiy', Si: 'kremniy', P: 'fosfor', S: 'oltingugurt', Cl: 'xlor', Ar: 'argon', K: 'kaliy', Ca: 'kalsiy', Fe: 'temir', Co: 'kobalt', Ni: 'nikel', Cu: 'mis', Zn: 'rux', Kr: 'kripton', Sr: 'stronsiy', Tc: 'texnetsiy', Ag: 'kumush', I: 'yod', Xe: 'ksenon', Cs: 'seziy', Ba: 'bariy', Au: 'oltin', Hg: 'simob', Pb: 'qo‘rg‘oshin', Bi: 'vismut', Po: 'poloniy', Rn: 'radon', Ra: 'radiy', Th: 'toriy', U: 'uran', Pu: 'plutoniy', Am: 'ameritsiy' };
+  const ELEM = { H: 'vodorod', He: 'geliy', Li: 'litiy', Be: 'berilliy', B: 'bor', C: 'uglerod', N: 'azot', O: 'kislorod', F: 'ftor', Ne: 'neon', Na: 'natriy', Mg: 'magniy', Al: 'alyuminiy', Si: 'kremniy', P: 'fosfor', S: 'oltingugurt', Cl: 'xlor', Ar: 'argon', K: 'kaliy', Ca: 'kalsiy', Fe: 'temir', Co: 'kobalt', Ni: 'nikel', Cu: 'mis', Zn: 'rux', Kr: 'kripton', Sr: 'stronsiy', Tc: 'texnetsiy', Ag: 'kumush', I: 'yod', Xe: 'ksenon', Cs: 'seziy', Ba: 'bariy', Au: 'oltin', Hg: 'simob', Pb: 'qo‘rg‘oshin', Bi: 'vismut', Po: 'poloniy', Rn: 'radon', Ra: 'radiy', Th: 'toriy', U: 'uran', Pu: 'plutoniy', Am: 'ameritsiy', Er: 'erbiy', Sn: 'qalay', Zr: 'sirkoniy', Mo: 'molibden', Ti: 'titan' };
   const FN = { cos: 'kosinus', sin: 'sinus', tg: 'tangens', ctg: 'kotangens', lg: 'o‘nli logarifm', ln: 'natural logarifm' };
   const UPL = { a: 'a', b: 'be', c: 'se', d: 'de', e: 'e', f: 'ef', g: 'ge', h: 'ha', i: 'i', j: 'je', k: 'ka', l: 'el', m: 'em', n: 'en', o: 'o', p: 'pe', q: 'qu', r: 'er', s: 'es', t: 'te', u: 'u', v: 've', w: 'dubl-ve', x: 'xa', y: 'ye', z: 'ze', ya: 'ya', yu: 'yu', ch: 'che', sh: 'sha' };
   const KEEP = new Set(['PhET', 'HEMIS', 'NumPy', 'GeoGebra', 'Tracker', 'Colab', 'Excel', 'OpenStax', 'CODATA', 'MOSFET', 'SPICE', 'MATLAB', 'NASA', 'GaAs', 'SiGe', 'InGaN', 'GaN', 'InP', 'SiC', 'AlGaAs', 'InAs', 'GaP', 'ZnO', 'Si', 'Ge', 'Al', 'Au', 'Pt', 'Ti', 'Ni', 'Cu', 'Ag', 'Th', 'Fermi', 'Python', 'Multisim', 'LTspice', 'ngspice']);
@@ -303,7 +310,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     s = s.replace(/(^|[\s(])(cos|sin|tg|ctg|lg|ln)(?=\s)/g, (m, p, f) => p + FN[f]);
     s = s.replace(/\(\s*[–−-]\s*\)/g, '(manfiy)').replace(/\(\s*\+\s*\)/g, '(musbat)').replace(/(^|[\s(=])[−–-](\d)/g, '$1minus $2').replace(/−/g, ' minus ');
     s = s.replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁻]+)/g, m => '^{' + [...m].map(c => SUPD[c]).join('') + '}');
-    s = s.replace(/(^|[\s(,;:–—-])\^\{(\d+)(m?)\}(ᵐ?)([A-Z][a-z]?)(?![A-Za-z])/g, (m, p, a, m1, m2, el) => ELEM[el] ? `${p}${ELEM[el]}-${a}${m1 || m2 ? ' metastabil' : ''}` : m).replace(/⁺/g, '').replace(/\s+\^\{/g, '^{');
+    s = s.replace(/(^|[\s(,;:–—-])\^\{(\d+)(m?)\}\s*(ᵐ?)([A-Z][a-z]?)(?![A-Za-z])/g, (m, p, a, m1, m2, el) => ELEM[el] ? `${p}${ELEM[el]}-${a}${m1 || m2 ? ' metastabil' : ''}` : m).replace(/⁺/g, '').replace(/\s+\^\{/g, '^{');
     // birliklar: ko'p harfli birlik daraja oldidan yoki "ning" oldidan; har qanday birlik son ortidan
     s = s.replace(/(^|[\s(\/·])([A-Za-z]{2,4})(?=\^\{| ning |\s*bo‘lingan)/g, (m, p, u) => UNIT[u] ? p + UNIT[u] : m);
     s = s.replace(/(\d|\}|kvadrat|kub|kvadrati|kubi|darajasi,?)(\s*)([A-Za-z]{1,4})(?=[\s.,;:)\/^]|$)/g, (m, d, sp, u) => UNIT[u] && (sp || u.length > 1) ? `${d} ${UNIT[u]}` : m);
@@ -314,7 +321,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     s = s.replace(/(\d)\s*[·×]\s*(\d)/g, '$1 ko‘paytirilgan $2');
     s = s.replace(/(\d)\s*%/g, '$1 foiz').replace(/(\d)\s*°C/g, '$1 gradus Selsiy').replace(/(\d)\s*°/g, '$1 gradus');
     s = s.replace(/(\d+),(\d+)/g, (m, a, b) => b.length < DEN.length ? `${a} butun ${DEN[b.length]} ${parseInt(b, 10)}` : m);
-    s = s.replace(/(\d)\s*[–—-]\s*(\d)/g, '$1 dan $2 gacha');
+    s = s.replace(/(\d)\s*[–—-]\s*(\d+)/g, '$1 dan $2 gacha');
     s = s.replace(/\s*\/\s*/g, ' bo‘lingan ').replace(/\s*=\s*/g, ' teng ').replace(/\s*≈\s*/g, ' taxminan ').replace(/\s*→\s*/g, ', keyin ').replace(/\s*[≤]\s*/g, ' kichik yoki teng ').replace(/\s*[≥]\s*/g, ' katta yoki teng ');
     // harfiy belgilar (o'zgaruvchilar) odam o'qiganidek: V → ve, kT → ka te, p-n → pe-en
     s = s.replace(/(^|[\s(,\/–-])([A-Za-z][A-Za-z0-9]{0,6})(?=[\s),.;:\/–-]|$)/g, (m, p, w) => {
@@ -328,7 +335,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       if (/^(?:[A-Z]|Ya|Yu|Ch|Sh)(?:[A-Z]|Ya|Yu|Ch|Sh|\d)+$/.test(w) || /^[a-z]{1,2}[A-Z][A-Za-z]?$/.test(w)) return p + spell(w);
       return m;
     });
-    s = s.replace(/\s*[—–|]\s*/g, ', ').replace(/[«»“”"]/g, '').replace(/\s+([,.;:!?])/g, '$1').replace(/([,.;:])\1+/g, '$1').replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ');
+    s = s.replace(/\s*[—–|]\s*/g, ', ').replace(/[«»“”"]/g, '').replace(/\s+([,.;:!?)])/g, '$1').replace(/\(\s+/g, '(').replace(/([,.;:])\1+/g, '$1').replace(/\.\s*\./g, '.').replace(/\s{2,}/g, ' ');
     return s.trim();
   }
   function h32(str) { let h = 0x811c9dc5; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
@@ -572,4 +579,41 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
   new MutationObserver(sync).observe(top, { attributes: true, childList: true, subtree: true, characterData: true });
   dock.addEventListener('click', e => { e.stopPropagation(); top.click(); });
   document.body.appendChild(dock);
+})();
+
+/* 3D simulyatsiya (yadro-modellari.html, M25–M27): poster bosilganda shu yerda yuklanadi;
+   sahna tugmalari iframe ichidagi #sahna ni almashtiradi; tor ekranda alohida oynada ochiladi. */
+(() => {
+  document.querySelectorAll('.sim3d').forEach(box => {
+    const stage = box.querySelector('.sim3d-stage'), open = box.querySelector('.sim3d-open'), from = box.dataset.from || '';
+    let scene = box.dataset.scene, frame = null;
+    const url = (s, embed) => 'yadro-modellari.html?' + (embed ? 'embed=1' : 'from=' + encodeURIComponent(from)) + '#' + s;
+    const narrow = () => window.matchMedia('(max-width: 899px)').matches;
+    const load = () => {
+      if (frame) return frame;
+      frame = document.createElement('iframe');
+      frame.src = url(scene, true);
+      frame.title = 'Atom yadrosining modellari — 3D simulyatsiya';
+      frame.allow = 'fullscreen';
+      frame.setAttribute('allowfullscreen', '');
+      stage.replaceChildren(frame);
+      stage.classList.add('on');
+      return frame;
+    };
+    const start = () => { if (narrow()) { window.open(url(scene, false), '_blank', 'noopener'); return; } load(); };
+    box.querySelector('.sim3d-poster')?.addEventListener('click', start);
+    box.querySelectorAll('.sim3d-scene').forEach(b => b.addEventListener('click', () => {
+      scene = b.dataset.scene;
+      box.querySelectorAll('.sim3d-scene').forEach(x => x.classList.toggle('on', x === b));
+      if (open) open.href = url(scene, false);
+      if (frame) { try { frame.contentWindow.location.hash = scene; } catch (e) { frame.src = url(scene, true); } }
+      else start();
+    }));
+    box.querySelector('.sim3d-fs')?.addEventListener('click', () => {
+      const fs = stage.requestFullscreen || stage.webkitRequestFullscreen;
+      if (!fs || narrow()) { window.open(url(scene, false), '_blank', 'noopener'); return; }
+      load();
+      fs.call(stage);
+    });
+  });
 })();

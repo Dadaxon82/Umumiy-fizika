@@ -28,6 +28,8 @@ def exact_exists(path: Path) -> bool:
 
 
 ids_cache = {}
+# Bu sahifalarda #xesh element emas, JavaScript sahnasi (masalan, yadro-modellari.html#tomchi)
+JS_HASH_PAGES = {"yadro-modellari.html"}
 
 
 def ids_of(path: Path):
@@ -53,7 +55,7 @@ def main():
             if not exact_exists(target):
                 bad.append(f"{page.relative_to(ROOT)}: {attr}={url} — fayl topilmadi")
                 continue
-            if anchor and target.suffix == ".html" and anchor not in ids_of(target):
+            if anchor and target.suffix == ".html" and target.name not in JS_HASH_PAGES and anchor not in ids_of(target):
                 bad.append(f"{page.relative_to(ROOT)}: {url} — #{anchor} ankori yo'q")
     print(f"Sahifalar: {len(pages)}, tekshirilgan havolalar: {checked}, xato: {len(bad)}")
     for b in bad[:200]:

@@ -2,8 +2,8 @@
 import html as _h
 
 SITE = "Umumiy fizika"
-AUTHOR = "D. Ergashev"
-AUTHOR_FULL = "Ergashev Dadaxon"
+AUTHOR = "D.J. Meliqo‘ziyev"
+AUTHOR_FULL = "Meliqo‘ziyev Dadaqo‘zi Jo‘raqo‘ziyevich"
 CODE = "UMF11210"
 
 NAV = [
@@ -58,12 +58,20 @@ INTL = {
     "squires": "Squires G.L. Practical Physics. 4th ed. — Cambridge University Press, 2001.",
     "gum": "JCGM 100:2008. Evaluation of measurement data — Guide to the expression of uncertainty in measurement (GUM). — BIPM, 2008.",
     "si": "BIPM. The International System of Units (SI Brochure). 9th ed. — 2019.",
+    # Yadro modellari (M26–M27, 3D simulyatsiya) uchun manbalar
+    "rohlf": "Rohlf J.W. Modern Physics from α to Z⁰. — New York: Wiley, 1994.",
+    "mayer": "Mayer M.G., Jensen J.H.D. Elementary Theory of Nuclear Shell Structure. — New York: Wiley, 1955.",
+    "bohrmot": "Bohr A., Mottelson B.R. Nuclear Structure. Vol. I–II. — New York: W.A. Benjamin, 1969–1975.",
+    "malfliet": "Malfliet R.A., Tjon J.A. Solution of the Faddeev equations for the triton problem using local two-particle interactions // Nuclear Physics A. — 1969. — Vol. 127. — P. 161–168.",
+    "ame2020": "Wang M., Huang W.J., Kondev F.G., Audi G., Naimi S. The AME 2020 atomic mass evaluation (II) // Chinese Physics C. — 2021. — Vol. 45, No. 3. — 030003.",
+    "ensdf": "NNDC, Brookhaven National Laboratory. Evaluated Nuclear Structure Data File (ENSDF). — www.nndc.bnl.gov/ensdf",
+    "codata": "Tiesinga E., Mohr P.J., Newell D.B., Taylor B.N. CODATA recommended values of the fundamental physical constants: 2018 // Reviews of Modern Physics. — 2021. — Vol. 93. — 025010.",
 }
 INTL = {k: f'<span lang="en">{v}</span>' for k, v in INTL.items()}
 
 HEAD_JS = r"""<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('yaf-theme')||'light';}catch(e){d.dataset.theme='light';}var m=document.cookie.match(/googtrans=\/uz\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>"""
 esc = _h.escape
-V = "15"  # kesh versiyasi
+V = "20"  # kesh versiyasi
 
 
 def head(title, desc, katex=True, extra_css=True, body_cls=""):

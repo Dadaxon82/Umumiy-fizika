@@ -295,3 +295,22 @@ body.has-player .footer { padding-bottom:6rem; }
 [data-theme="light"] .sim-link.l { background:#ecfdf5; color:#047857; border-color:#6ee7b7; }
 [data-theme="light"] .sim-link:hover { background:#0891b2; color:#fff; } [data-theme="light"] .sim-link.l:hover { background:#059669; color:#fff; }
 @media (prefers-reduced-motion:reduce) { .sim-link, .sim-link i { transition:none; } .sim-link:hover::before { animation:none; } }
+
+/* ===== 3D simulyatsiya bloki (M25–M27): poster bosilganda yadro-modellari.html shu yerda yuklanadi ===== */
+.sim3d { margin:1.6rem 0 1.4rem; padding:1.1rem; border:1px solid var(--line); border-radius:16px; background:linear-gradient(145deg,rgba(17,29,51,.6),rgba(10,18,34,.75)); }
+[data-theme="light"] .sim3d { background:#f8fafc; border-color:#d5deea; }
+.sim3d > h3 { margin-top:0; }
+.sim3d-stage { position:relative; aspect-ratio:16/10; border-radius:14px; overflow:hidden; background:#02040b; border:1px solid #1e293b; }
+.sim3d-stage iframe { position:absolute; inset:0; width:100%; height:100%; border:0; display:block; }
+.sim3d-stage:fullscreen { aspect-ratio:auto; border:0; border-radius:0; }
+.sim3d-poster { position:absolute; inset:0; width:100%; height:100%; border:0; padding:0; margin:0; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.8rem; color:#fff; font:inherit; background:#02040b center/cover no-repeat; }
+.sim3d-poster::before { content:""; position:absolute; inset:0; background:radial-gradient(circle at 50% 50%,rgba(2,4,11,.1),rgba(2,4,11,.5)); }
+.sim3d-play { position:relative; display:grid; place-items:center; width:76px; height:76px; padding-left:.3rem; border-radius:50%; background:var(--accent,#0550fd); color:#fff; font-size:1.7rem; box-shadow:0 12px 34px #0009; transition:transform .2s; }
+.sim3d-poster:hover .sim3d-play, .sim3d-poster:focus-visible .sim3d-play { transform:scale(1.08); }
+.sim3d-cap { position:relative; padding:.4rem .9rem; border-radius:999px; background:rgba(2,4,11,.68); font-weight:700; font-size:.95rem; }
+.sim3d-scenes { display:flex; flex-wrap:wrap; gap:.4rem; margin:.8rem 0 .6rem; }
+.sim3d-scene { cursor:pointer; font:600 .78rem Inter,system-ui,sans-serif; }
+.sim3d-scene.on { background:var(--accent,#0550fd)!important; color:#fff!important; border-color:transparent!important; }
+.sim3d-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.4rem; }
+.sim3d-actions a, .actions a.primary, .actions a.secondary { display:inline-flex; align-items:center; text-decoration:none; }
+@media print { .sim3d-stage, .sim3d-scenes, .sim3d-actions { display:none!important; } }
