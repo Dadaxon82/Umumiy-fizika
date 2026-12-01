@@ -6,7 +6,7 @@
 <title>Atom yadrosining modellari — 3D ilmiy sayohat</title>
 <meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi ilovasi: atom yadrosi modellari bo‘yicha interaktiv 3D simulyatsiya — tomchi, qobiq va kollektiv modellar, yadro laboratoriyasi va Nuclear Detective o‘yini.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<script>(function(c,q){if(/[?&]embed=1/.test(q))c.add('embed');if(/[?&]solo=[a-z]/.test(q))c.add('embed','solo');})(document.documentElement.classList,location.search);</script>
+<script>(function(c,q){if(/[?&]embed=1/.test(q))c.add('embed');if(/[?&](solo|tour)=[a-z]/.test(q))c.add('embed','solo');})(document.documentElement.classList,location.search);</script>
 <script src="js/alifbo.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -223,7 +223,10 @@ html.embed #btnBook{display:none}
 
 /* Ma'ruza ichidagi yakka sahna (?solo=atom): faqat 3D sahna va o'ng panel */
 #soloFull{display:none}
-html.solo #topbar,html.solo #nav,html.solo #lecture,html.solo #btnTeacher,html.solo #detBar,html.solo #introUI{display:none!important}
+html.solo #topbar,html.solo #nav,html.solo #lecture,html.solo #btnTeacher,html.solo #detBar{display:none!important}
+html.solo #center{padding:0 24px}
+body.intro #soloNav,body.cinema #soloNav{display:none!important}
+@media (max-width:640px){html.solo .intro-hint{display:none}html.solo #skipIntro{right:12px;bottom:12px;padding:8px 12px;font-size:12px}}
 html.solo #side{top:10px;bottom:10px;right:10px;width:min(380px,40%)}
 html.solo #soloFull{display:grid;place-items:center;position:fixed;left:12px;top:12px;z-index:20;width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line);background:rgba(7,13,30,.6);backdrop-filter:blur(8px)}
 html.solo #soloFull:hover,html.solo #soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
@@ -517,6 +520,9 @@ const $=(s,r=document)=>r.querySelector(s);
 // Darslik ichida: ?embed=1 — ma'ruza sahifasiga joylangan; ?solo=atom — faqat shu sahna va o'ng panel;
 // ?solo=tarkib,kuchlar,… — faqat shu sahnalar, chap yuqorida sahna almashtirgich (◀ ro'yxat ▶)
 let SOLO=(new URLSearchParams(location.search).get('solo')||'').split(',').map(x=>x.replace(/[^a-z]/g,'')).filter(Boolean);
+// ?tour=atom — 25-ma'ruza: kirish parvozi → atom modellari (Tomson … Shryodinger) → yakuniy parvoz
+const TOUR=new URLSearchParams(location.search).get('tour')==='atom'?'atom':'';
+function lastMain(){let i=stations.length-1;while(i>0&&stations[i].tour)i--;return i;}
 const EMBED=document.documentElement.classList.contains('embed');
 const TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -738,7 +744,7 @@ function goTo(i,opt={}){
 }
 function resetView(){const s=stations[cur];const to=stationWorld(cur);const p0=camera.position.clone(),t0=controls.target.clone();playCine(1.4,k=>{const e=ease(k);return{pos:p0.clone().lerp(to.pos,e),target:t0.clone().lerp(to.target,e)};});}
 let thinkShown={};
-function goNext(){if(cine)return;const s=stations[cur];if(THINK[s.id]&&!thinkShown[s.id]){thinkShown[s.id]=true;showThink(s.id,()=>goTo(cur+1));return;}goTo(cur+1);}
+function goNext(){if(cine||cur>=lastMain())return;const s=stations[cur];if(THINK[s.id]&&!thinkShown[s.id]){thinkShown[s.id]=true;showThink(s.id,()=>goTo(cur+1));return;}goTo(cur+1);}
 function goPrev(){if(cine)return;goTo(cur-1);}
 
 // ---------- formulalar (3D obyekt + izoh tugmasi) ----------
@@ -762,14 +768,14 @@ function updateTags(t){
 }
 
 // ---------- UI ----------
-function buildNav(){const nav=$('#nav');let h='<div class="nav-head">Sayohat xaritasi</div>';stations.forEach((s,i)=>{if(s.sepBefore)h+='<div class="nav-sep"></div>';h+='<div class="nav-item'+(s.special?' special':'')+'" data-i="'+i+'"><span class="n">'+s.num+'</span><span class="lbl">'+s.name+'</span><span class="dot"></span></div>';});nav.innerHTML=h;nav.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>{if(!cine)goTo(+el.dataset.i);}));}
+function buildNav(){const nav=$('#nav');let h='<div class="nav-head">Sayohat xaritasi</div>';stations.forEach((s,i)=>{if(s.tour)return;if(s.sepBefore)h+='<div class="nav-sep"></div>';h+='<div class="nav-item'+(s.special?' special':'')+'" data-i="'+i+'"><span class="n">'+s.num+'</span><span class="lbl">'+s.name+'</span><span class="dot"></span></div>';});nav.innerHTML=h;nav.querySelectorAll('.nav-item').forEach(el=>el.addEventListener('click',()=>{if(!cine)goTo(+el.dataset.i);}));}
 function renderUI(){
  const s=stations[cur];$('#sceneNum').textContent=s.num;$('#sceneName').textContent=s.name;
  document.querySelectorAll('.nav-item').forEach((el,i)=>{el.classList.toggle('active',i===cur);el.classList.toggle('visited',!!stations[i].visited&&i!==cur);});
  const c=CONTENT[s.id];$('#lecTitle').textContent=c?c.title:'';
  $('#lecBody').innerHTML=c?c.lecture.map(p=>'<p>'+p+'</p>').join(''):'';$('#lecBody').scrollTop=0;
  const si=$('#sideInner');si.innerHTML=s.panel?s.panel():'';si.scrollTop=0;if(s.bind)s.bind(si);
- $('#btnPrev').disabled=cur===0;$('#btnNext').disabled=cur===stations.length-1;
+ $('#btnPrev').disabled=cur===0;$('#btnNext').disabled=cur>=lastMain();
  $('#detBar').classList.toggle('hidden',s.id!=='detektiv'||!s.barOn);
  soloSync();
 }
@@ -783,7 +789,7 @@ function showThink(id,onClose){const qs=THINK[id];let h='<div class="kicker">Tal
  qs.forEach((q,i)=>{h+='<div class="think-q" id="tq'+i+'"><div class="qq">'+q.q+'</div><button class="btn gold qbtn" data-i="'+i+'">👁 JAVOBNI KO‘RISH</button><div class="ans">'+q.a+'</div></div>';});
  h+='<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn blue big" id="thinkGo">Davom etish ▶</button></div>';
  openModal(h,onClose);document.querySelectorAll('.think-q .qbtn').forEach(b=>b.addEventListener('click',()=>{const el=$('#tq'+b.dataset.i);el.classList.add('open');b.style.display='none';}));$('#thinkGo').addEventListener('click',closeModal);}
-function teacherHTML(id){const c=CONTENT[id];const opts=stations.map(s=>'<option value="'+s.id+'"'+(s.id===id?' selected':'')+'>'+s.num+' · '+s.name+'</option>').join('');
+function teacherHTML(id){const c=CONTENT[id];const opts=stations.filter(s=>!s.tour).map(s=>'<option value="'+s.id+'"'+(s.id===id?' selected':'')+'>'+s.num+' · '+s.name+'</option>').join('');
  let h='<div class="kicker">🎓 O‘qituvchi rejimi</div><div class="row" style="margin-bottom:10px"><select id="tSel" style="max-width:340px">'+opts+'</select></div><h3>'+c.title+'</h3>';
  h+='<h5>🎙 To‘liq ma\'ruza matni</h5>'+c.lecture.map(p=>'<p>'+p+'</p>').join('');
  h+='<h5>💡 Talabaga aytish kerak bo‘lgan asosiy fikr</h5><div class="mainidea">'+c.main+'</div>';
@@ -1537,6 +1543,305 @@ function detBind(){const s=detS();const on=(id,f)=>{const e=$(id);if(e)e.onclick
 // =====================================================================
 (function(){const s=stations.find(x=>x.id==='detektiv');s.panel=detPanel;s.bind=detBind;})();
 
+// =====================================================================
+//  ATOM MODELLARI (25-ma'ruza): 1897 Tomson → 1911 Rezerford → 1913 Bor → 1916 Zommerfeld → 1926 Shryodinger
+//  Faqat ?tour=atom rejimida quriladi va ko'rinadi — yadro modellari sayohatiga kirmaydi
+// =====================================================================
+const ATOM_TOUR=['atom','tomson','rezerford','bor','zommerfeld','kvant'];
+const AP=k=>V3(-(k+1)*320,Math.sin(k*1.3)*40,(k+1)*70);   // atom sahnasi yonida, ketma-ket
+const AL=s=>window.YAF_ALIF?YAF_ALIF.A(String(s)):String(s);
+function eSphere(sz=.42,color=0xcfe8ff,gc=0x4aa8ff){const e=new THREE.Group();const m=new THREE.Mesh(GEO_SPHERE,new THREE.MeshBasicMaterial({color}));m.scale.setScalar(sz);e.add(m,glow(gc,sz*8.5,.95));return e;}
+// fokusi koordinata boshida bo'lgan ellips (katta yarim o'q a, kichik b)
+function ellipseLine(a,b,color,opacity=.55,seg=180){const c=Math.sqrt(Math.max(a*a-b*b,0));const pts=[];for(let i=0;i<=seg;i++){const t=i/seg*TAU;pts.push(V3(a*Math.cos(t)-c,0,b*Math.sin(t)));}
+ return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}));}
+// Kepler harakati: o'rtacha anomaliya M bo'yicha fokusdan o'lchangan holat
+function keplerPos(a,b,M,out){const e=Math.sqrt(Math.max(1-b*b/(a*a),0));let E=M;for(let i=0;i<7;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));return out.set(a*(Math.cos(E)-e),0,b*Math.sin(E));}
+function trailLine(n,color,opacity=.8){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3));g.setDrawRange(0,0);
+ const l=new THREE.Line(g,new THREE.LineBasicMaterial({color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false}));l.frustumCulled=false;return l;}
+// to'lqin uzunligi → rang (ko'rinadigan oraliqda taxminiy; UB va IQ uchun shartli rang)
+function nmColor(nm){if(nm<380)return new THREE.Color(0xb9a2ff);if(nm>750)return new THREE.Color(0xff6a4a);let r=0,g=0,b=0;
+ if(nm<440){r=(440-nm)/60;b=1;}else if(nm<490){g=(nm-440)/50;b=1;}else if(nm<510){g=1;b=(510-nm)/20;}else if(nm<580){r=(nm-510)/70;g=1;}else if(nm<645){r=1;g=(645-nm)/65;}else r=1;
+ return new THREE.Color(r,g,b);}
+function fmtNm(nm){return nm>=1000?fmt(nm/1000,2)+' µm':fmt(nm,nm<200?1:0)+' nm';}
+function disposeTree(o){o.traverse(x=>{if(x.geometry&&x.geometry!==GEO_SPHERE)x.geometry.dispose();if(x.material){const m=x.material;if(m.map&&m.map!==TEX_GLOW&&m.map!==TEX_DOT)m.map.dispose();m.dispose();}});}
+
+// ---------------- 1897 TOMSON ----------------
+defStation({id:'tomson',num:'1897',name:'Tomson modeli',tour:'atom',pos:AP(0),view:{pos:V3(0,5,30),target:V3(0,0,0)},
+ build(g){
+  const s=this,r=rng(97);s.R=8;
+  const geo=new THREE.SphereGeometry(s.R,64,48);
+  g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0xff8a72,emissive:0x40100a,transparent:true,opacity:.2,depthWrite:false,shininess:70})),new THREE.Mesh(geo,rimMaterial(0xffa58f,1.25)));
+  s.gl=glow(0xff7f66,s.R*3.4,.22);g.add(s.gl);
+  s.plus=[];for(let i=0;i<30;i++){const sp=textSprite('+',{size:80,weight:800,color:'#ffd9cf',glow:'#ff5a4e',worldH:.85,pad:10});sp.position.copy(randDir(r).multiplyScalar(Math.cbrt(r())*s.R*.86));g.add(sp);s.plus.push(sp);}
+  s.els=[];for(let i=0;i<10;i++){const e=eSphere(.5);e.visible=false;g.add(e);s.els.push({g:e,home:V3(),cur:V3(),ph:[r()*TAU,r()*TAU,r()*TAU]});}
+  const l1=textSprite('musbat zaryad — butun hajmda bir tekis',{size:44,color:'#ffd0c4',worldH:1,weight:500});l1.position.set(0,s.R+2,0);g.add(l1);
+  const l2=textSprite('elektronlar («mayizlar»)',{size:44,color:'#bfe0ff',worldH:1,weight:500});l2.position.set(s.R*.75,-s.R-1.5,2);g.add(l2);
+  s.ph=new Photon(0xb9a2ff,{len:5,amp:.3,label:'λ ≈ 120 nm',lh:.6});g.add(s.ph.group);
+  s.al=[];for(let i=0;i<8;i++){const a=new THREE.Group();const m=new THREE.Mesh(GEO_SPHERE,new THREE.MeshBasicMaterial({color:0xffd27a}));m.scale.setScalar(.32);a.add(m,glow(0xffb340,2.6,.9));a.visible=false;g.add(a);
+   const tr=lineBetween(V3(),V3(),0xffc860,.55);tr.visible=false;tr.frustumCulled=false;g.add(tr);s.al.push({g:a,tr,t:9});}
+  s.exc=0;s.shots=0;s.setZ(6);
+  addFormula(s,'ω_{0} = √(e^{2} / 4πε_{0}m_{e}R^{3})',V3(0,-s.R-4.2,0),'tomw',{worldH:1.25});
+ },
+ // Tomson muvozanati: bir jinsli musbat shar markazga tortadi (F ∝ −r), elektronlar bir-birini itaradi (F ∝ 1/d²)
+ setZ(Z){const s=this;s.Z=Z;const r=rng(Z*131+7),P=[];for(let i=0;i<Z;i++)P.push(Z===1?V3():randDir(r).multiplyScalar(.5));
+  for(let it=0;it<600;it++){const F=P.map(p=>p.clone().multiplyScalar(-Z));
+   for(let i=0;i<Z;i++)for(let j=i+1;j<Z;j++){_v.subVectors(P[i],P[j]);const d=Math.max(_v.length(),.08);_v.multiplyScalar(1/(d*d*d));F[i].add(_v);F[j].sub(_v);}
+   P.forEach((p,i)=>p.addScaledVector(F[i],.01));}
+  s.els.forEach((e,i)=>{if(i<Z){e.home.copy(P[i]).multiplyScalar(s.R);if(!e.g.visible){e.cur.copy(e.home).multiplyScalar(1.5);e.g.visible=true;}}else e.g.visible=false;});
+  const v=$('#tZv');if(v)v.textContent=Z;},
+ excite(){const s=this;s.exc=1;s.ph.fire(V3(),V3(.62,.48,.62),7,3.2);toast('Tebranayotgan elektron yorug‘lik chiqaradi — lekin modelda bitta chastota: λ ≈ 120 nm',3200);},
+ shoot(){const s=this,r=rng((performance.now()*7|0)%99991);s.al.forEach((a,i)=>{a.t=-i*.22;a.y=(r()-.5)*s.R*1.5;a.z=(r()-.5)*s.R*1.1;a.dev=(r()-.5)*.004;});
+  s.shots+=s.al.length;const o=$('#tShots');if(o)o.textContent=s.shots;},
+ update(t,dt){const s=this;s.exc*=Math.exp(-dt*.6);const amp=.1+s.exc*.85;
+  s.els.forEach(e=>{if(!e.g.visible)return;e.cur.lerp(e.home,1-Math.exp(-dt*3));e.g.position.set(e.cur.x+Math.sin(t*3.1+e.ph[0])*amp,e.cur.y+Math.sin(t*2.7+e.ph[1])*amp,e.cur.z+Math.sin(t*3.4+e.ph[2])*amp);});
+  s.gl.material.opacity=.22+s.exc*.3;s.plus.forEach((p,i)=>p.material.opacity=.5+.2*Math.sin(t*1.2+i*1.7));s.ph.update(dt,t);
+  s.al.forEach(a=>{if(a.t>=9)return;a.t+=dt*.42;a.g.visible=a.t>=0&&a.t<=1.6;if(a.t<0)return;
+   const x=-30+Math.min(a.t,1.6)*37.5,y=a.y+(x>0?x*a.dev:0);a.g.position.set(x,y,a.z);
+   const p=a.tr.geometry.attributes.position.array;p[0]=-30;p[1]=a.y;p[2]=a.z;p[3]=x;p[4]=y;p[5]=a.z;a.tr.geometry.attributes.position.needsUpdate=true;
+   a.tr.visible=true;a.tr.material.opacity=.55*(1-sstep(1.6,2.8,a.t));if(a.t>2.8){a.tr.visible=false;a.t=9;}});},
+ onLeave(){this.al.forEach(a=>{a.g.visible=false;a.tr.visible=false;a.t=9;});this.ph.stop();},
+ panel(){return `<div class="kicker">1897 · J. J. Tomson</div><h2>«Mayizli puding» modeli</h2>
+  <p>Tomson 1897-yilda <b>elektron</b>ni kashf qildi, 1904-yilda esa atom modelini taklif qildi: musbat zaryad butun shar hajmida bir tekis taqsimlangan, elektronlar uning ichida pudingdagi mayizlar kabi joylashgan. Atom bir butun holda neytral.</p>
+  <div class="card"><h4>Model bilan tajriba</h4>
+   <label class="lbl">Elektronlar soni Z <b id="tZv">6</b></label><input type="range" id="tZ" min="1" max="10" step="1" value="6">
+   <p class="note">Elektronlar musbat shar markaziga tortiladi va bir-birini itaradi — sahnadagi joylashuv shu kuchlar muvozanatidan hisoblangan.</p>
+   <div class="grid2" style="margin-top:8px"><button class="btn gold" id="tExc">⚡ Elektronlarni uyg‘otish</button><button class="btn blue" id="tShoot">🎯 α-zarralar yuborish</button></div>
+   <p class="note">Yuborilgan α-zarralar: <b id="tShots">0</b> — Tomson modelida ularning hammasi deyarli og‘ishsiz o‘tadi.</p></div>
+  <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>atom neytral: musbat zaryad elektronlar zaryadiga teng;</li><li>elektronlar barcha atomlar tarkibida bor;</li><li>ionlanish — atomdan elektron ajralib chiqishi.</li></ul></div>
+  <div class="card"><h4>✘ Tushuntira olmadi</h4><ul><li>α-zarralarning katta burchakka sochilishini (Geyger–Marsden, 1909);</li><li>chiziqli spektrlarni: modelda elektron faqat bitta chastotada tebranadi (R ≈ 10⁻¹⁰ m da λ ≈ 120 nm), vodorod spektrida esa ko‘plab chiziqlar bor.</li></ul></div>`;},
+ bind(){const s=this;$('#tZ').value=s.Z;$('#tZv').textContent=s.Z;$('#tZ').oninput=e=>s.setZ(+e.target.value);$('#tExc').onclick=()=>s.excite();$('#tShoot').onclick=()=>s.shoot();$('#tShots').textContent=s.shots;}
+});
+
+// ---------------- 1911 REZERFORD ----------------
+defStation({id:'rezerford',num:'1911',name:'Rezerford modeli',tour:'atom',pos:AP(1),view:{pos:V3(0,14,46),target:V3(0,0,0)},
+ build(g){
+  const s=this;s.nuc=new Nucleus({Z:4,N:5,seed:19,jitter:.04});s.nuc.group.scale.setScalar(.7);g.add(s.nuc.group);s.core=glow(0xffb070,5,.75);g.add(s.core);
+  s.orb=new THREE.Group();g.add(s.orb);s.orbs=[];
+  [[15,8,[.35,0,.12],1.1],[15,8,[.35,2.09,.12],1],[15,8,[.35,4.19,.12],.95],[22,12,[-.6,1,.35],.7]].forEach((o,k)=>{const og=new THREE.Group();og.rotation.set(o[2][0],o[2][1],o[2][2]);
+   og.add(ellipseLine(o[0],o[1],0x5fd6ff,.38));const e=eSphere();og.add(e);s.orb.add(og);s.orbs.push({a:o[0],b:o[1],e,w:o[3],M:k*1.9});});
+  s.nlab=textSprite('yadro: ~10^{-14} m, massaning 99,9 % i',{size:44,color:'#ffe2a8',worldH:1.3,weight:500});s.nlab.position.set(0,3.8,0);g.add(s.nlab);
+  // Geyger–Marsden tajribasi
+  s.exp=new THREE.Group();s.exp.visible=false;g.add(s.exp);
+  const src=new THREE.Mesh(new THREE.BoxGeometry(5,5,5),new THREE.MeshStandardMaterial({color:0x40464f,roughness:.7,metalness:.3}));src.position.set(-38,0,0);s.exp.add(src);
+  const hole=glow(0xffc860,3.2,.9);hole.position.set(-35.4,0,0);s.exp.add(hole);
+  const sl=textSprite('α-zarralar manbai',{size:42,color:'#ffe2a8',worldH:1.3,weight:500});sl.position.set(-38,5,0);s.exp.add(sl);
+  const foil=new THREE.Mesh(new THREE.PlaneGeometry(22,22),new THREE.MeshBasicMaterial({color:0xf5c45e,transparent:true,opacity:.08,side:THREE.DoubleSide,depthWrite:false}));foil.rotation.y=Math.PI/2;s.exp.add(foil);
+  const fl=textSprite('oltin folga (bitta yadro kattalashtirilgan)',{size:40,color:'#ffe7b0',worldH:1.2,weight:500});fl.position.set(0,13,0);s.exp.add(fl);
+  s.exp.add(new THREE.Mesh(new THREE.SphereGeometry(30,36,18),new THREE.MeshBasicMaterial({color:0x5fb4ff,wireframe:true,transparent:true,opacity:.035,depthWrite:false})));
+  s.parts=[];s.hits=[];s.cnt={n:0,b:0};s.mode='pl';
+  // klassik «qulash»: elektron spiral bo'ylab yadroga tushadi
+  s.sp={on:false,t:0,ang:0,e:eSphere(.45,0xffd6d0,0xff6a5a),tr:trailLine(900,0xff8a7a,.7),ph:new Photon(0xff9a80,{len:4,amp:.25}),grp:new THREE.Group()};
+  s.sp.grp.rotation.set(.35,0,.12);s.sp.grp.add(s.sp.e,s.sp.tr);s.sp.e.visible=false;g.add(s.sp.grp,s.sp.ph.group);
+  addFormula(s,'N(θ) ∝ 1 / sin^{4}(θ/2)',V3(0,-10.5,4),'rezf',{worldH:1.6});
+ },
+ // α-zarra trayektoriyasi: yadroning Kulon itarishida (2D integrallash), so'ng zarba parametri yo'nalishi bo'yicha 3D ga
+ traj(b,phi){const v0=12,d=1.1,K=.5*v0*v0*d,dt=.004;let x=-35,y=b,vx=v0,vy=0;const xy=[];
+  for(let i=0;i<4000;i++){const r2=x*x+y*y,r=Math.sqrt(r2),a=K/(r2*r);vx+=x*a*dt;vy+=y*a*dt;x+=vx*dt;y+=vy*dt;if(i%3===0)xy.push(x,y);if(r>31&&x*vx+y*vy>0)break;}
+  const n=xy.length/2,pts=new Float32Array(n*3),c=Math.cos(phi),sn=Math.sin(phi);for(let i=0;i<n;i++){pts[i*3]=xy[i*2];pts[i*3+1]=xy[i*2+1]*c;pts[i*3+2]=xy[i*2+1]*sn;}
+  return{pts,n,th:Math.atan2(Math.abs(vy),vx)*180/Math.PI};},
+ burst(){const s=this,r=rng((performance.now()*13|0)%99991);
+  for(let i=0;i<36;i++){const close=r()<.2,b=close?1.2*Math.sqrt(r()):10*Math.sqrt(r()),p=s.traj(b,r()*TAU);
+   const L=trailLine(p.n,p.th>90?0xff9a6a:0xffc860,.75);L.geometry.attributes.position.array.set(p.pts);L.geometry.attributes.position.needsUpdate=true;
+   const h=glow(0xffc040,2.2,.95);h.visible=false;s.exp.add(L,h);s.parts.push({L,h,p,t:-i*.07,done:false,fade:0});}
+  s.cnt.n+=36;s.readout();},
+ readout(){const s=this,a=$('#rzN'),b=$('#rzB');if(a)a.textContent=s.cnt.n;if(b)b.textContent=s.cnt.b;},
+ setMode(m,move=true){const s=this;s.mode=m;const ex=m==='exp';s.exp.visible=ex;s.orb.visible=!ex;s.nlab.visible=!ex;
+  s.view.pos.copy(ex?V3(-5,30,56):V3(0,14,46));s.view.target.set(ex?-5:0,0,0);if(move&&stations[cur]===s&&!cine)resetView();
+  const bx=$('#rzExBox');if(bx)bx.style.display=ex?'block':'none';const p1=$('#rzPl'),p2=$('#rzEx');if(p1)p1.classList.toggle('on',!ex);if(p2)p2.classList.toggle('on',ex);},
+ collapse(){const c=this.sp;if(c.on)return;c.on=true;c.t=0;c.ang=0;c.n=0;c.ft=0;c.e.visible=true;c.tr.visible=true;c.tr.geometry.setDrawRange(0,0);
+  toast('Klassik elektrodinamika: tezlanish bilan aylanayotgan zaryad nurlanadi va energiya yo‘qotadi…',3200);},
+ update(t,dt){const s=this;s.nuc.update(t,dt);s.nuc.group.rotation.y=t*.2;s.core.material.opacity=.6+.15*Math.sin(t*2);
+  s.orbs.forEach(o=>{o.M+=dt*o.w;keplerPos(o.a,o.b,o.M,o.e.position);});
+  for(let i=s.parts.length-1;i>=0;i--){const q=s.parts[i];q.t+=dt;if(q.t<0)continue;
+   const idx=Math.min(Math.floor(q.t/.012),q.p.n-1),a=q.p.pts;q.L.geometry.setDrawRange(0,idx+1);q.h.visible=!q.done;q.h.position.set(a[idx*3],a[idx*3+1],a[idx*3+2]);
+   if(!q.done&&idx>=q.p.n-1){q.done=true;if(q.p.th>90)s.cnt.b++;s.readout();const f=glow(q.p.th>90?0xff7a5a:0x7fe3ff,3.2,1);f.position.copy(q.h.position);s.exp.add(f);s.hits.push({f,t:0});}
+   if(q.done){q.fade+=dt;const life=q.p.th>90?9:3;q.L.material.opacity=.75*(1-q.fade/life);
+    if(q.fade>life){s.exp.remove(q.L,q.h);q.L.geometry.dispose();q.L.material.dispose();q.h.material.dispose();s.parts.splice(i,1);}}}
+  for(let i=s.hits.length-1;i>=0;i--){const h=s.hits[i];h.t+=dt;h.f.material.opacity=Math.max(0,1-h.t/4);if(h.t>4){s.exp.remove(h.f);h.f.material.dispose();s.hits.splice(i,1);}}
+  const c=s.sp;if(c.on){c.t+=dt;const T=5.5,k=Math.min(c.t/T,1),r=15*Math.pow(1-k,.7);c.ang+=dt*Math.min(1.2*Math.pow(15/Math.max(r,.6),1.5),40);
+   c.e.position.set(Math.cos(c.ang)*r,0,Math.sin(c.ang)*r);const arr=c.tr.geometry.attributes.position.array;
+   if(c.n<900){arr[c.n*3]=c.e.position.x;arr[c.n*3+1]=0;arr[c.n*3+2]=c.e.position.z;c.n++;c.tr.geometry.setDrawRange(0,c.n);c.tr.geometry.attributes.position.needsUpdate=true;}
+   c.ft+=dt;if(c.ft>.5&&k<1){c.ft=0;c.e.getWorldPosition(_v);s.group.worldToLocal(_v);c.ph.fire(_v,V3(_v.x,_v.y+.4*Math.abs(_v.x)+.5,_v.z).normalize(),8,1.8);}
+   if(k>=1&&!c.boom){c.boom=true;c.e.visible=false;s.core.scale.setScalar(16);toast('…va taxminan 10⁻¹¹ s ichida yadroga «quladi»! Atomlar esa barqaror — demak, atom ichida klassik fizika ishlamaydi.',4200);}
+   if(c.t>T+2.2){c.on=false;c.boom=false;c.tr.visible=false;}}
+  s.core.scale.setScalar(lerp(s.core.scale.x,5,1-Math.exp(-dt*2)));c.ph.update(dt,t);},
+ onLeave(){const s=this;s.parts.forEach(q=>{s.exp.remove(q.L,q.h);q.L.geometry.dispose();q.L.material.dispose();q.h.material.dispose();});s.parts=[];
+  s.hits.forEach(h=>{s.exp.remove(h.f);h.f.material.dispose();});s.hits=[];const c=s.sp;c.on=false;c.boom=false;c.e.visible=false;c.tr.visible=false;c.ph.stop();},
+ panel(){return `<div class="kicker">1911 · E. Rezerford</div><h2>Planetar (yadro) modeli</h2>
+  <p>Geyger va Marsden (1909) yupqa oltin folgaga α-zarralar dastasini yo‘naltirdi. Ko‘pchilik zarra deyarli to‘g‘ri o‘tdi, lekin taxminan <b>8000 tadan bittasi</b> 90° dan katta burchakka qaytdi. Rezerford xulosasi: musbat zaryad va massaning 99,9 % i juda kichik <b>yadro</b>da (~10⁻¹⁴ m) to‘plangan, elektronlar esa uning atrofida sayyoralar kabi aylanadi.</p>
+  <div class="grid2"><button class="btn" id="rzPl">🪐 Planetar model</button><button class="btn" id="rzEx">🎯 Oltin folga tajribasi</button></div>
+  <div class="card" id="rzExBox" style="display:none"><h4>Geyger–Marsden tajribasi</h4><button class="btn gold wide" id="rzGo">▶ α-zarralar dastasini yuborish</button>
+   <div class="readout" style="margin-top:8px"><div class="ro"><span>Yuborildi</span><b id="rzN">0</b></div><div class="ro"><span>θ &gt; 90°</span><b id="rzB">0</b></div></div>
+   <p class="note">Ko‘rsatish uchun yadro yaqinidan o‘tadigan zarralar ulushi oshirilgan; haqiqiy folgada 90° dan katta og‘ish taxminan 1/8000.</p></div>
+  <button class="btn red wide" id="rzCol" style="margin-top:8px">⚠ Klassik muammo: elektron yadroga qulaydi</button>
+  <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>α-zarralarning katta burchakka sochilishini (Rezerford formulasi);</li><li>atomning deyarli bo‘shligini: yadro atomdan 10⁴–10⁵ marta kichik;</li><li>yadro zaryadi Ze — elementning tartib raqami.</li></ul></div>
+  <div class="card"><h4>✘ Tushuntira olmadi</h4><ul><li>atom barqarorligini: tezlanish bilan aylanayotgan elektron nurlanib, taxminan 10⁻¹¹ s da yadroga qulashi kerak edi;</li><li>chiziqli spektrni: qulash davomida uzluksiz spektr kutilardi.</li></ul></div>`;},
+ bind(){const s=this;$('#rzPl').onclick=()=>s.setMode('pl');$('#rzEx').onclick=()=>s.setMode('exp');$('#rzGo').onclick=()=>s.burst();$('#rzCol').onclick=()=>{if(s.mode==='exp')s.setMode('pl');s.collapse();};s.setMode(s.mode,false);s.readout();}
+});
+
+// ---------------- 1913 BOR ----------------
+const BOR_SER={1:'Layman seriyasi — ultrabinafsha',2:'Balmer seriyasi — ko‘rinadigan yorug‘lik',3:'Pashen seriyasi — infraqizil',4:'Brekett seriyasi — infraqizil'};
+defStation({id:'bor',num:'1913',name:'Bor modeli',tour:'atom',pos:AP(2),view:{pos:V3(0,30,38),target:V3(0,0,0)},
+ build(g){
+  const s=this;s.rn=n=>1.3*n*n;const cols=[0xff8a7a,0x6dffb0,0x5fb4ff,0xc49bff],sh=['K','L','M','N'];
+  const p=new THREE.Mesh(GEO_SPHERE,new THREE.MeshStandardMaterial({color:COL.p,emissive:0x4a0a0a,roughness:.35}));p.scale.setScalar(.5);g.add(p);s.core=glow(0xff7a5a,3,.8);g.add(s.core);
+  for(let n=1;n<=4;n++){const R=s.rn(n),c=cols[n-1];g.add(circleLine(R,c,.6));const lr=Math.max(R,3.2);
+   const l=textSprite('n = '+n+' ('+sh[n-1]+') · E_{'+n+'} = −'+fmt(13.6/(n*n),n===1?1:2)+' eV',{size:44,color:'#'+new THREE.Color(c).getHexString(),worldH:1.15,weight:700});l.position.set(lr*Math.sin(.55),.9,lr*Math.cos(.55));g.add(l);}
+  s.e=eSphere(.4);g.add(s.e);s.n=3;s.r=s.rn(3);s.ang=0;s.jump=null;s.last=null;
+  s.ph=new Photon(0xffffff,{len:6,amp:.35,label:' ',lh:.75});g.add(s.ph.group);s.fl=glow(0xffffff,5,0);g.add(s.fl);
+  addFormula(s,'r_{n} = a_{0}n^{2}',V3(-13,6,-12),'borr',{worldH:1.5});
+  addFormula(s,'E_{n} = −13,6 eV / n^{2}',V3(13,6,-12),'bore',{worldH:1.5});
+  addFormula(s,'hν = E_{i} − E_{k}',V3(0,-6,17),'borh',{worldH:1.5});
+ },
+ // elektronni nf orbitaga o'tkazish: pastga — foton chiqadi, yuqoriga — avval foton kelib yutiladi
+ go(nf){const s=this;if(s.jump||nf===s.n)return;const ni=s.n,E=13.6*Math.abs(1/(nf*nf)-1/(ni*ni)),nm=1239.84/E,col=nmColor(nm);s.last={ni,nf,E,nm};s.readout();
+  s.ph.line.material.color.copy(col);s.ph.head.material.color.copy(col);setSpriteText(s.ph.lab,'λ = '+fmtNm(nm),{size:60,font:FONT_SERIF,color:'#fff6c8',glow:'#'+col.getHexString(),worldH:.75});
+  const ep=s.e.position.clone(),out=V3(ep.x,0,ep.z).normalize().add(V3(0,.55,0)).normalize();
+  if(nf<ni){s.jump={t:0,r0:s.r,r1:s.rn(nf),nf,wait:0};s.ph.fire(ep,out,9,3);}
+  else{const T=1.1;s.ph.fire(ep.clone().addScaledVector(out,9*T),out.clone().negate(),9,T);s.jump={t:0,r0:s.r,r1:s.rn(nf),nf,wait:T};}},
+ preset(ni,nf){const s=this;if(s.jump)return;if(s.n!==ni){s.n=ni;s.r=s.rn(ni);s.fl.position.copy(s.e.position);s.fl.material.opacity=.8;s.sync();}setTimeout(()=>{if(stations[cur]===s)s.go(nf);},420);},
+ sync(){const s=this;document.querySelectorAll('#brLv .chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===s.n));},
+ readout(){const s=this,L=s.last;const e=$('#brE'),l=$('#brL'),sr=$('#brSer');if(!e)return;
+  if(L){e.textContent=AL(fmt(L.E,2)+' eV');l.textContent=AL(fmtNm(L.nm));sr.textContent=AL((L.nf<L.ni?'Nurlanish ':'Yutilish ')+L.ni+' → '+L.nf+': '+BOR_SER[Math.min(L.ni,L.nf)]);}
+  s.drawSpec();},
+ drawSpec(){const s=this,cv=$('#brSpec');if(!cv)return;const {g,w}=setupCanvas(cv,66);
+  const X=nm=>nm<380?w*.18*(nm-90)/290:nm<=750?w*.18+w*.64*(nm-380)/370:w*.82+w*.18*Math.min((nm-750)/1250,1);
+  g.fillStyle='#160d2a';g.fillRect(0,14,X(380),32);g.fillStyle='#2a0f0f';g.fillRect(X(750),14,w-X(750),32);
+  for(let nm=380;nm<750;nm+=2){const c=nmColor(nm);g.globalAlpha=.3;g.fillStyle='#'+c.getHexString();g.fillRect(X(nm),14,X(nm+2)-X(nm)+1,32);}
+  g.globalAlpha=.6;g.lineWidth=1.5;for(let a=1;a<=4;a++)for(let b=a+1;b<=4;b++){const nm=1239.84/(13.6*(1/(a*a)-1/(b*b)));g.strokeStyle='#'+nmColor(nm).getHexString();g.beginPath();g.moveTo(X(nm),16);g.lineTo(X(nm),44);g.stroke();}
+  g.globalAlpha=1;if(s.last){const x=X(s.last.nm);g.strokeStyle='#ffffff';g.lineWidth=3;g.beginPath();g.moveTo(x,10);g.lineTo(x,48);g.stroke();g.fillStyle='#ffffff';g.font='600 11px Inter,sans-serif';g.textAlign='center';g.fillText(AL(fmtNm(s.last.nm)),Math.min(Math.max(x,26),w-26),62);}
+  g.fillStyle='#90a0c2';g.font='600 10px Inter,sans-serif';g.textAlign='left';g.fillText('UB',3,10);g.textAlign='center';g.fillText(AL('ko‘rinadigan'),(X(380)+X(750))/2,10);g.textAlign='right';g.fillText('IQ',w-3,10);},
+ update(t,dt){const s=this;
+  if(s.jump){const j=s.jump;if(j.wait>0)j.wait-=dt;else{j.t+=dt/.55;const k=ease(Math.min(j.t,1));s.r=lerp(j.r0,j.r1,k);s.fl.position.copy(s.e.position);s.fl.material.opacity=Math.sin(Math.PI*Math.min(j.t,1))*.9;
+   if(j.t>=1){s.n=j.nf;s.r=j.r1;s.jump=null;s.fl.material.opacity=0;s.sync();}}}
+  else s.fl.material.opacity*=Math.exp(-dt*3);
+  if(!(s.jump&&s.jump.wait>0))s.ang+=dt*2.4/Math.pow(s.r/1.3,.75);
+  s.e.position.set(Math.cos(s.ang)*s.r,0,Math.sin(s.ang)*s.r);s.ph.update(dt,t);s.core.material.opacity=.7+.12*Math.sin(t*2.3);},
+ onLeave(){const s=this;if(s.jump){s.n=s.jump.nf;s.r=s.rn(s.n);s.jump=null;}s.ph.stop();s.fl.material.opacity=0;},
+ panel(){return `<div class="kicker">1913 · N. Bor</div><h2>Statsionar orbitalar</h2>
+  <p><b>1-postulat:</b> elektron faqat ruxsat etilgan (statsionar) orbitalarda aylanadi va ularda nurlanmaydi; bu orbitalarda impuls momenti kvantlangan: m<sub>e</sub>vr = nħ.<br><b>2-postulat:</b> bir orbitadan boshqasiga o‘tganda energiyalar farqiga teng foton chiqadi yoki yutiladi: hν = E<sub>i</sub> − E<sub>k</sub>.</p>
+  <div class="card"><h4>Elektronni qaysi orbitaga o‘tkazamiz?</h4><div class="row" id="brLv"><button class="chip" data-n="1">n = 1</button><button class="chip" data-n="2">n = 2</button><button class="chip" data-n="3">n = 3</button><button class="chip" data-n="4">n = 4</button></div>
+   <p class="note">Pastga o‘tish — foton chiqadi (nurlanish), yuqoriga — foton yutiladi.</p>
+   <div class="row" style="margin-top:6px"><button class="btn" data-p="3,2">H<sub>α</sub> 3→2</button><button class="btn" data-p="4,2">H<sub>β</sub> 4→2</button><button class="btn" data-p="2,1">L<sub>α</sub> 2→1</button><button class="btn" data-p="4,3">P<sub>α</sub> 4→3</button></div>
+   <div class="readout" style="margin-top:8px"><div class="ro"><span>Foton energiyasi</span><b id="brE">—</b></div><div class="ro"><span>To‘lqin uzunligi</span><b id="brL">—</b></div></div>
+   <p class="note" id="brSer">Orbitani yoki tayyor o‘tishni tanlang.</p><canvas class="plot" id="brSpec"></canvas></div>
+  <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>vodorod spektrining chiziqlarini va Ridberg doimiysini nazariy hisobladi;</li><li>ionlanish energiyasi 13,6 eV va atom o‘lchami a₀ = 0,053 nm;</li><li>Frank–Gers tajribasi (1914) sathlar diskretligini tasdiqladi.</li></ul></div>
+  <div class="card"><h4>✘ Tushuntira olmadi</h4><ul><li>ko‘p elektronli atomlar spektrini;</li><li>chiziqlar intensivligi va nozik tuzilishini;</li><li>nima uchun aynan shunday orbitalar ruxsat etilgani — postulatlar «qo‘lda» kiritilgan.</li></ul></div>`;},
+ bind(){const s=this;document.querySelectorAll('#brLv .chip').forEach(c=>c.onclick=()=>s.go(+c.dataset.n));
+  document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const [a,c]=b.dataset.p.split(',').map(Number);s.preset(a,c);});s.sync();s.readout();}
+});
+
+// ---------------- 1916 ZOMMERFELD ----------------
+defStation({id:'zommerfeld',num:'1916',name:'Zommerfeld modeli',tour:'atom',pos:AP(3),view:{pos:V3(0,20,37),target:V3(0,0,0)},
+ build(g){const s=this;s.nuc=new Nucleus({Z:3,N:4,seed:23,jitter:.04});s.nuc.group.scale.setScalar(.45);g.add(s.nuc.group);s.core=glow(0xffb070,3.4,.7);g.add(s.core);
+  s.og=new THREE.Group();g.add(s.og);s.items=[];s.prec=false;s.setN(3,true);
+  addFormula(s,'b / a = k / n',V3(0,-10,10),'zomk',{worldH:1.6});
+  addFormula(s,'α = e^{2} / 4πε_{0}ħc ≈ 1/137',V3(0,12,-9),'zomal',{worldH:1.5});},
+ setN(n,first){const s=this;s.n=n;while(s.og.children.length){const c=s.og.children[0];s.og.remove(c);disposeTree(c);}
+  s.items=[];const A=1.2*n*n,cols=[0xff8a7a,0x6dffb0,0xc49bff];let ext=A;
+  for(let k=1;k<=n;k++){const a=A,b=a*k/n,c=Math.sqrt(a*a-b*b);ext=Math.max(ext,a+c);
+   const og=new THREE.Group();og.rotation.set((k-1)*.3,(k-1)*TAU/n+.4,0);const inner=new THREE.Group();og.add(inner);
+   const col=k===n?0x5fd6ff:cols[(k-1)%3];inner.add(ellipseLine(a,b,col,.62));const e=eSphere(.4);inner.add(e);
+   const lab=textSprite('n = '+n+', k = '+k+(k===n?' (aylana)':''),{size:44,color:'#'+new THREE.Color(col).getHexString(),worldH:1.25,weight:700});lab.position.set(-(a+c)-1.2,1.2,0);inner.add(lab);
+   const tr=trailLine(1400,col,.4);tr.visible=false;og.add(tr);s.og.add(og);s.items.push({og,inner,a,b,e,k,M:k*1.7,p:0,tr,ti:0});}
+  s.view.pos.set(0,Math.max(ext*1.3,5),Math.max(ext*2.6,11));if(!first&&stations[cur]===s&&!cine)resetView();s.sync();},
+ setPrec(on){const s=this;s.prec=on;if(!on)s.items.forEach(it=>{it.p=0;it.inner.rotation.y=0;it.tr.visible=false;it.ti=0;it.tr.geometry.setDrawRange(0,0);});},
+ sync(){const s=this;document.querySelectorAll('#zmN .chip').forEach(c=>c.classList.toggle('on',+c.dataset.n===s.n));const i=$('#zmInfo');
+  if(i)i.textContent=AL(s.n===1?'n = 1: faqat k = 1 — aylana (Bor orbitasi).':'n = '+s.n+': k = 1 … '+s.n+' — energiyasi bir xil bo‘lgan '+s.n+' ta orbita; k kichrayishi bilan ellips cho‘ziladi.');
+  const p=$('#zmPrec');if(p)p.checked=s.prec;},
+ update(t,dt){const s=this;s.nuc.update(t,dt);s.core.material.opacity=.6+.12*Math.sin(t*2);const w=1.8/Math.pow(s.n,1.5);
+  s.items.forEach(it=>{it.M+=dt*w;keplerPos(it.a,it.b,it.M,it.e.position);
+   if(s.prec){it.p+=dt*.32/(it.k*it.k);it.inner.rotation.y=it.p;_v.copy(it.e.position).applyAxisAngle(UP,it.p);
+    const arr=it.tr.geometry.attributes.position.array,N=1400;if(it.ti<N){arr[it.ti*3]=_v.x;arr[it.ti*3+1]=_v.y;arr[it.ti*3+2]=_v.z;it.ti++;}
+    else{arr.copyWithin(0,3);arr[(N-1)*3]=_v.x;arr[(N-1)*3+1]=_v.y;arr[(N-1)*3+2]=_v.z;}
+    it.tr.geometry.setDrawRange(0,it.ti);it.tr.geometry.attributes.position.needsUpdate=true;it.tr.visible=true;}});},
+ panel(){return `<div class="kicker">1916 · A. Zommerfeld</div><h2>Elliptik orbitalar</h2>
+  <p>Zommerfeld Bor modelini umumlashtirdi: elektron orbitalari <b>ellips</b> ham bo‘lishi mumkin, yadro esa ellips fokusida turadi. Orbita ikki kvant soni bilan beriladi: bosh kvant soni <b>n</b> (katta yarim o‘q a = a₀n² va energiya) hamda azimutal kvant soni <b>k = 1, 2, …, n</b> (cho‘ziqlik: b/a = k/n). k = n — Bor aylanasi.</p>
+  <div class="card"><h4>Bosh kvant soni n</h4><div class="row" id="zmN"><button class="chip" data-n="1">n = 1</button><button class="chip" data-n="2">n = 2</button><button class="chip" data-n="3">n = 3</button><button class="chip" data-n="4">n = 4</button></div>
+   <p class="note" id="zmInfo"></p>
+   <label class="lbl" style="cursor:pointer;justify-content:flex-start;gap:8px"><input type="checkbox" id="zmPrec"> Relyativistik pretsessiya (rozetka)</label>
+   <p class="note">Yadroga yaqin joyda elektron tezlashadi va nisbiylik nazariyasiga ko‘ra uning massasi ortadi — ellips yadro atrofida sekin buriladi. Shu sababli bir xil n, lekin turli k li orbitalar energiyasi biroz farq qiladi va spektral chiziqlar nozik tuzilishga ajraladi (sahnada burilish kattalashtirilgan).</p></div>
+  <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>vodorod spektral chiziqlarining <b>nozik tuzilishi</b>ni (Pashen tajribasi, 1916);</li><li>nozik tuzilish doimiysi α ≈ 1/137 ni fizikaga kiritdi;</li><li>k keyinchalik orbital kvant soni l = k − 1 ga aylandi.</li></ul></div>
+  <div class="card"><h4>✘ Tushuntira olmadi</h4><ul><li>hali ham aniq trayektoriyalar — elektronning to‘lqin xossalari hisobga olinmagan;</li><li>ko‘p elektronli atomlar, anomal Zeeman effekti, kimyoviy bog‘lanish.</li></ul></div>`;},
+ bind(){const s=this;document.querySelectorAll('#zmN .chip').forEach(c=>c.onclick=()=>s.setN(+c.dataset.n));$('#zmPrec').onchange=e=>s.setPrec(e.target.checked);s.sync();}
+});
+
+// ---------------- 1926 SHRYODINGER (kvant-mexanik model) ----------------
+// Vodorod orbitallari (a₀ birligida): ψ = R(r)·A(yo'nalish); fizik z o'qi — sahnada yuqoriga
+const ORB={
+ '1s':{n:1,l:0,m:'0',R:r=>Math.exp(-r),A:()=>1,L:8,lab:'1s'},
+ '2s':{n:2,l:0,m:'0',R:r=>(2-r)*Math.exp(-r/2),A:()=>1,L:18,lab:'2s'},
+ '2p':{n:2,l:1,m:'0',R:r=>r*Math.exp(-r/2),A:(x,y,z)=>z,L:16,lab:'2p_{z}'},
+ '3s':{n:3,l:0,m:'0',R:r=>(27-18*r+2*r*r)*Math.exp(-r/3),A:()=>1,L:32,lab:'3s'},
+ '3p':{n:3,l:1,m:'0',R:r=>(6-r)*r*Math.exp(-r/3),A:(x,y,z)=>z,L:30,lab:'3p_{z}'},
+ '3d':{n:3,l:2,m:'0',R:r=>r*r*Math.exp(-r/3),A:(x,y,z)=>(3*z*z-1)/2,L:28,lab:'3d_{z²}'},
+ '3dxy':{n:3,l:2,m:'±2',R:r=>r*r*Math.exp(-r/3),A:(x,y,z)=>2*x*y,L:28,lab:'3d_{xy}'}};
+function orbPrep(o){if(o.cdf)return;const N=2000,cdf=new Float64Array(N+1);let acc=0,best=0;o.rmax=0;
+ for(let i=1;i<=N;i++){const r=i*o.L/N,v=r*r*Math.pow(o.R(r),2);acc+=v;cdf[i]=acc;if(v>best){best=v;o.rmax=r;}}
+ for(let i=1;i<=N;i++)cdf[i]/=acc;let i95=0;while(cdf[i95]<.95)i95++;o.r95=i95*o.L/N;o.cdf=cdf;}
+function orbSample(o,r,q){const N=o.cdf.length-1,u=r();let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(o.cdf[m]<u)lo=m;else hi=m;}
+ const rr=(lo+r())*o.L/N;let d,a=1;for(let k=0;k<200;k++){d=randDir(r);a=o.A(d.x,d.y,d.z);if(r()<a*a)break;}
+ q.x=d.x*rr;q.y=d.y*rr;q.z=d.z*rr;q.s=Math.sign(o.R(rr)*a)||1;return q;}
+defStation({id:'kvant',num:'1926',name:'Kvant-mexanik model',tour:'atom',pos:AP(4),view:{pos:V3(13,10,33),target:V3(0,0,0)},
+ build(g){const s=this;s.N=9000;s.cp=new Float32Array(s.N*3);s.cc=new Float32Array(s.N*3);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(s.cp,3));geo.setAttribute('color',new THREE.BufferAttribute(s.cc,3));
+  s.cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:.3,map:TEX_DOT,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));s.cloud.frustumCulled=false;g.add(s.cloud);
+  s.mMax=600;s.mPos=new Float32Array(s.mMax*3);const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(s.mPos,3));mg.setDrawRange(0,0);
+  s.meas=new THREE.Points(mg,new THREE.PointsMaterial({size:.8,map:TEX_DOT,color:0xfff3b0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.meas.frustumCulled=false;g.add(s.meas);s.mN=0;
+  const axis=(v,lab)=>{g.add(lineBetween(v.clone().multiplyScalar(-13),v.clone().multiplyScalar(13),0x7fa7ff,.3));const t=textSprite(lab,{size:56,font:FONT_SERIF,color:'#cfe0ff',worldH:.9});t.position.copy(v).multiplyScalar(14.2);g.add(t);};
+  axis(V3(1,0,0),'x');axis(V3(0,0,1),'y');axis(V3(0,1,0),'z');
+  s.core=glow(0xff8a6a,1.4,.9);g.add(s.core);
+  s.ttl=textSprite(' ',{size:60,font:FONT_SERIF,color:'#fff4d6',glow:'rgba(245,196,94,.8)',worldH:1.1});s.ttl.position.set(0,15.6,0);g.add(s.ttl);
+  addFormula(s,'Ĥψ = Eψ',V3(-10,10,-6),'schr',{worldH:1.2});
+  addFormula(s,'Δx · Δp ≥ ħ/2',V3(10,-10,6),'heis',{worldH:1.15});
+  s.setOrb('2p');},
+ setOrb(id){const s=this,o=ORB[id];s.orb=id;orbPrep(o);s.sc=11/o.r95;const r=rng(id.length*977+o.n*31+o.l*7),q={};
+  for(let i=0;i<s.N;i++){orbSample(o,r,q);s.cp[i*3]=q.x*s.sc;s.cp[i*3+1]=q.z*s.sc;s.cp[i*3+2]=q.y*s.sc;const b=.55+.45*r(),pl=q.s>0;
+   s.cc[i*3]=(pl?1:.35)*b;s.cc[i*3+1]=(pl?.42:.62)*b;s.cc[i*3+2]=(pl?.32:1)*b;}
+  s.cloud.geometry.attributes.position.needsUpdate=true;s.cloud.geometry.attributes.color.needsUpdate=true;s.mN=0;s.meas.geometry.setDrawRange(0,0);
+  setSpriteText(s.ttl,o.lab+' orbital',{size:60,font:FONT_SERIF,color:'#fff4d6',glow:'rgba(245,196,94,.8)',worldH:1.1});s.readout();},
+ measure(k){const s=this,o=ORB[s.orb],r=rng((performance.now()*31|0)%99991),q={};
+  for(let i=0;i<k&&s.mN<s.mMax;i++){orbSample(o,r,q);s.mPos[s.mN*3]=q.x*s.sc;s.mPos[s.mN*3+1]=q.z*s.sc;s.mPos[s.mN*3+2]=q.y*s.sc;s.mN++;}
+  s.meas.geometry.setDrawRange(0,s.mN);s.meas.geometry.attributes.position.needsUpdate=true;const m=$('#qMN');if(m)m.textContent=s.mN;
+  if(k===1)toast('O‘lchash natijasi — tasodifiy nuqta: qayerda chiqishini oldindan aytib bo‘lmaydi, faqat ehtimolligini.',3200);},
+ readout(){const s=this,o=ORB[s.orb];const qn=$('#qQN');if(!qn)return;qn.textContent='n = '+o.n+', l = '+o.l+', m = '+o.m;$('#qE').textContent=AL('−'+fmt(13.6/(o.n*o.n),2)+' eV');
+  document.querySelectorAll('#qOrb .chip').forEach(c=>c.classList.toggle('on',c.dataset.o===s.orb));$('#qMN').textContent=s.mN;
+  $('#qNote').textContent=AL('Eng ehtimolli masofa r ≈ '+fmt(o.rmax,1)+' a₀ ≈ '+fmt(o.rmax*.0529,3)+' nm; elektron 95 % ehtimollik bilan r < '+fmt(o.r95,1)+' a₀ sohada. Tugun sirtlari: radial — '+(o.n-o.l-1)+', burchak — '+o.l+'.');
+  s.plot();},
+ plot(){const s=this,o=ORB[s.orb],cv=$('#qPlot');if(!cv)return;const {g,w,h}=setupCanvas(cv,110),L=o.r95*1.35,N=220;let mx=0;const v=[];
+  for(let i=0;i<=N;i++){const r=i*L/N,p=r*r*Math.pow(o.R(r),2);v.push(p);mx=Math.max(mx,p);}
+  const X=r=>16+(w-24)*r/L,Y=p=>h-18-(h-30)*p/mx;
+  g.strokeStyle='rgba(120,170,255,.3)';g.beginPath();g.moveTo(16,h-18);g.lineTo(w-6,h-18);g.stroke();
+  g.fillStyle='rgba(245,196,94,.18)';g.beginPath();g.moveTo(X(0),Y(0));v.forEach((p,i)=>g.lineTo(X(i*L/N),Y(p)));g.lineTo(X(L),Y(0));g.closePath();g.fill();
+  g.strokeStyle='#f5c45e';g.lineWidth=2;g.beginPath();v.forEach((p,i)=>i?g.lineTo(X(i*L/N),Y(p)):g.moveTo(X(0),Y(p)));g.stroke();
+  g.strokeStyle='rgba(95,180,255,.8)';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(1),h-18);g.lineTo(X(1),12);g.stroke();g.setLineDash([]);
+  g.fillStyle='#9fc8ff';g.font='600 10px Inter,sans-serif';g.textAlign='center';g.fillText('a₀',X(1),10);
+  g.fillStyle='#90a0c2';g.textAlign='right';g.fillText('r / a₀ → '+fmt(L,0),w-6,h-4);g.textAlign='left';g.fillText('P(r) = r²R²',18,12);},
+ update(t,dt){const s=this;s.cloud.rotation.y=s.meas.rotation.y=t*.06;s.cloud.material.opacity=.72+.08*Math.sin(t*1.7);s.core.material.opacity=.8+.15*Math.sin(t*3);},
+ panel(){return `<div class="kicker">1926 · E. Shryodinger</div><h2>Kvant-mexanik model</h2>
+  <p>De Broyl (1924) elektronga to‘lqin xossasini berdi, Shryodinger (1926) uning tenglamasini yozdi. Elektron aniq orbita bo‘ylab harakatlanmaydi: holati <b>to‘lqin funksiyasi ψ</b> bilan beriladi, |ψ|² esa elektronni shu nuqtada topish ehtimolligi zichligi. Bulutdagi har bir nuqta — elektron o‘rnini bitta o‘lchash natijasi.</p>
+  <div class="card"><h4>Orbitalni tanlang</h4><div class="row" id="qOrb"><button class="chip" data-o="1s">1s</button><button class="chip" data-o="2s">2s</button><button class="chip" data-o="2p">2p<sub>z</sub></button><button class="chip" data-o="3s">3s</button><button class="chip" data-o="3p">3p<sub>z</sub></button><button class="chip" data-o="3d">3d<sub>z²</sub></button><button class="chip" data-o="3dxy">3d<sub>xy</sub></button></div>
+   <div class="readout" style="margin-top:8px"><div class="ro"><span>Kvant sonlari</span><b id="qQN"></b></div><div class="ro"><span>Energiya</span><b id="qE"></b></div></div>
+   <canvas class="plot" id="qPlot" style="margin-top:8px"></canvas><p class="note" id="qNote"></p>
+   <div class="grid2" style="margin-top:6px"><button class="btn gold" id="qM1">📍 1 marta o‘lchash</button><button class="btn" id="qM100">📍 100 marta</button></div>
+   <p class="note">O‘lchashlar soni: <b id="qMN">0</b>. Qizil va ko‘k — ψ ning ishorasi (fazasi); ular orasidagi bo‘shliq — tugun sirti, u yerda |ψ|² = 0.</p></div>
+  <div class="card"><h4>Kvant sonlari</h4><table class="sci"><tr><th>Son</th><th>Qiymatlari</th><th>Ma’nosi</th></tr><tr><td>n</td><td>1, 2, 3, …</td><td>energiya, o‘lcham</td></tr><tr><td>l</td><td>0 … n − 1 (s, p, d, f)</td><td>orbital shakli</td></tr><tr><td>m<sub>l</sub></td><td>−l … +l</td><td>fazodagi yo‘nalishi</td></tr><tr><td>m<sub>s</sub></td><td>±½</td><td>spin</td></tr></table></div>
+  <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>vodorod energiyalarini (E<sub>n</sub> = −13,6 eV/n² — Bor bilan bir xil) va chiziqlar intensivligini;</li><li>Pauli prinsipi bilan birga ko‘p elektronli atomlarni va Mendeleyev davriy sistemasini;</li><li>kimyoviy bog‘lanish va molekulalar shaklini (s, p, d orbitallar).</li></ul><p class="note">Bugungi atom fizikasi va kimyoning asosiy nazariyasi.</p></div>`;},
+ bind(){const s=this;document.querySelectorAll('#qOrb .chip').forEach(c=>c.onclick=()=>s.setOrb(c.dataset.o));$('#qM1').onclick=()=>s.measure(1);$('#qM100').onclick=()=>s.measure(100);s.readout();}
+});
+
+Object.assign(EXPLAIN,{
+ tomw:{t:'ω₀ = √(e²/4πε₀mₑR³)',h:`<p>Tomson modelida elektron bir jinsli musbat zaryadlangan shar ichida turadi. Shar ichida tortish kuchi markazdan masofaga proporsional: <b>F = −(e²/4πε₀R³)·r</b> — xuddi prujinadagi kabi. Shuning uchun siljigan elektron garmonik tebranadi va ω₀ chastotali yorug‘lik chiqaradi.</p><p>R ≈ 10⁻¹⁰ m bo‘lsa ω₀ ≈ 1,6·10¹⁶ rad/s va λ = 2πc/ω₀ ≈ 120 nm (ultrabinafsha).</p><p><b>Muammo:</b> vodorod spektrida ko‘plab chiziqlar bor (656, 486, 434, 410 nm …), model esa bitta chastota beradi.</p>`},
+ rezf:{t:'N(θ) ∝ 1/sin⁴(θ/2)',h:`<p><b>Rezerford formulasi:</b> θ burchakka sochilgan α-zarralar soni 1/sin⁴(θ/2) ga proporsional. Kichik burchaklarda zarralar juda ko‘p, katta burchaklarda juda kam — tajriba aynan shuni ko‘rsatdi.</p><p>Formula nuqtaviy musbat yadro va Kulon itarilishi farazidan chiqarilgan; uning tajribaga mosligi yadro haqiqatan ham juda kichik ekanini isbotladi.</p><p>Eng yaqin kelish masofasi: r<sub>min</sub> = k·2Ze²/E<sub>α</sub>. E<sub>α</sub> = 7,7 MeV va oltin (Z = 79) uchun r<sub>min</sub> ≈ 30 fm — oltin atomining o‘lchamidan 10 ming marta kichik.</p>`},
+ borr:{t:'rₙ = a₀n²',h:`<p>Bor orbitalarining radiusi kvant soni kvadratiga proporsional. <b>a₀ = 4πε₀ħ²/(mₑe²) ≈ 0,0529 nm</b> — Bor radiusi, vodorod atomi asosiy holatining o‘lchami.</p><p>n = 2 da radius 4 marta, n = 3 da 9 marta, n = 4 da 16 marta katta. Sahnada aynan shu nisbatlar saqlangan.</p>`},
+ bore:{t:'Eₙ = −13,6 eV/n²',h:`<p>Elektronning n-orbitadagi to‘liq energiyasi; minus ishorasi elektron bog‘langanini bildiradi. Ionlanish energiyasi — 13,6 eV.</p><p>O‘tishda chiqadigan foton energiyasi hν = 13,6·(1/n<sub>k</sub>² − 1/n<sub>i</sub>²) eV, to‘lqin uzunligi λ = hc/E ≈ 1240 eV·nm / E. Masalan, 3 → 2: E = 1,89 eV, λ = 656 nm (qizil H<sub>α</sub> chizig‘i).</p>`},
+ borh:{t:'hν = Eᵢ − Eₖ',h:`<p>Borning ikkinchi postulati. Elektron yuqori sathdan (i) quyi sathga (k) o‘tganda energiyalar farqi bitta foton shaklida chiqadi; teskari o‘tish uchun atom aynan shunday energiyali fotonni yutishi kerak.</p><p>Shuning uchun atom spektri <b>chiziqli</b>: har bir chiziq — ikki sath orasidagi bitta o‘tish.</p>`},
+ zomk:{t:'b / a = k / n',h:`<p>Katta yarim o‘q a faqat n ga bog‘liq (a = a₀n²), shuning uchun bir xil n dagi barcha orbitalar (k = 1 … n) bir xil energiyaga ega: E = −13,6 eV/n², xuddi Bor modelidagi kabi.</p><p>k = n — aylana, k = 1 — eng cho‘ziq ellips. n = 3 da: k = 3 (aylana), k = 2 (b/a = 2/3), k = 1 (b/a = 1/3). Kvant mexanikasida k o‘rnini orbital kvant soni l = k − 1 egalladi.</p>`},
+ zomal:{t:'α = e²/4πε₀ħc ≈ 1/137',h:`<p><b>Nozik tuzilish doimiysi</b> — elektronning birinchi Bor orbitasidagi tezligining yorug‘lik tezligiga nisbati: v₁/c = α ≈ 1/137.</p><p>Zommerfeld relyativistik tuzatishni hisoblab, bir xil n li sathlar α² tartibidagi kattalikka ajralishini topdi (ΔE ~ α²Eₙ). Uning formulasi keyinchalik Dirak tenglamasi bergan natija bilan aynan mos keldi.</p>`},
+ schr:{t:'Ĥψ = Eψ',h:`<p><b>Shryodinger tenglamasi.</b> Ĥ — energiya operatori (kinetik va potensial energiya), ψ — to‘lqin funksiyasi, E — energiya.</p><p>Vodorod atomi uchun yechimlar faqat Eₙ = −13,6 eV/n² energiyalarda mavjud — kvantlanish endi postulat emas, tenglamaning natijasi! Har bir yechim (orbital) n, l, m kvant sonlari bilan belgilanadi; |ψ|²dV — elektronni dV hajmda topish ehtimolligi.</p>`},
+ heis:{t:'Δx·Δp ≥ ħ/2',h:`<p><b>Geyzenberg noaniqlik munosabati</b> (1927): zarraning koordinatasi va impulsini bir vaqtda ixtiyoriy aniqlikda o‘lchab bo‘lmaydi.</p><p>Atom ichida Δx ~ 10⁻¹⁰ m bo‘lsa, Δp ≥ ħ/(2Δx) ≈ 5·10⁻²⁵ kg·m/s, ya’ni tezlik noaniqligi ~6·10⁵ m/s — elektron tezligining o‘zi bilan bir tartibda. Shuning uchun «aniq orbita» tushunchasi atom ichida ma’nosini yo‘qotadi.</p>`}
+});
+
 const intro={active:false,t:0,sp:[]};
 let stars,stars2,nebulae=[],flashOn=false;
 function buildSky(){
@@ -1555,11 +1860,14 @@ function flash(on){flashOn=on;$('#flash').style.opacity=on?1:0;}
 function startIntro(){
  document.body.classList.add('intro');centerHide();intro.active=true;intro.t=0;const s0=stations[0];s0.group.visible=true;s0.keep=true;
  if(!intro.sp.length){const mk=(txt,o,y)=>{const sp=textSprite(txt,Object.assign({depthTest:false},o));sp.position.set(0,y,-3);sp.material.opacity=0;camera.add(sp);intro.sp.push(sp);return sp;};
-  intro.title=mk('ATOM YADROSINING MODELLARI',{size:96,font:FONT_SERIF,weight:600,color:'#ffffff',glow:'#f5c45e',worldH:.42},.18);
-  intro.sub=mk('Yadro ichidagi tartib, kuch va sirli harakatlar bo‘ylab 3D ilmiy sayohat',{size:46,font:FONT_SERIF,color:'#cfe0ff',glow:'#3f7fff',worldH:.17,weight:400},-.2);
-  intro.q1=mk('Atom yadrosi aslida qanday tuzilgan?',{size:64,font:FONT_SERIF,color:'#ffe9b8',glow:'#f5c45e',worldH:.25},.42);
-  intro.q2=mk('Biz uni qanday tasavvur qilamiz?',{size:64,font:FONT_SERIF,color:'#ffffff',glow:'#5fb4ff',worldH:.25},.04);
-  intro.q3=mk('Qaysi model yadro xossalarini yaxshiroq tushuntiradi?',{size:64,font:FONT_SERIF,color:'#ffffff',glow:'#5fb4ff',worldH:.25},-.34);}
+  // ?tour=atom (25-ma'ruza) — atom modellari sayohati; aks holda — yadro modellari
+  const IT=TOUR==='atom'?['ATOM MODELLARI','Tomsondan Shryodingergacha — atom haqidagi tasavvurlar bo‘ylab 3D ilmiy sayohat','Atom aslida qanday tuzilgan?','Olimlar uni qanday tasavvur qilgan?','Qaysi model tajribalarni to‘liq tushuntiradi?']
+   :['ATOM YADROSINING MODELLARI','Yadro ichidagi tartib, kuch va sirli harakatlar bo‘ylab 3D ilmiy sayohat','Atom yadrosi aslida qanday tuzilgan?','Biz uni qanday tasavvur qilamiz?','Qaysi model yadro xossalarini yaxshiroq tushuntiradi?'];
+  intro.title=mk(IT[0],{size:96,font:FONT_SERIF,weight:600,color:'#ffffff',glow:'#f5c45e',worldH:.42},.18);
+  intro.sub=mk(IT[1],{size:46,font:FONT_SERIF,color:'#cfe0ff',glow:'#3f7fff',worldH:.17,weight:400},-.2);
+  intro.q1=mk(IT[2],{size:64,font:FONT_SERIF,color:'#ffe9b8',glow:'#f5c45e',worldH:.25},.42);
+  intro.q2=mk(IT[3],{size:64,font:FONT_SERIF,color:'#ffffff',glow:'#5fb4ff',worldH:.25},.04);
+  intro.q3=mk(IT[4],{size:64,font:FONT_SERIF,color:'#ffffff',glow:'#5fb4ff',worldH:.25},-.34);}
  intro.sp.forEach(sp=>{sp.visible=true;sp.material.opacity=0;});
 }
 function updateIntro(dt){
@@ -1570,7 +1878,9 @@ function updateIntro(dt){
  else if(t<20){const k=easeOut((t-17.5)/2.5);r=lerp(3.2,.95,k);y=lerp(.7,.25,k);fov=75-15*k;}
  else{r=.95;y=.25;fov=60;}
  camera.position.set(c.x+Math.sin(ang)*r,c.y+y,c.z+Math.cos(ang)*r);controls.target.copy(c);camera.lookAt(c);if(Math.abs(camera.fov-fov)>.01){camera.fov=fov;camera.updateProjectionMatrix();}
- const op=(sp,a,b,f,base)=>{const v=win(t,a,b,f);sp.material.opacity=v;sp.scale.copy(sp.userData.bs).multiplyScalar(1+.12*(1-sstep(a,a+f*1.5,t)));};
+ // tor/tik oynada (darslik ichida, telefonda) har bir yozuv ekran kengligiga sig'adigan qilib kichraytiriladi
+ const vw=6*Math.tan(camera.fov*Math.PI/360)*camera.aspect;
+ const op=(sp,a,b,f,base)=>{const v=win(t,a,b,f);sp.material.opacity=v;sp.scale.copy(sp.userData.bs).multiplyScalar((1+.12*(1-sstep(a,a+f*1.5,t)))*Math.min(1,.9*vw/sp.userData.bs.x));};
  op(intro.title,20.3,28.6,1.1);op(intro.sub,21.4,28.6,1.1);op(intro.q1,29,41.6,.9);op(intro.q2,32,41.6,.9);op(intro.q3,35,41.6,.9);
  stations[0].flare=sstep(38.5,42,t)*1.3;
  if(t>41.6&&!flashOn)flash(true);
@@ -1578,7 +1888,8 @@ function updateIntro(dt){
 }
 function endIntro(to){
  if(!intro.active)return;intro.active=false;intro.sp.forEach(sp=>sp.visible=false);stations[0].flare=0;stations[0].keep=false;camera.fov=55;camera.updateProjectionMatrix();
- flash(true);setTimeout(()=>{document.body.classList.remove('intro');goTo(typeof to==='number'?to:0,{instant:true,force:true});flash(false);setTimeout(()=>toast('→ / Space — keyingi sahna · ▶ MA\'RUZANI KO‘RSATISH — o‘qituvchi matni',4200),900);},350);
+ const dest=typeof to==='number'?to:(SOLO.length?sceneIdx(SOLO[0]):0);
+ flash(true);setTimeout(()=>{document.body.classList.remove('intro');goTo(dest,{instant:true,force:true});flash(false);setTimeout(()=>toast(SOLO.length?'◀ ▶ yoki ← → — keyingi model · oxirgi modelda ▶ — yakuniy parvoz':'→ / Space — keyingi sahna · ▶ MA\'RUZANI KO‘RSATISH — o‘qituvchi matni',4200),900);},350);
 }
 
 // ---------------- OUTRO ----------------
@@ -1587,10 +1898,11 @@ function startOutro(){
  setTimeout(()=>{s0.keep=true;s0.group.visible=true;const c=s0.pos;flash(false);
   playCine(17,k=>{const r=.9*Math.pow(3600/.9,Math.pow(k,1.3));const a=.4+k*1.9;return{pos:c.clone().add(V3(Math.sin(a)*r,r*.18+.2,Math.cos(a)*r)),target:c.clone(),fov:55+sstep(0,.15,k)*(1-sstep(.15,.35,k))*12};},()=>{});
   cine.lock=true;
-  setTimeout(()=>{centerShow('<div class="big-title fade-in">ATOM YADROSINING MODELLARI</div><div class="quote fade-in" style="animation-delay:1.4s;font-size:clamp(20px,2.2vw,30px)">“Model — tabiatning o‘zi emas, balki uni tushunish vositasi.”</div><div class="row fade-in" style="justify-content:center;gap:12px;margin-top:30px;animation-delay:3.2s"><button class="btn green big" id="oDet">🔬 NUCLEAR DETECTIVE ▶</button><button class="btn big" id="oLab">🧪 Laboratoriya</button><button class="btn big" id="oRe">↺ Boshidan</button><button class="btn big" id="oX">✕ Yopish</button></div>');
+  const atomT=TOUR==='atom';// 25-ma'ruza sayohati: o'z sarlavhasi, faqat «Boshidan» va «Yopish»
+  setTimeout(()=>{centerShow('<div class="big-title fade-in">'+(atomT?'ATOM MODELLARI':'ATOM YADROSINING MODELLARI')+'</div><div class="quote fade-in" style="animation-delay:1.4s;font-size:clamp(20px,2.2vw,30px)">“Model — tabiatning o‘zi emas, balki uni tushunish vositasi.”</div><div class="row fade-in" style="justify-content:center;gap:12px;margin-top:30px;animation-delay:3.2s">'+(atomT?'':'<button class="btn green big" id="oDet">🔬 NUCLEAR DETECTIVE ▶</button><button class="btn big" id="oLab">🧪 Laboratoriya</button>')+'<button class="btn big" id="oRe">↺ Boshidan</button><button class="btn big" id="oX">✕ Yopish</button></div>');
    const done=()=>{centerHide();document.body.classList.remove('cinema');if(cine)cine=null;controls.enabled=true;s0.keep=false;};
-   $('#oDet').onclick=()=>{done();goTo(stations.findIndex(x=>x.id==='detektiv'));};
-   $('#oLab').onclick=()=>{done();goTo(stations.findIndex(x=>x.id==='lab'));};
+   if($('#oDet'))$('#oDet').onclick=()=>{done();goTo(stations.findIndex(x=>x.id==='detektiv'));};
+   if($('#oLab'))$('#oLab').onclick=()=>{done();goTo(stations.findIndex(x=>x.id==='lab'));};
    $('#oRe').onclick=()=>{done();startIntro();};
    $('#oX').onclick=()=>{done();hideOthers();goTo(cur,{force:true,instant:true});};
   },12500);
@@ -1616,15 +1928,18 @@ function bindSolo(){
  renderer.domElement.addEventListener('wheel',e=>{if(soloOn||e.ctrlKey)return;const t=performance.now();if(t-soloHintT>9000){soloHintT=t;toast('Yaqinlashtirish uchun avval sahnani bosing',2000);}},{passive:true});
  if(SOLO.length>1){
   document.documentElement.classList.add('solo-multi');const sel=$('#soloSel');
-  sel.innerHTML=SOLO.map(id=>{const s=stations[sceneIdx(id)];return '<option value="'+id+'">'+(s.num==='LAB'?'🧪 ':s.num+' · ')+s.name+'</option>';}).join('');
+  sel.innerHTML=SOLO.map(id=>'<option value="'+id+'">'+soloLabel(stations[sceneIdx(id)])+'</option>').join('');
   sel.onchange=()=>{if(cine&&cine.lock){soloSync();return;}goTo(sceneIdx(sel.value));sel.blur();};
   $('#soloPrev').onclick=()=>soloStep(-1);$('#soloNext').onclick=()=>soloStep(1);
  }
 }
 function sceneIdx(id){return stations.findIndex(s=>s.id===id);}
 // Sahna almashtirgich: faqat ?solo= ro'yxatidagi sahnalar orasida, ro'yxat tartibida (parvoz paytida ham yangi sahnaga buriladi)
-function soloStep(d){if((cine&&cine.lock)||SOLO.length<2||cur<0)return;const j=SOLO.indexOf(stations[cur].id)+d;if(j>=0&&j<SOLO.length)goTo(sceneIdx(SOLO[j]));}
-function soloSync(){if(SOLO.length<2||cur<0)return;const id=stations[cur].id,i=SOLO.indexOf(id);$('#soloSel').value=id;$('#soloPrev').disabled=i<=0;$('#soloNext').disabled=i<0||i>=SOLO.length-1;}
+// ?tour=atom da oxirgi modeldan keyin ▶ — yakuniy parvoz (yadrodan kosmosga)
+function soloStep(d){if((cine&&cine.lock)||SOLO.length<2||cur<0)return;const j=SOLO.indexOf(stations[cur].id)+d;if(j>=0&&j<SOLO.length)goTo(sceneIdx(SOLO[j]));else if(TOUR&&j===SOLO.length&&!cine)startOutro();}
+function soloSync(){if(SOLO.length<2||cur<0)return;const id=stations[cur].id,i=SOLO.indexOf(id),end=i>=SOLO.length-1;$('#soloSel').value=id;$('#soloPrev').disabled=i<=0;$('#soloNext').disabled=i<0||(end&&!TOUR);
+ $('#soloNext').title=end&&TOUR?'Yakuniy parvoz: yadrodan kosmosga (→)':'Keyingi sahna (→)';}
+function soloLabel(s){return TOUR&&s.id==='atom'?'Kirish · Atomdan yadroga':(s.num==='LAB'?'🧪 ':s.num+' · ')+s.name;}
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now()/1000;const dt=Math.min(now-last,.05);last=now;
@@ -1676,19 +1991,22 @@ function toggleFull(){if(!document.fullscreenElement){(document.documentElement.
 async function init(){
  if(typeof THREE==='undefined'||!THREE.OrbitControls){$('#loader').innerHTML='<div class="err">Three.js kutubxonasi yuklanmadi.<br>Faylni internetga ulangan holda oching (Three.js CDN orqali ulanadi).</div>';return;}
  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+ if(TOUR&&!SOLO.length)SOLO=ATOM_TOUR.slice();
  SOLO=SOLO.filter((id,i)=>sceneIdx(id)>=0&&SOLO.indexOf(id)===i);if(!SOLO.length)document.documentElement.classList.remove('solo');
+ if(TOUR)$('#loader .lt').textContent='ATOM OLAMIGA TAYYORLANMOQDA…';
  initThree();
- // Yakka sahna rejimida faqat ro'yxatdagi sahnalar quriladi — darslik sahifasida tezroq yuklanadi
- stations.forEach(s=>{scene.add(s.group);if(!SOLO.length||SOLO.includes(s.id))s.build(s.group);});
+ // Yakka sahna rejimida faqat ro'yxatdagi sahnalar quriladi (darslik sahifasida tezroq yuklanadi); to'liq sayohatda — atom modellari sahnalarisiz
+ stations.forEach(s=>{scene.add(s.group);if(SOLO.length?SOLO.includes(s.id):!s.tour)s.build(s.group);});
  buildSky();buildNav();bindUI();if(SOLO.length)bindSolo();
  stations.forEach(s=>s.group.visible=true);renderer.compile(scene,camera);stations.forEach(s=>s.group.visible=false);
  $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),1000);
  // Darslikdan havola: yadro-modellari.html#tomchi — intro o'tkazib yuboriladi
  const hid=decodeURIComponent((location.hash||'').slice(1));
- const want=sceneIdx(SOLO.length?(SOLO.includes(hid)?hid:SOLO[0]):hid);
+ // ?tour=atom — havolada sahna bo'lmasa kirish parvozi bilan boshlanadi; to'liq sayohatda atom modellari sahnalariga havola e'tiborsiz
+ let want;if(SOLO.length)want=SOLO.includes(hid)?sceneIdx(hid):(TOUR?-1:sceneIdx(SOLO[0]));else{want=sceneIdx(hid);if(want>=0&&stations[want].tour)want=-1;}
  if(want>=0){document.body.classList.remove('intro');goTo(want,{instant:true,force:true});calcShift();viewCur=viewShift;viewCurY=viewShiftY;if(!SOLO.length)setTimeout(()=>toast('→ / Space — keyingi sahna · ▶ MA\'RUZANI KO‘RSATISH — o‘qituvchi matni',4200),900);}
  else startIntro();
- window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(SOLO.length&&!SOLO.includes(id))return;const i=sceneIdx(id);if(i<0)return;if(intro.active){endIntro(i);return;}if(cine&&cine.lock)return;cine=null;controls.enabled=true;goTo(i,{force:true});});
+ window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(SOLO.length&&!SOLO.includes(id))return;const i=sceneIdx(id);if(i<0||(!SOLO.length&&stations[i].tour))return;if(intro.active){endIntro(i);return;}if(cine&&cine.lock)return;cine=null;controls.enabled=true;goTo(i,{force:true});});
  const fr=new URLSearchParams(location.search).get('from');if(fr&&/^lecture[0-9]{1,2}[.]html$/.test(fr))$('#btnBook').href=fr+'#model';
  animate();
 }

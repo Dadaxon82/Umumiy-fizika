@@ -118,6 +118,14 @@ def sim3d_block(L):
     c = L.get("sim3d")
     if not c:
         return ""
+    if c.get("tour"):  # M25: kirish parvozi → atom modellari (Tomson … Shryodinger) → yakuniy parvoz; sahifa o'sha joyga yetganda yuklanadi
+        tr = c["tour"]
+        return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
+                f'<div class="sim3d-stage"><iframe src="yadro-modellari.html?embed=1&amp;tour={tr}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
+                '<p class="muted" style="font-size:.85rem">Kirish parvozini o‘ng pastdagi «Introni o‘tkazish» tugmasi bilan o‘tkazib yuborish mumkin. '
+                'Modellarni chap yuqoridagi ro‘yxat yoki ◀ ▶ tugmalari (klaviaturada ← →) bilan almashtiring; oxirgi modelda ▶ yakuniy parvozni boshlaydi. '
+                'Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; ⛶ tugmasi modelni to‘liq ekranda ochadi. '
+                'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.</p></div>')
     if c.get("solo"):  # M25, M27: faqat 3D sahna va o'ng panel (M27 da chap yuqorida sahna almashtirgich); sahifa o'sha joyga yetganda o'zi yuklanadi
         multi = not isinstance(c["solo"], str)
         s = ",".join(c["solo"]) if multi else c["solo"]
@@ -357,8 +365,13 @@ def sims_page():
           f'<p class="muted">{SIM3D_TXT}</p><p class="muted">Sahnalar: atomdan yadroga, yadro tarkibi, yadro kuchlari, tomchi modeli va bo‘linish, qobiq modeli, sehrli sonlar, kollektiv model, spin va magnit moment, gamma o‘tishlar, modellarni taqqoslash, yakun.</p>'
           '<div class="actions"><a class="primary" href="yadro-modellari.html" target="_blank" rel="noopener">▶ 3D sayohatni ochish</a>'
           '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture26.html#model">M26 · Radioaktivlik</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
-    S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohat: atom yadrosining modellari", y3))
-    toc.append(("yadro3d", "3D: atom yadrosi"))
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Atom modellari — 3D ilmiy sayohat</h3>'
+           '<p class="muted">Kosmosdan atomga va yadro ichiga kirish parvozi, so‘ng atom haqidagi tasavvurlar tarixi: Tomson (1897), Rezerford (1911), Bor (1913), '
+           'Zommerfeld (1916) va Shryodinger (1926) modellari — α-zarralar tajribasi, spektral o‘tishlar, elliptik orbitalar va elektron bulutlari bilan; oxirida yadrodan kosmosga yakuniy parvoz.</p>'
+           '<div class="actions"><a class="primary" href="yadro-modellari.html?tour=atom" target="_blank" rel="noopener">▶ Atom modellarini ochish</a>'
+           '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a></div></div>')
+    S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohatlar: atom va atom yadrosi modellari", y3))
+    toc.append(("yadro3d", "3D: atom va yadro"))
     S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
     toc.append(("demo", "Namoyish modellari"))
     html = head("Simulyatorlar", f"{len(SIMNAME)} ta interaktiv fizik model: mexanika, termodinamika, elektr, optika, atom fizikasi") + header("simulyatorlar.html") + '<main id="main">' + hero([("index.html", "Bosh sahifa"), ("", "Simulyatorlar")], "Interaktiv modellar", "Fizik jarayonlar simulyatorlari", "Har bir model tegishli ma’ruza yoki laboratoriya sahifasida ochiladi; modellar internetsiz ham ishlaydi.", [("c", f"{len(SIMNAME)} model"), ("v", "Ovozli namoyish")]) + doc(toc, S) + "</main>" + footer(sims=True)
