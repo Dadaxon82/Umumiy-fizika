@@ -118,11 +118,14 @@ def sim3d_block(L):
     c = L.get("sim3d")
     if not c:
         return ""
-    if c.get("solo"):  # M25: faqat bitta sahna va uning o'ng paneli, sahifa o'sha joyga yetganda o'zi yuklanadi
-        s = c["solo"]
+    if c.get("solo"):  # M25, M27: faqat 3D sahna va o'ng panel (M27 da chap yuqorida sahna almashtirgich); sahifa o'sha joyga yetganda o'zi yuklanadi
+        multi = not isinstance(c["solo"], str)
+        s = ",".join(c["solo"]) if multi else c["solo"]
+        nav = "Sahnani chap yuqoridagi ro‘yxatdan tanlang yoki ◀ ▶ tugmalari (klaviaturada ← →) bilan almashtiring. " if multi else ""
         return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
                 f'<div class="sim3d-stage"><iframe src="yadro-modellari.html?embed=1&amp;solo={s}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
-                '<p class="muted" style="font-size:.85rem">Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; chap yuqoridagi tugma modelni to‘liq ekranda ochadi. '
+                f'<p class="muted" style="font-size:.85rem">{nav}Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; '
+                f'{"⛶ tugmasi" if multi else "chap yuqoridagi tugma"} modelni to‘liq ekranda ochadi. '
                 'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.</p></div>')
     n, d = L["n"], c["default"]
     chips = "".join(f'<button type="button" class="chip sim3d-scene{" on" if k == d else ""}" data-scene="{k}">{t}</button>' for k, t in c["scenes"])

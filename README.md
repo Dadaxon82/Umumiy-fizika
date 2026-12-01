@@ -41,7 +41,7 @@ Sahifalar `gen/` papkasidagi Python fayllaridan yaratiladi (HTML fayllarni qo‘
 - `gen/tours.py` — modellarning ovozli namoyish bosqichlari;
 - `gen/common.py` — sarlavha, menyu, adabiyotlar, xalqaro manbalar; `gen/build.py` — sahifa shablonlari va TN matritsasi.
 
-`yadro-modellari.html` — alohida (generatorsiz) fayl: to‘g‘ridan-to‘g‘ri tahrirlanadi. Sahnaga havola `yadro-modellari.html#tomchi` ko‘rinishida (sahnalar: atom, tarkib, kuchlar, tomchi, qobiq, sehrli, kollektiv, spin, gamma, taqqos, yakun, lab, detektiv); `?embed=1` — ma’ruza ichidagi ko‘rinish; `?embed=1&solo=atom` — faqat bitta sahna va uning o‘ng paneli (M25). Ma’ruzaga ulash: `gen/lec_atom.py` dagi `sim3d` maydoni (`solo` — yakka sahna, aks holda `default` + `scenes` tugmalari).
+`yadro-modellari.html` — alohida (generatorsiz) fayl: to‘g‘ridan-to‘g‘ri tahrirlanadi. Sahnaga havola `yadro-modellari.html#tomchi` ko‘rinishida (sahnalar: atom, tarkib, kuchlar, tomchi, qobiq, sehrli, kollektiv, spin, gamma, taqqos, yakun, lab, detektiv); `?embed=1` — ma’ruza ichidagi ko‘rinish; `?embed=1&solo=atom` — faqat bitta sahna va uning o‘ng paneli (M25); `?embed=1&solo=tarkib,kuchlar,…` — faqat shu sahnalar, chap yuqorida ◀ ro‘yxat ▶ almashtirgichi bilan (M27). Ma’ruzaga ulash: `gen/lec_atom.py` dagi `sim3d` maydoni (`solo` — bitta sahna nomi yoki sahnalar ro‘yxati, aks holda `default` + `scenes` tugmalari).
 
 O‘zgartirgandan so‘ng repozitoriya ildizida:
 

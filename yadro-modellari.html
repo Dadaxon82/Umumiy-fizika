@@ -229,7 +229,17 @@ html.solo #soloFull{display:grid;place-items:center;position:fixed;left:12px;top
 html.solo #soloFull:hover,html.solo #soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
 html.solo #toast{top:12px;left:58px;transform:translateY(-14px);max-width:calc(60% - 80px)}
 html.solo #toast.show{transform:none}
-@media (max-aspect-ratio:1/1),(max-width:520px){html.solo #side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46%}html.solo #side h2{font-size:20px}html.solo #sideInner{padding:12px 12px 14px}html.solo #toast{max-width:calc(100% - 70px)}}
+/* bir nechta sahna (?solo=tarkib,kuchlar,…): chap yuqorida ◀ ro'yxat ▶ */
+#soloNav{display:none}
+html.solo-multi #soloNav{display:flex;align-items:center;gap:2px;position:fixed;left:54px;top:12px;z-index:20;height:36px;padding:0 3px;border-radius:10px;max-width:calc(60% - 70px)}
+#soloNav button{flex:none;width:28px;height:28px;border-radius:7px;border:0;background:transparent;font-size:11px}
+#soloNav button:hover:not(:disabled){background:rgba(95,180,255,.18)}
+#soloNav button:disabled{opacity:.3;cursor:default}
+#soloSel{flex:1 1 auto;width:auto;min-width:0;border:0;background:transparent;color:var(--text);font:600 13px var(--sans);padding:4px 2px;cursor:pointer;text-overflow:ellipsis}
+#soloSel:focus{outline:none}
+#soloSel option{background:#0b1430;color:#e8eefc}
+html.solo-multi #toast{top:56px;left:12px}
+@media (max-aspect-ratio:1/1),(max-width:520px){html.solo #side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46%}html.solo #side h2{font-size:20px}html.solo #sideInner{padding:12px 12px 14px}html.solo #toast{max-width:calc(100% - 70px)}html.solo-multi #soloNav{max-width:calc(100% - 66px)}}
 </style>
 </head>
 <body class="intro">
@@ -269,6 +279,7 @@ html.solo #toast.show{transform:none}
 
 <button id="btnTeacher" class="ui">🎓 O‘QITUVCHI REJIMI</button>
 <button id="soloFull" title="To‘liq ekran (F)" aria-label="To‘liq ekran">⛶</button>
+<div id="soloNav" class="glass"><button id="soloPrev" title="Oldingi sahna (←)" aria-label="Oldingi sahna">◀</button><select id="soloSel" title="Sahnani tanlash" aria-label="Sahnani tanlash"></select><button id="soloNext" title="Keyingi sahna (→)" aria-label="Keyingi sahna">▶</button></div>
 <div id="tags"></div>
 <div id="detBar" class="glass hidden"></div>
 <div id="center" class="hidden"></div>
@@ -503,8 +514,9 @@ function fmt(x,d=2){return (Math.round(x*Math.pow(10,d))/Math.pow(10,d)).toFixed
 //  YADRO: yordamchilar, Three.js, 3D sinflar, UI tizimi
 // =====================================================================
 const $=(s,r=document)=>r.querySelector(s);
-// Darslik ichida: ?embed=1 — ma'ruza sahifasiga joylangan; ?solo=atom — faqat bitta sahna va o'ng panel
-let SOLO=(new URLSearchParams(location.search).get('solo')||'').replace(/[^a-z]/g,'');
+// Darslik ichida: ?embed=1 — ma'ruza sahifasiga joylangan; ?solo=atom — faqat shu sahna va o'ng panel;
+// ?solo=tarkib,kuchlar,… — faqat shu sahnalar, chap yuqorida sahna almashtirgich (◀ ro'yxat ▶)
+let SOLO=(new URLSearchParams(location.search).get('solo')||'').split(',').map(x=>x.replace(/[^a-z]/g,'')).filter(Boolean);
 const EMBED=document.documentElement.classList.contains('embed');
 const TAU=Math.PI*2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -708,9 +720,9 @@ function defStation(o){o.idx=stations.length;o.pos=o.pos||P(o.idx);o.group=new T
 function stationWorld(i){const s=stations[i];soloK=soloFit();const tg=s.pos.clone().add(s.view.target);return{pos:s.view.pos.clone().sub(s.view.target).multiplyScalar(soloK).add(tg),target:tg};}
 // Yakka sahna tor/tik oynada: panel pastda turadi, kamera sahna ko'rinadigan qismga sig'ishi uchun uzoqlashadi
 let soloK=1;
-function soloPanelBelow(){if(!SOLO)return null;const r=$('#side').getBoundingClientRect();return(r.width>innerWidth*.8&&r.top>40)?r:null;}
+function soloPanelBelow(){if(!SOLO.length)return null;const r=$('#side').getBoundingClientRect();return(r.width>innerWidth*.8&&r.top>40)?r:null;}
 function soloFit(){const r=soloPanelBelow();return r?clamp(innerHeight/r.top,1,2.4):1;}
-function soloRefit(){if(!SOLO||cine||intro.active||cur<0)return;const k=soloFit();if(Math.abs(k-soloK)<.02)return;const t=controls.target;camera.position.sub(t).multiplyScalar(k/soloK).add(t);soloK=k;}
+function soloRefit(){if(!SOLO.length||cine||intro.active||cur<0)return;const k=soloFit();if(Math.abs(k-soloK)<.02)return;const t=controls.target;camera.position.sub(t).multiplyScalar(k/soloK).add(t);soloK=k;}
 function playCine(dur,fn,onEnd){cine={t:0,dur,fn,onEnd};controls.enabled=false;}
 function runCine(dt){cine.t+=dt;const k=Math.min(cine.t/cine.dur,1);const r=cine.fn(k,cine.t);camera.position.copy(r.pos);controls.target.copy(r.target);camera.lookAt(r.target);const f=r.fov||55;if(Math.abs(camera.fov-f)>.01){camera.fov=f;camera.updateProjectionMatrix();}if(k>=1){const e=cine.onEnd;cine=null;controls.enabled=true;if(camera.fov!==55){camera.fov=55;camera.updateProjectionMatrix();}e&&e();}}
 function hideOthers(){stations.forEach((s,j)=>{if(j!==cur&&!s.keep)s.group.visible=false;});}
@@ -737,13 +749,15 @@ function addFormula(st,text,pos,key,o={}){
  const f={sp,el,st,ph:Math.random()*TAU};FTAGS.push(f);st.formulas.push(f);return sp;
 }
 function updateTags(t){
- const blocked=document.body.classList.contains('intro')||document.body.classList.contains('cinema');const sideL=innerWidth-(($('#side').offsetWidth||392)+24);
+ const blocked=document.body.classList.contains('intro')||document.body.classList.contains('cinema');let sideL=innerWidth-(($('#side').offsetWidth||392)+24),leftL=230,botL=innerHeight;
+ // yakka sahnada tugma (≈190 px, markazi bo'yicha joylanadi) sahna chetidan yoki paneldan chiqib ketmasin
+ if(SOLO.length){leftL=100;const r=$('#side').getBoundingClientRect();if(soloPanelBelow()){sideL=innerWidth-100;botL=r.top-30;}else sideL=r.left-100;}
  for(const f of FTAGS){f.sp.position.y=f.sp.userData.base.y+Math.sin(t*.8+f.ph)*.12;
   const show=!blocked&&!cine&&f.st===stations[cur]&&f.st.group.visible&&f.sp.visible&&f.sp.material.opacity>.5;
   if(!show){f.el.style.display='none';continue;}
   f.sp.getWorldPosition(_v);_v.y-=f.sp.scale.y*.56;_v.project(camera);
   if(_v.z>1||Math.abs(_v.x)>1.02||Math.abs(_v.y)>1.02){f.el.style.display='none';continue;}
-  const x=(_v.x*.5+.5)*innerWidth,y=(-_v.y*.5+.5)*innerHeight;if(x>sideL||x<230){f.el.style.display='none';continue;}
+  const x=(_v.x*.5+.5)*innerWidth,y=(-_v.y*.5+.5)*innerHeight;if(x>sideL||x<leftL||y>botL){f.el.style.display='none';continue;}
   f.el.style.display='block';f.el.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) translate(-50%,0)';}
 }
 
@@ -757,6 +771,7 @@ function renderUI(){
  const si=$('#sideInner');si.innerHTML=s.panel?s.panel():'';si.scrollTop=0;if(s.bind)s.bind(si);
  $('#btnPrev').disabled=cur===0;$('#btnNext').disabled=cur===stations.length-1;
  $('#detBar').classList.toggle('hidden',s.id!=='detektiv'||!s.barOn);
+ soloSync();
 }
 function toggleLecture(force){const L=$('#lecture');const open=force!=null?force:!L.classList.contains('open');L.classList.toggle('open',open);$('#btnLec').textContent=open?'▼ MA\'RUZANI YASHIRISH':'▶ MA\'RUZANI KO‘RSATISH';}
 function toast(msg,ms=2200){const t=$('#toast');t.innerHTML=msg;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),ms);}
@@ -1599,12 +1614,22 @@ function bindSolo(){
  window.addEventListener('pointerdown',on,true);document.documentElement.addEventListener('mouseleave',off);window.addEventListener('blur',off);
  try{if(window.parent!==window)window.parent.document.addEventListener('pointermove',off,{passive:true});}catch(e){}
  renderer.domElement.addEventListener('wheel',e=>{if(soloOn||e.ctrlKey)return;const t=performance.now();if(t-soloHintT>9000){soloHintT=t;toast('Yaqinlashtirish uchun avval sahnani bosing',2000);}},{passive:true});
+ if(SOLO.length>1){
+  document.documentElement.classList.add('solo-multi');const sel=$('#soloSel');
+  sel.innerHTML=SOLO.map(id=>{const s=stations[sceneIdx(id)];return '<option value="'+id+'">'+(s.num==='LAB'?'🧪 ':s.num+' · ')+s.name+'</option>';}).join('');
+  sel.onchange=()=>{if(cine&&cine.lock){soloSync();return;}goTo(sceneIdx(sel.value));sel.blur();};
+  $('#soloPrev').onclick=()=>soloStep(-1);$('#soloNext').onclick=()=>soloStep(1);
+ }
 }
+function sceneIdx(id){return stations.findIndex(s=>s.id===id);}
+// Sahna almashtirgich: faqat ?solo= ro'yxatidagi sahnalar orasida, ro'yxat tartibida (parvoz paytida ham yangi sahnaga buriladi)
+function soloStep(d){if((cine&&cine.lock)||SOLO.length<2||cur<0)return;const j=SOLO.indexOf(stations[cur].id)+d;if(j>=0&&j<SOLO.length)goTo(sceneIdx(SOLO[j]));}
+function soloSync(){if(SOLO.length<2||cur<0)return;const id=stations[cur].id,i=SOLO.indexOf(id);$('#soloSel').value=id;$('#soloPrev').disabled=i<=0;$('#soloNext').disabled=i<0||i>=SOLO.length-1;}
 function animate(){
  requestAnimationFrame(animate);
  const now=performance.now()/1000;const dt=Math.min(now-last,.05);last=now;
  if(!onScreen&&!document.fullscreenElement)return;
- if(SOLO&&!cine&&!intro.active)controls.enabled=soloOn;
+ if(SOLO.length&&!cine&&!intro.active)controls.enabled=soloOn;
  const lec=$('#lecture').classList.contains('open');const sp=paused?0:speed*(lec?.6:1);const dts=dt*sp;T+=dts;
  if(intro.active)updateIntro(dt);else if(cine)runCine(dt);else controls.update();
  for(const s of stations)if(s.group.visible&&s.update)s.update(T,dts,dt);
@@ -1632,7 +1657,11 @@ function bindUI(){
   if(intro.active){if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();endIntro();}return;}
   if(!$('#modal').classList.contains('hidden'))return;
   const k=e.key.toLowerCase();
-  if(SOLO&&!/^[fprsc]$/.test(k))return;
+  if(SOLO.length){
+   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();soloStep(1);return;}
+   if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();soloStep(-1);return;}
+   if(!/^[fprsc]$/.test(k))return;
+  }
   if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();goNext();}
   else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();goPrev();}
   else if(k==='f')toggleFull();else if(k==='l')toggleLecture();else if(k==='t')showTeacher();else if(k==='h')showHelp();
@@ -1647,19 +1676,19 @@ function toggleFull(){if(!document.fullscreenElement){(document.documentElement.
 async function init(){
  if(typeof THREE==='undefined'||!THREE.OrbitControls){$('#loader').innerHTML='<div class="err">Three.js kutubxonasi yuklanmadi.<br>Faylni internetga ulangan holda oching (Three.js CDN orqali ulanadi).</div>';return;}
  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);}catch(e){}
- const sceneIdx=id=>stations.findIndex(s=>s.id===id);
- if(SOLO&&sceneIdx(SOLO)<0){SOLO='';document.documentElement.classList.remove('solo');}
+ SOLO=SOLO.filter((id,i)=>sceneIdx(id)>=0&&SOLO.indexOf(id)===i);if(!SOLO.length)document.documentElement.classList.remove('solo');
  initThree();
- // Yakka sahnada faqat o'sha sahna quriladi — darslik sahifasida tezroq yuklanadi
- stations.forEach(s=>{scene.add(s.group);if(!SOLO||s.id===SOLO)s.build(s.group);});
- buildSky();buildNav();bindUI();if(SOLO)bindSolo();
+ // Yakka sahna rejimida faqat ro'yxatdagi sahnalar quriladi — darslik sahifasida tezroq yuklanadi
+ stations.forEach(s=>{scene.add(s.group);if(!SOLO.length||SOLO.includes(s.id))s.build(s.group);});
+ buildSky();buildNav();bindUI();if(SOLO.length)bindSolo();
  stations.forEach(s=>s.group.visible=true);renderer.compile(scene,camera);stations.forEach(s=>s.group.visible=false);
  $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),1000);
  // Darslikdan havola: yadro-modellari.html#tomchi — intro o'tkazib yuboriladi
- const want=sceneIdx(SOLO||decodeURIComponent((location.hash||'').slice(1)));
- if(want>=0){document.body.classList.remove('intro');goTo(want,{instant:true,force:true});calcShift();viewCur=viewShift;viewCurY=viewShiftY;if(!SOLO)setTimeout(()=>toast('→ / Space — keyingi sahna · ▶ MA\'RUZANI KO‘RSATISH — o‘qituvchi matni',4200),900);}
+ const hid=decodeURIComponent((location.hash||'').slice(1));
+ const want=sceneIdx(SOLO.length?(SOLO.includes(hid)?hid:SOLO[0]):hid);
+ if(want>=0){document.body.classList.remove('intro');goTo(want,{instant:true,force:true});calcShift();viewCur=viewShift;viewCurY=viewShiftY;if(!SOLO.length)setTimeout(()=>toast('→ / Space — keyingi sahna · ▶ MA\'RUZANI KO‘RSATISH — o‘qituvchi matni',4200),900);}
  else startIntro();
- window.addEventListener('hashchange',()=>{if(SOLO)return;const i=sceneIdx(decodeURIComponent(location.hash.slice(1)));if(i<0)return;if(intro.active){endIntro(i);return;}if(cine&&cine.lock)return;cine=null;controls.enabled=true;goTo(i,{force:true});});
+ window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(SOLO.length&&!SOLO.includes(id))return;const i=sceneIdx(id);if(i<0)return;if(intro.active){endIntro(i);return;}if(cine&&cine.lock)return;cine=null;controls.enabled=true;goTo(i,{force:true});});
  const fr=new URLSearchParams(location.search).get('from');if(fr&&/^lecture[0-9]{1,2}[.]html$/.test(fr))$('#btnBook').href=fr+'#model';
  animate();
 }
