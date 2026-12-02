@@ -723,7 +723,8 @@ const stations=[];let cur=-1;let cine=null;let flying=false;
 const FTAGS=[];
 function P(i){return V3(i*320,Math.sin(i*1.7)*55,-i*90+Math.cos(i*1.1)*60);}
 function defStation(o){o.idx=stations.length;o.pos=o.pos||P(o.idx);o.group=new THREE.Group();o.group.position.copy(o.pos);o.group.visible=false;o.formulas=[];stations.push(o);return o;}
-function stationWorld(i){const s=stations[i];soloK=soloFit();const tg=s.pos.clone().add(s.view.target);return{pos:s.view.pos.clone().sub(s.view.target).multiplyScalar(soloK).add(tg),target:tg};}
+// soloView — ma'ruza ichidagi yakka rejim uchun alohida kamera (sahna keng, o'ng panel joyni egallaydi)
+function stationWorld(i){const s=stations[i];soloK=soloFit();const v=(SOLO.length&&s.soloView)||s.view;const tg=s.pos.clone().add(v.target);return{pos:v.pos.clone().sub(v.target).multiplyScalar(soloK).add(tg),target:tg};}
 // Yakka sahna tor/tik oynada: panel pastda turadi, kamera sahna ko'rinadigan qismga sig'ishi uchun uzoqlashadi
 let soloK=1;
 function soloPanelBelow(){if(!SOLO.length)return null;const r=$('#side').getBoundingClientRect();return(r.width>innerWidth*.8&&r.top>40)?r:null;}
@@ -1199,28 +1200,30 @@ defStation({id:'spin',num:'08',name:'Spin va magnit moment',view:{pos:V3(0,3.5,2
 });
 
 // ---------------- 09 GAMMA O‘TISHLAR ----------------
-defStation({id:'gamma',num:'09',name:'Gamma o‘tishlar',view:{pos:V3(2,2,23),target:V3(2,.6,0)},
+defStation({id:'gamma',num:'09',name:'Gamma o‘tishlar',view:{pos:V3(2,2,23),target:V3(2,.6,0)},soloView:{pos:V3(3.5,2.2,25),target:V3(3.5,.6,0)},
  build(g){
   const s=this;s.nuc=new Nucleus({Z:28,N:32,seed:41,jitter:.05});s.nuc.group.position.set(-3,0,0);s.nuc.group.scale.setScalar(1.25);g.add(s.nuc.group);
   s.gl=glow(0xffc070,12,.3);s.gl.position.set(-3,0,0);g.add(s.gl);
+  // Ma'ruza ichidagi kichik oynada (SOLO) yozuvlar kattaroq; gw — yozuvning o'zi egallagan kenglik (chetdagi bo'sh joysiz)
+  const K=SOLO.length?2:1;s.KS=K>1?1.4:1;const gw=sp=>sp.scale.x-sp.scale.y*1.1/2.22;
   const lvY=E=>-3.6+E*3.1;s.lvY=lvY;const X0=6.5,X1=12;
   s.levels=[[0,'0^{+}','0'],[1.332,'2^{+}','1,332 MeV'],[2.505,'4^{+}','2,505 MeV']];
   s.levels.forEach(L=>{const y=lvY(L[0]);const m=new THREE.Mesh(new THREE.BoxGeometry(X1-X0,.07,.3),new THREE.MeshBasicMaterial({color:0xcfe0ff}));m.position.set((X0+X1)/2,y,0);g.add(m);
-   const a=textSprite(L[1],{size:52,font:FONT_SERIF,color:'#fff',worldH:.6});a.position.set(X0-.8,y,0);g.add(a);const b=textSprite(L[2],{size:46,font:FONT_SERIF,color:'#cfe0ff',worldH:.55});b.position.set(X1+1.6,y,0);g.add(b);});
-  const tl=textSprite('⁶⁰Ni sathlari',{size:50,color:'#ffe7b0',worldH:.65,weight:700});tl.position.set(9.25,lvY(2.505)+1.4,0);g.add(tl);
+   const a=textSprite(L[1],{size:52,font:FONT_SERIF,color:'#fff',worldH:.6*K});a.position.set(K>1?X0-.3-gw(a)/2:X0-.8,y,0);g.add(a);const b=textSprite(L[2],{size:46,font:FONT_SERIF,color:'#cfe0ff',worldH:.55*K});b.position.set(K>1?X1+.35+gw(b)/2:X1+1.6,y,0);g.add(b);});
+  const tl=textSprite('⁶⁰Ni sathlari',{size:50,color:'#ffe7b0',worldH:.65*K,weight:700});tl.position.set(9.25,lvY(2.505)+1.4*(K>1?1.15:1),0);g.add(tl);
   s.marker=new THREE.Group();const mm=new THREE.Mesh(GEO_SPHERE,new THREE.MeshBasicMaterial({color:0xffe08a}));mm.scale.setScalar(.28);s.marker.add(mm,glow(COL.gold,2.2,.9));s.marker.position.set(9.25,lvY(0),0);g.add(s.marker);s.mY=lvY(0);
   s.ar1=new Arrow3(0xffe066,{r:.06,head:.35,headR:.18});s.ar1.group.position.set(8.2,lvY(2.505),0);s.ar1.set(V3(0,-1,0),lvY(2.505)-lvY(1.332));g.add(s.ar1.group);
   s.ar2=new Arrow3(0xffe066,{r:.06,head:.35,headR:.18});s.ar2.group.position.set(10.3,lvY(1.332),0);s.ar2.set(V3(0,-1,0),lvY(1.332)-lvY(0));g.add(s.ar2.group);
-  s.a1l=textSprite('γ_{1} = 1,173 MeV',{size:42,font:FONT_SERIF,color:'#fff2a0',worldH:.5});s.a1l.position.set(7.3,(lvY(2.505)+lvY(1.332))/2,0);g.add(s.a1l);
-  s.a2l=textSprite('γ_{2} = 1,332 MeV',{size:42,font:FONT_SERIF,color:'#fff2a0',worldH:.5});s.a2l.position.set(11.3,(lvY(1.332)+lvY(0))/2,0);g.add(s.a2l);
+  s.a1l=textSprite('γ_{1} = 1,173 MeV',{size:42,font:FONT_SERIF,color:'#fff2a0',worldH:.5*K});s.a1l.position.set(K>1?7.95-gw(s.a1l)/2:7.3,(lvY(2.505)+lvY(1.332))/2,0);g.add(s.a1l);
+  s.a2l=textSprite('γ_{2} = 1,332 MeV',{size:42,font:FONT_SERIF,color:'#fff2a0',worldH:.5*K});s.a2l.position.set(K>1?10.6+gw(s.a2l)/2:11.3,(lvY(1.332)+lvY(0))/2,0);g.add(s.a2l);
   s.inPh=new Photon(0xc79bff,{len:6,amp:.4,label:'energiya',lh:.6});g.add(s.inPh.group);
   s.g1=new Photon(0xffe066,{len:5,label:'γ_{1}'});s.g2=new Photon(0xffe066,{len:5,label:'γ_{2}'});g.add(s.g1.group,s.g2.group);
-  s.stLab=textSprite('',{size:56,weight:800,color:'#fff',glow:'#f5c45e',worldH:.75});s.stLab.position.set(-3,5.2,0);g.add(s.stLab);s.stage=-1;
-  addFormula(s,'E_{γ} = E_{i} − E_{f} = hν',V3(-3,7.4,-1.5),'egamma',{worldH:.9});
-  addFormula(s,'λ = hc / E_{γ} ≈ 0,93 pm',V3(-3,-5.8,0),'lambda',{worldH:.8});
+  s.stLab=textSprite('',{size:56,weight:800,color:'#fff',glow:'#f5c45e',worldH:.75*s.KS});s.stLab.position.set(-3,K>1?4.9:5.2,0);g.add(s.stLab);s.stage=-1;
+  addFormula(s,'E_{γ} = E_{i} − E_{f} = hν',V3(-3,7.4,-1.5),'egamma',{worldH:.9*s.KS});
+  addFormula(s,'λ = hc / E_{γ} ≈ 0,93 pm',V3(-3,-5.8,0),'lambda',{worldH:.8*s.KS});
   s.gt=0;s.play=true;
  },
- setStage(k){const s=this;if(k===s.stage)return;s.stage=k;const names=['YUTILISH','UYG‘ONGAN HOLAT','GAMMA NURLANISH','ASOSIY HOLAT'];setSpriteText(s.stLab,names[k],{size:56,weight:800,color:k===2?'#fff4b0':k===1?'#e4c8ff':'#fff',glow:k===2?'#ffcc33':k===1?'#a06bff':'#5fb4ff',worldH:.75});document.querySelectorAll('#gSt div').forEach((d,i)=>d.classList.toggle('on',i===k));},
+ setStage(k){const s=this;if(k===s.stage)return;s.stage=k;const names=['YUTILISH','UYG‘ONGAN HOLAT','GAMMA NURLANISH','ASOSIY HOLAT'];setSpriteText(s.stLab,names[k],{size:56,weight:800,color:k===2?'#fff4b0':k===1?'#e4c8ff':'#fff',glow:k===2?'#ffcc33':k===1?'#a06bff':'#5fb4ff',worldH:.75*s.KS});document.querySelectorAll('#gSt div').forEach((d,i)=>d.classList.toggle('on',i===k));},
  update(t,dt){const s=this;if(s.play)s.gt+=dt;const T=s.gt%9.5,prevT=Math.max(0,s.gt-dt)%9.5;const cross=a=>s.play&&((prevT<a&&T>=a)||(T<prevT&&T>=a));
   if(cross(0.02)){s.inPh.fire(V3(-24,0,0),V3(1,0,0),14,1.45);}
   if(cross(4.0))s.g1.fire(V3(-3,0,0),V3(.45,.8,.4),8,3.2);
