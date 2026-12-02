@@ -1,0 +1,1426 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koinot tuzilishi va masshtablari — 3D model</title>
+<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi ilovasi: koinot tuzilishi va masshtablari bo‘yicha interaktiv 3D model — Quyosh sistemasi va tabiiy yo‘ldoshlar, Somon yo‘li spiral galaktikasi, Mahalliy guruh va Virgo superklasteri.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>(function(d,q){var c=d.classList,m=document.cookie.match(/googtrans=\/uz\/(ru|en)/),p=q.match(/[?&]lang=(uz|ru|en)/),l=p?p[1]:(m?m[1]:'uz');c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');d.dataset.tl=l;d.lang=l;if(l!=='uz')c.add('alif-old');})(document.documentElement,location.search);</script>
+<script src="js/alifbo.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=STIX+Two+Text:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02040b; --panel:rgba(7,13,30,.8); --line:rgba(120,170,255,.17);
+  --text:#e8eefc; --muted:#90a0c2; --gold:#f5c45e; --green:#4ef2b0; --blue:#5fb4ff;
+  --red:#ff5d5d; --violet:#a98bff;
+  --serif:'STIX Two Text','Times New Roman',Times,serif;
+  --sans:Inter,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%);z-index:1}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .55s ease}
+.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.ui{transition:opacity .8s ease,transform .8s ease}
+body.intro .ui{opacity:0;pointer-events:none}
+
+/* o'ng panel */
+#side{position:fixed;top:10px;bottom:10px;right:10px;width:min(380px,40%);z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#sideInner{overflow:auto;padding:16px 16px 20px;flex:1;scroll-behavior:smooth}
+#sideInner::-webkit-scrollbar{width:6px}
+#sideInner::-webkit-scrollbar-thumb{background:rgba(120,170,255,.25);border-radius:6px}
+#side h2{font-family:var(--serif);font-size:24px;line-height:1.15;margin-bottom:4px;font-weight:600}
+.kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+#side p{font-size:13.5px;line-height:1.6;color:#c9d4ec;margin:8px 0}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px;margin:11px 0}
+.card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;font-weight:700}
+.card h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.2;margin-bottom:6px;color:#fff}
+.btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s;line-height:1.2}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.gold{background:linear-gradient(180deg,rgba(245,196,94,.3),rgba(245,196,94,.1));border-color:rgba(245,196,94,.6);color:#ffe8b4}
+.btn.blue{background:linear-gradient(180deg,rgba(95,180,255,.25),rgba(95,180,255,.08));border-color:rgba(95,180,255,.55);color:#d4ebff}
+.btn.on{background:rgba(245,196,94,.2);border-color:var(--gold);color:#fff3d0;box-shadow:0 0 14px rgba(245,196,94,.3)}
+.btn.wide{width:100%;margin-top:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg .btn{flex:1 1 auto;padding:7px 8px;font-size:12px}
+table.sci{width:100%;border-collapse:collapse;font-size:12.5px}
+table.sci th{text-align:left;color:var(--gold);font-weight:700;padding:6px 5px;border-bottom:1px solid rgba(245,196,94,.35);font-size:11px;letter-spacing:.04em}
+table.sci td{padding:6px 5px;border-bottom:1px solid var(--line);color:#d5def3;vertical-align:top;line-height:1.4}
+table.sci tr.clickable{cursor:pointer}
+table.sci tr.clickable:hover td{background:rgba(95,180,255,.08)}
+table.sci tr.hl td{background:rgba(245,196,94,.1)}
+table.facts td:first-child{color:var(--muted);width:46%}
+table.facts td:last-child{color:#fff}
+label.lbl{font-size:11.5px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;margin:9px 0 4px}
+label.lbl b{color:#fff;font-family:var(--serif);font-size:14px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(95,180,255,.5),rgba(245,196,94,.5));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:none;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd9ef;margin:6px 0;cursor:pointer;user-select:none}
+.chk input{accent-color:#f5c45e;width:15px;height:15px;flex:none}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+.ro{background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:10px;padding:7px 9px;margin-top:8px;font-size:12px;color:#cfd9ef;line-height:1.5}
+.ro b{color:#fff;font-weight:600}
+
+/* sarlavha va til tanlash */
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.lang{display:flex;gap:2px;flex:none;border:1px solid var(--line);border-radius:9px;padding:2px;background:rgba(0,0,0,.25)}
+.lang button{border:0;background:transparent;font:700 10.5px var(--sans);letter-spacing:.06em;padding:4px 6px;border-radius:7px;color:var(--muted)}
+.lang button.on{background:rgba(245,196,94,.22);color:#fff3d0}
+/* masshtab tugmalari */
+.lvl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.lvl .btn{text-align:left;padding:8px 9px;font-size:12.5px;display:flex;flex-direction:column;gap:2px;min-height:48px;justify-content:center}
+.lvl .btn small{font-size:10px;color:var(--muted);font-weight:500;letter-spacing:.02em}
+.lvl .btn.on small{color:#f4dca4}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chips .btn{padding:5px 8px;font-size:11.5px;border-radius:999px}
+.ladder{list-style:none;font-size:12px;line-height:1.45}
+.ladder li{display:flex;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:7px;color:#aab6d0}
+.ladder li b{font-family:var(--serif);font-weight:600;color:#cfd9ef;white-space:nowrap}
+.ladder li.on{background:rgba(245,196,94,.12);color:#fff}
+.ladder li.on b{color:#ffe7b0}
+.desc{font-size:13px;line-height:1.6;color:#c9d4ec;margin-top:8px}
+
+/* 3D sahnadagi yozuvlar */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden;transition:opacity .6s}
+body.nolabels #labels{opacity:0}
+.lb{position:absolute;left:0;top:0;display:none;align-items:center;gap:5px;white-space:nowrap;font:600 12px var(--sans);color:#9fd0ff;text-shadow:0 1px 3px #000,0 0 7px #000;will-change:transform}
+.lb i{width:9px;height:9px;border-radius:50%;border:1.5px solid currentColor;flex:none;margin-left:-4.5px;box-shadow:0 0 5px rgba(0,0,0,.7)}
+.lb span{color:#e8eefc}
+.lb.c-sun{color:#ffd36b}.lb.c-planet{color:#8fc8ff}.lb.c-moon{color:#b6c3da;font-size:11px}.lb.c-moon i{width:7px;height:7px;margin-left:-3.5px}
+.lb.c-star{color:#ffe0a8}.lb.c-feat{color:#ffc27a}.lb.c-gal{color:#c7b6ff}.lb.c-group{color:#7fe8c6}.lb.c-belt{color:#c9b89a}
+.lb.c-home{color:#ffd36b}.lb.c-home span{color:#ffe9b0}
+.lb.big span{font-size:13.5px}
+.lb.sel i{background:currentColor;box-shadow:0 0 12px currentColor}
+.lb.sel span{color:#fff;text-decoration:underline;text-decoration-color:rgba(245,196,94,.7);text-underline-offset:3px}
+#tip{position:fixed;left:0;top:0;z-index:50;pointer-events:none;padding:8px 11px;border-radius:10px;font-size:12px;max-width:270px;display:none;line-height:1.45;color:#cfd9ef}
+#tip b{display:block;font-size:13.5px;color:#fff;margin:1px 0 2px;font-family:var(--serif)}
+#tip .ty{color:var(--gold);font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+#hud{position:fixed;left:12px;bottom:12px;z-index:14;padding:7px 12px;border-radius:12px;font-size:11.5px;line-height:1.5;max-width:calc(60% - 30px);pointer-events:none;color:#cfd9ef}
+#hud .k{color:var(--gold);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+#hud b{color:#fff;font-weight:600}
+
+#toast{position:fixed;top:56px;left:12px;transform:translateY(-14px);opacity:0;z-index:70;padding:10px 18px;border-radius:12px;background:rgba(8,16,38,.9);border:1px solid rgba(245,196,94,.5);color:#ffe7b0;font-weight:600;font-size:14px;transition:.4s;pointer-events:none;max-width:calc(60% - 30px)}
+#toast.show{opacity:1;transform:none}
+
+/* kirish parvozi */
+#introUI{position:fixed;inset:0;z-index:25;pointer-events:none;display:none}
+body.intro #introUI{display:block}
+#skipIntro{position:absolute;right:22px;bottom:22px;pointer-events:auto;padding:10px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.38);font-size:13px;font-weight:600;letter-spacing:.06em}
+.intro-hint{position:absolute;right:24px;top:22px;color:rgba(235,242,255,.7);font-size:11px;letter-spacing:.18em;text-transform:uppercase;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#introTitle{position:absolute;left:0;right:0;top:15%;text-align:center;padding:0 24px;opacity:0;transition:opacity 1.2s ease}
+#introTitle .big{font-family:var(--serif);font-size:clamp(24px,4.2vw,62px);letter-spacing:.06em;line-height:1.12;background:linear-gradient(180deg,#ffffff,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,94,.45));font-weight:600}
+#introTitle .sub{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,22px);color:#cfe0ff;margin-top:12px;text-shadow:0 1px 8px #000}
+#cap{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);width:min(820px,calc(100% - 40px));text-align:center;font-family:var(--serif);font-size:clamp(14px,1.75vw,23px);line-height:1.35;color:#f3f6ff;text-shadow:0 2px 10px #000,0 0 22px rgba(0,0,0,.9);opacity:0;transition:opacity .8s ease}
+#loader{position:fixed;inset:0;z-index:100;background:#02040b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1s}
+#loader .ring{width:66px;height:66px;border-radius:50%;border:2px solid rgba(245,196,94,.2);border-top-color:var(--gold);animation:spin 1s linear infinite;box-shadow:0 0 30px rgba(245,196,94,.25)}
+#loader .lt{font-family:var(--serif);letter-spacing:.14em;color:#cfd9ef;font-size:15px;text-align:center;padding:0 20px}
+#loader .err{color:#ff9a9a;max-width:520px;text-align:center;font-size:14px;line-height:1.6}
+
+/* to'liq ekran tugmasi */
+#soloFull{display:grid;place-items:center;position:fixed;left:12px;top:12px;z-index:20;width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line);background:rgba(7,13,30,.6);backdrop-filter:blur(8px)}
+#soloFull:hover,#soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (max-width:640px){.intro-hint{display:none}#skipIntro{right:12px;bottom:12px;padding:8px 12px;font-size:12px}#cap{bottom:62px}}
+@media (max-aspect-ratio:1/1),(max-width:520px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46%}#side h2{font-size:20px}#sideInner{padding:12px 12px 14px}#toast{max-width:calc(100% - 70px)}#hud{bottom:auto;top:56px;max-width:calc(100% - 24px)}}
+</style>
+</head>
+<body class="intro">
+<div id="loader"><div class="ring"></div><div class="lt" id="loaderT">KOINOT XARITASI TAYYORLANMOQDA…</div></div>
+<div id="stage"></div>
+<div id="vignette"></div>
+<div id="labels"></div>
+<div id="tip" class="glass"></div>
+<aside id="side" class="glass ui"><div id="sideInner"></div></aside>
+<div id="hud" class="glass"></div>
+<button id="soloFull" title="To‘liq ekran (F)" aria-label="To‘liq ekran">⛶</button>
+<div id="toast"></div>
+<div id="flash"></div>
+<div id="introUI"><div id="introTitle"></div><div id="cap"></div><div class="intro-hint" id="introHint"></div><button id="skipIntro">Introni o‘tkazish ⏭</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+'use strict';
+// =====================================================================
+//  KOINOT TUZILISHI VA MASSHTABLARI — 3D ilmiy model (1-ma'ruza)
+//  Masshtablar: sayyoralar va yo'ldoshlar → Quyosh sistemasi → Somon yo'li → Mahalliy guruh → Virgo superklasteri.
+//  Dunyo koordinatalari: 1 birlik = 100 yorug'lik yili; galaktika markazi — koordinata boshi, +y — galaktikaning
+//  shimoliy qutbi. Quyosh sistemasi alohida sahna va kamerada (siqilgan masshtab) chiziladi va uzoq sahna ustiga qo'yiladi:
+//  masshtablar nisbati ~10¹³, bitta chuqurlik buferi bunga yetmaydi.
+//  ?embed=1 — ma'ruza ichida; #sayyoralar, #quyosh, #galaktika, #turkum — introsiz shu masshtabdan; ?lang=ru|en.
+// =====================================================================
+const $=(s,r=document)=>r.querySelector(s);
+const QS=new URLSearchParams(location.search);
+const EMBED=document.documentElement.classList.contains('embed');
+const INFRAME=window.parent!==window;
+const TAU=Math.PI*2,DEG=Math.PI/180;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const ease2=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+const lstep=(a,b,x)=>sstep(Math.log(a),Math.log(b),Math.log(Math.max(x,1e-300)));   // logarifmik shkalada silliq qadam
+const win=(t,a,b,f=.6)=>sstep(a,a+f,t)*(1-sstep(b-f,b,t));
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gauss(r){let u=0,v=0;while(u===0)u=r();while(v===0)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(TAU*v);}
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+
+// =====================================================================
+//  1. TIL: UZ / RU / EN (sayt tanlagan til «googtrans» cookie'sidan olinadi)
+// =====================================================================
+let LANG=document.documentElement.dataset.tl||'uz';if(!/^(uz|ru|en)$/.test(LANG))LANG='uz';
+const LI=()=>LANG==='ru'?1:LANG==='en'?2:0;
+const tr=a=>a?(Array.isArray(a)?a[LI()]:String(a)):'';
+const t=(k,x)=>{const e=TX[k];let s=e?e[LI()]:k;if(x!=null)s=s.split('{x}').join(x);return s;};
+const TX={
+ loader:['KOINOT XARITASI TAYYORLANMOQDA…','ГОТОВИМ КАРТУ ВСЕЛЕННОЙ…','PREPARING THE MAP OF THE UNIVERSE…'],
+ loadErr:['Three.js kutubxonasi yuklanmadi.<br>Sahifani internetga ulangan holda oching (Three.js CDN orqali ulanadi).','Библиотека Three.js не загрузилась.<br>Откройте страницу при подключении к интернету (Three.js подключается через CDN).','Three.js failed to load.<br>Open the page while online (Three.js is loaded from a CDN).'],
+ skip:['Introni o‘tkazish ⏭','Пропустить интро ⏭','Skip intro ⏭'],
+ introHint:['Sayyoralardan galaktikalar turkumigacha','От планет до скоплений галактик','From planets to galaxy clusters'],
+ iTitle:['KOINOT TUZILISHI<br>VA MASSHTABLARI','СТРОЕНИЕ И МАСШТАБЫ<br>ВСЕЛЕННОЙ','STRUCTURE AND SCALES<br>OF THE UNIVERSE'],
+ iSub:['Sayyoralardan galaktikalar turkumigacha — 3D ilmiy sayohat','От планет до скоплений галактик — научное 3D-путешествие','From planets to galaxy clusters — a 3D science journey'],
+ kicker:['1-ma’ruza · 3D model','Лекция 1 · 3D-модель','Lecture 1 · 3D model'],
+ title:['Koinot tuzilishi va masshtablari','Строение и масштабы Вселенной','Structure and scales of the Universe'],
+ scaleH:['Masshtabga tezkor o‘tish','Быстрый переход по масштабам','Jump to a scale'],
+ L_planets:['Sayyoralar va yo‘ldoshlar','Планеты и спутники','Planets and moons'],
+ L_ss:['Quyosh sistemasi','Солнечная система','Solar System'],
+ L_galaxy:['Spiral galaktika','Спиральная галактика','Spiral galaxy'],
+ L_cluster:['Galaktikalar turkumi','Скопление галактик','Galaxy cluster'],
+ S_planets:['10⁴–10⁶ km','10⁴–10⁶ км','10⁴–10⁶ km'],
+ S_ss:['~10 yorug‘lik soati','~10 световых часов','~10 light-hours'],
+ S_galaxy:['~10⁵ yorug‘lik yili','~10⁵ св. лет','~10⁵ light-years'],
+ S_cluster:['10⁷–10⁸ yorug‘lik yili','10⁷–10⁸ св. лет','10⁷–10⁸ light-years'],
+ D_planets:['Har bir tabiiy yo‘ldosh o‘z sayyorasi atrofida, sayyora esa yo‘ldoshlari bilan birga Quyosh atrofida aylanadi. Oy harakatini Yerga nisbatan ham, Quyoshga nisbatan ham tavsiflash mumkin — sanoq sistemasini tanlashning yorqin misoli. Pastda sayyorani tanlang.',
+  'Каждый спутник обращается вокруг своей планеты, а планета вместе со спутниками — вокруг Солнца. Движение Луны можно описывать относительно Земли или относительно Солнца — наглядный пример выбора системы отсчёта. Выберите планету ниже.',
+  'Each moon orbits its planet, and the planet with its moons orbits the Sun. The Moon’s motion can be described relative to the Earth or to the Sun — a vivid example of choosing a reference frame. Pick a planet below.'],
+ D_ss:['Sakkiz sayyora Quyosh atrofida Kepler qonunlari bo‘yicha elliptik orbitalarda harakatlanadi. Ularning holati bugungi sana uchun JPL orbital elementlari asosida hisoblangan; Quyoshdan uzoqlashgan sari aylanish davri ortadi (T² ∝ a³).',
+  'Восемь планет движутся вокруг Солнца по эллиптическим орбитам по законам Кеплера. Положения рассчитаны на сегодняшнюю дату по орбитальным элементам JPL; чем дальше от Солнца, тем больше период (T² ∝ a³).',
+  'Eight planets move around the Sun on elliptical orbits following Kepler’s laws. Positions are computed for today’s date from JPL orbital elements; the farther from the Sun, the longer the period (T² ∝ a³).'],
+ D_galaxy:['Somon yo‘li — to‘siqli spiral galaktika. Quyosh sistemasi Orion yengida, markazdan ≈ 26 700 yorug‘lik yili uzoqlikda joylashgan va boshqa yulduz sistemalari bilan birga markaz atrofida ≈ 230 km/s tezlik bilan aylanadi (oltin chiziq — Quyosh orbitasi).',
+  'Млечный Путь — спиральная галактика с перемычкой. Солнечная система находится в рукаве Ориона, в ≈ 26 700 св. лет от центра, и вместе с другими звёздными системами обращается вокруг него со скоростью ≈ 230 км/с (золотая линия — орбита Солнца).',
+  'The Milky Way is a barred spiral galaxy. The Solar System lies in the Orion Arm, ≈ 26,700 light-years from the centre, and orbits it together with other star systems at ≈ 230 km/s (golden line — the Sun’s orbit).'],
+ D_cluster:['Galaktikalar guruh va to‘dalarga birlashadi. Mahalliy guruhda Somon yo‘li, Andromeda (M31), Uchburchak (M33) va 50 dan ortiq mitti galaktika bor. Kattaroq masshtabda yuzlab guruh va to‘dalar Virgo superklasterini hosil qiladi.',
+  'Галактики объединяются в группы и скопления. В Местной группе — Млечный Путь, Андромеда (M31), Треугольник (M33) и более 50 карликовых галактик. В бо́льшем масштабе сотни групп и скоплений образуют сверхскопление Девы.',
+  'Galaxies gather into groups and clusters. The Local Group contains the Milky Way, Andromeda (M31), Triangulum (M33) and more than 50 dwarf galaxies. On a larger scale hundreds of groups and clusters form the Virgo Supercluster.'],
+ animH:['Animatsiya boshqaruvi','Управление анимацией','Animation controls'],
+ intro:['▶ Intro (43 s) qayta ko‘rish','▶ Интро (43 с) — смотреть снова','▶ Replay intro (43 s)'],
+ pause:['⏸ Pauza','⏸ Пауза','⏸ Pause'],
+ resume:['▶ Davom etish','▶ Продолжить','▶ Resume'],
+ orbits:['Orbita chiziqlarini ko‘rsatish','Показывать линии орбит','Show orbit lines'],
+ labels:['Nomlarni ko‘rsatish','Показывать названия','Show names'],
+ speed:['Harakat tezligi','Скорость движения','Motion speed'],
+ perSec:['1 s = {x}','1 с = {x}','1 s = {x}'],
+ date:['Sana','Дата','Date'],
+ cosmic:['Kosmik vaqt','Космическое время','Cosmic time'],
+ cosmicV:['hozirdan +{x}','+{x} от наших дней','+{x} from now'],
+ selH:['Tanlangan ob’ekt','Выбранный объект','Selected object'],
+ selHint:['Ob’ekt ustiga kursorni olib boring — qisqacha ma’lumot chiqadi; bosing — to‘liq ma’lumot shu yerda ko‘rinadi.','Наведите курсор на объект — появится подсказка; щёлкните — подробности появятся здесь.','Hover over an object for a quick tip; click it to see the details here.'],
+ flyTo:['🔭 Yaqinlashish','🔭 Приблизиться','🔭 Fly to it'],
+ unsel:['✕ Yopish','✕ Закрыть','✕ Close'],
+ frameW:['Kadr kengligi ≈ {x}','Ширина кадра ≈ {x}','Frame width ≈ {x}'],
+ compressed:['Masofalar siqilgan, jismlar kattalashtirilgan','Расстояния сжаты, тела увеличены','Distances compressed, bodies enlarged'],
+ scaleNow:['Masshtab','Масштаб','Scale'],
+ refH:['Sanoq sistemasi','Система отсчёта','Reference frame'],
+ helio:['☉ Quyosh (Kopernik)','☉ Солнце (Коперник)','☉ Sun (Copernicus)'],
+ geo:['⊕ Yer (Ptolemey, Tixo Brage)','⊕ Земля (Птолемей, Тихо Браге)','⊕ Earth (Ptolemy, Tycho Brahe)'],
+ helioTxt:['Quyoshga bog‘langan sanoq sistemasida sayyoralar Quyosh atrofida ellipslar bo‘ylab harakatlanadi (N. Kopernik, 1543; I. Kepler, 1609).',
+  'В системе отсчёта, связанной с Солнцем, планеты движутся вокруг него по эллипсам (Н. Коперник, 1543; И. Кеплер, 1609).',
+  'In the Sun’s reference frame the planets move around it on ellipses (N. Copernicus, 1543; J. Kepler, 1609).'],
+ geoTxt:['Yerga bog‘langan sanoq sistemasida Quyosh Yer atrofida aylanadi, sayyoralar esa sirtmoqsimon trayektoriyalar chizadi (retrograd harakat). Ptolemey buni epitsikllar bilan, Tixo Brage esa sayyoralarni Quyosh atrofida aylantirib tushuntirgan. Ikkala tavsif ham kinematik jihatdan to‘g‘ri — harakat nisbiy; ammo Quyoshga bog‘langan sistemada harakat qonunlari ancha sodda ko‘rinadi.',
+  'В системе отсчёта, связанной с Землёй, Солнце обращается вокруг Земли, а планеты описывают петли (попятное движение). Птолемей объяснял их эпициклами, Тихо Браге — обращением планет вокруг Солнца. Оба описания кинематически верны — движение относительно; но в системе Солнца законы движения выглядят гораздо проще.',
+  'In the Earth’s reference frame the Sun circles the Earth and the planets trace loops (retrograde motion). Ptolemy explained them with epicycles, Tycho Brahe by letting the planets orbit the Sun. Both descriptions are kinematically valid — motion is relative; but the laws of motion look much simpler in the Sun’s frame.'],
+ moonsOf:['{x} yo‘ldoshlari','Спутники: {x}','Moons of {x}'],
+ noMoons:['{x}ning tabiiy yo‘ldoshi yo‘q.','У планеты {x} нет естественных спутников.','{x} has no natural satellites.'],
+ moonsNote:['Modelda jismlarning o‘lchami va yo‘ldosh orbitalari siqilgan: masalan, haqiqatda Oy Yerdan ≈ 30 Yer diametri uzoqlikda joylashgan. Qatorni bosing — yo‘ldoshga yaqinlashasiz.',
+  'В модели размеры тел и орбиты спутников сжаты: например, на самом деле Луна удалена от Земли на ≈ 30 земных диаметров. Щёлкните строку — камера приблизится к спутнику.',
+  'Body sizes and moon orbits are compressed in the model: in reality the Moon is ≈ 30 Earth diameters away. Click a row to fly to the moon.'],
+ thMoon:['Yo‘ldosh','Спутник','Moon'],thAk:['Orbita radiusi','Радиус орбиты','Orbit radius'],thT:['Davri','Период','Period'],
+ thPlanet:['Sayyora','Планета','Planet'],thAU:['a, a.b.','a, а. е.','a, AU'],thLight:['Yorug‘lik','Свет идёт','Light time'],
+ thGal:['Galaktika','Галактика','Galaxy'],thType:['Turi','Тип','Type'],thDist:['Masofa','Расстояние','Distance'],
+ thGroup:['Guruh / to‘da','Группа / скопление','Group / cluster'],thN:['A’zolari','Членов','Members'],
+ ssNote:['Jadval — haqiqiy qiymatlar; modelda masofalar siqilgan (Neptun orbitasi haqiqiy o‘lchamda), sayyoralar kattalashtirilgan. Qatorni bosing — sayyoraga yaqinlashasiz.',
+  'В таблице — реальные значения; в модели расстояния сжаты (орбита Нептуна — в реальном размере), планеты увеличены. Щёлкните строку — камера приблизится к планете.',
+  'The table gives real values; in the model distances are compressed (Neptune’s orbit is to scale) and planets are enlarged. Click a row to fly to the planet.'],
+ galH:['Somon yo‘li raqamlarda','Млечный Путь в цифрах','The Milky Way in numbers'],
+ galNote:['Yulduzlar markaz atrofida differensial aylanadi: chiziqli tezlik deyarli o‘zgarmas (≈ 230 km/s), shuning uchun ichki yulduzlarning burchak tezligi kattaroq. Yassi aylanish egri chizig‘i — qorong‘i materiya borligining asosiy dalillaridan biri. Spiral yenglar — zichlik to‘lqinlari: yulduzlar ular orqali o‘tib ketadi.',
+  'Звёзды обращаются вокруг центра дифференциально: линейная скорость почти постоянна (≈ 230 км/с), поэтому угловая скорость внутренних звёзд больше. Плоская кривая вращения — одно из главных свидетельств тёмной материи. Спиральные рукава — волны плотности: звёзды проходят сквозь них.',
+  'Stars orbit the centre differentially: the linear speed is nearly constant (≈ 230 km/s), so inner stars have higher angular speeds. The flat rotation curve is a key piece of evidence for dark matter. Spiral arms are density waves that stars pass through.'],
+ sunTurn:['Shu vaqt ichida Quyosh markaz atrofida {x}° burildi','За это время Солнце повернулось вокруг центра на {x}°','Meanwhile the Sun has moved {x}° around the centre'],
+ subLG:['Mahalliy guruh','Местная группа','Local Group'],subSC:['Virgo superklasteri','Сверхскопление Девы','Virgo Supercluster'],
+ lgNote:['Galaktikalar orasidagi masofa ularning o‘lchamidan atigi 20–50 marta katta (yulduzlar orasida esa ~10⁷ marta), shuning uchun galaktikalar tez-tez to‘qnashadi va qo‘shiladi. Qatorni bosing — galaktikaga yaqinlashasiz.',
+  'Расстояния между галактиками всего в 20–50 раз больше их размеров (между звёздами — в ~10⁷ раз), поэтому галактики часто сталкиваются и сливаются. Щёлкните строку — камера приблизится к галактике.',
+  'Galaxies are separated by only 20–50 times their own size (stars by ~10⁷ times), so galaxies often collide and merge. Click a row to fly to the galaxy.'],
+ scNote:['Mahalliy (Virgo) superklasteri ~100 ga yaqin guruh va to‘dadan iborat, diametri ≈ 110 mln yorug‘lik yili. Galaktikalar tekis «devor»lar va iplar bo‘ylab joylashadi — koinotning yirik masshtabli tuzilishi (kosmik to‘r).',
+  'Местное сверхскопление (Девы) состоит примерно из 100 групп и скоплений, диаметр ≈ 110 млн св. лет. Галактики располагаются вдоль плоских «стен» и нитей — крупномасштабная структура Вселенной (космическая паутина).',
+  'The Local (Virgo) Supercluster consists of about 100 groups and clusters and spans ≈ 110 million light-years. Galaxies lie along flat “walls” and filaments — the large-scale structure of the Universe (the cosmic web).'],
+ unitsH:['Masshtablar va o‘lchov birliklari','Масштабы и единицы измерения','Scales and units'],
+ unitsDef:['1 a.b. (astronomik birlik) = 1,496·10¹¹ m · 1 yorug‘lik yili = 9,461·10¹⁵ m ≈ 63 240 a.b. · 1 pk (parsek) = 3,26 yorug‘lik yili = 3,086·10¹⁶ m',
+  '1 а. е. (астрономическая единица) = 1,496·10¹¹ м · 1 световой год = 9,461·10¹⁵ м ≈ 63 240 а. е. · 1 пк (парсек) = 3,26 св. года = 3,086·10¹⁶ м',
+  '1 AU (astronomical unit) = 1.496·10¹¹ m · 1 light-year = 9.461·10¹⁵ m ≈ 63,240 AU · 1 pc (parsec) = 3.26 ly = 3.086·10¹⁶ m'],
+ wheelOut:['Yana aylantiring — keyingi masshtab: {x}','Крутите дальше — следующий масштаб: {x}','Keep scrolling — next scale: {x}'],
+ wheelIn:['Yana aylantiring — ichkariga: {x}','Крутите дальше — внутрь: {x}','Keep scrolling — zoom into: {x}'],
+ clickFirst:['Yaqinlashtirish uchun avval sahnani bosing','Чтобы приблизить, сначала щёлкните по сцене','Click the scene first to zoom'],
+ endHint:['Masshtab tugmalari yoki sichqoncha g‘ildiragi bilan koinot bo‘ylab harakatlaning; ob’ektni bosing — ma’lumot chiqadi.','Перемещайтесь по масштабам кнопками или колёсиком мыши; щёлкните по объекту — появится информация.','Move between scales with the buttons or the mouse wheel; click an object for details.'],
+ paused:['Animatsiya to‘xtatildi','Анимация остановлена','Animation paused'],resumed:['Animatsiya davom etmoqda','Анимация продолжается','Animation resumed'],
+ fs:['To‘liq ekran (F)','Полный экран (F)','Full screen (F)'],fsExit:['To‘liq ekrandan chiqish (Esc)','Выйти из полноэкранного режима (Esc)','Exit full screen (Esc)'],
+ retro:['teskari yo‘nalishda','в обратную сторону','retrograde'],
+ langT:['Til','Язык','Language'],
+ youHere:['Siz shu yerdasiz','Вы здесь','You are here'],
+ fR:['Radiusi','Радиус','Radius'],fM:['Massasi','Масса','Mass'],fA:['Quyoshdan o‘rtacha masofa','Среднее расстояние от Солнца','Mean distance from the Sun'],
+ fLt:['Quyosh nuri yetib kelishi','Свет Солнца идёт','Sunlight travel time'],fT:['Quyosh atrofida aylanish davri','Период обращения вокруг Солнца','Orbital period'],
+ fRot:['O‘q atrofida aylanish davri','Период вращения','Rotation period'],fTilt:['Aylanish o‘qining og‘ishi','Наклон оси вращения','Axial tilt'],fMoons:['Tabiiy yo‘ldoshlari','Естественные спутники','Natural satellites'],
+ fAp:['Sayyoragacha masofa','Расстояние от планеты','Distance from planet'],fTm:['Aylanish davri','Период обращения','Orbital period'],
+ fDist:['Bizdan masofa','Расстояние от нас','Distance from us'],fD:['Diametri','Диаметр','Diameter'],fN:['Yulduzlar soni','Число звёзд','Number of stars'],
+ fV:['Orbital tezligi','Орбитальная скорость','Orbital speed'],fAge:['Yoshi','Возраст','Age'],fTeff:['Sirt harorati','Температура поверхности','Surface temperature'],
+ fMem:['A’zolari','Членов','Members'],fGy:['Galaktik yil','Галактический год','Galactic year'],fRgc:['Galaktika markazigacha','До центра Галактики','To the Galactic centre'],
+ fThick:['Disk qalinligi','Толщина диска','Disc thickness'],fLum:['Yorqinligi','Светимость','Luminosity'],fMass:['Massasi','Масса','Mass'],fLen:['Uzunligi','Длина','Length'],fRange:['Chegarasi','Границы','Extent'],
+ bn:['mlrd','млрд','billion'],tn:['trln','трлн','trillion'],mn:['mln','млн','million'],
+};
+// matnni joriy tilga moslab yozish (UZ — yangi alifboda)
+const AL=s=>window.YAF_ALIF?YAF_ALIF.A(String(s)):String(s);
+
+// ---------- sonlar va birliklar ----------
+function nf(x,d=0){if(!isFinite(x))return '∞';const neg=x<0;let[i,f]=Math.abs(x).toFixed(d).split('.');
+ if(LANG==='en'){if(i.length>3)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,',');}else if(i.length>4)i=i.replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+ return(neg?'−':'')+i+(f?(LANG==='en'?'.':',')+f:'');}
+const SUPD={'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+const sci=(m,e,d=2)=>nf(m,d)+'·10'+String(e).split('').map(c=>SUPD[c]).join('');
+function ruPl(n,f){if(Math.abs(n%1)>1e-9)return f[1];const a=Math.abs(n)%100,b=a%10;return a>10&&a<20?f[2]:b===1?f[0]:b>=2&&b<=4?f[1]:f[2];}
+const UN={km:['km','км','km'],kg:['kg','кг','kg'],au:['a.b.','а. е.','AU'],kms:['km/s','км/с','km/s'],K:['K','К','K'],
+ d:['sutka','сут','days'],ly:['yorug‘lik yili','св. г.','ly'],kly:['ming yorug‘lik yili','тыс. св. лет','thousand ly'],mly:['mln yorug‘lik yili','млн св. лет','million ly'],
+ myr:['mln yil','млн лет','Myr'],gyr:['mlrd yil','млрд лет','billion years'],mkm:['mln km','млн км','million km'],msun:['Quyosh massasi','масс Солнца','solar masses'],lsun:['L☉','L☉','L☉']};
+const un=k=>UN[k][LI()];
+const km=(x,d=0)=>nf(x,d)+' '+un('km');
+const days=(x,d=2)=>nf(x,d)+' '+(LANG==='en'&&Math.abs(x-1)<1e-9?'day':un('d'));
+function yrs(n,d=2){const s=nf(n,d);return LANG==='uz'?s+' yil':LANG==='ru'?s+' '+ruPl(+n.toFixed(d),['год','года','лет']):s+(Math.abs(n-1)<1e-9?' year':' years');}
+function hm(h){let H=Math.floor(h),M=Math.round((h-H)*60);if(M===60){H++;M=0;}return LANG==='uz'?H+' soat '+M+' daqiqa':LANG==='ru'?H+' ч '+M+' мин':H+' h '+M+' min';}
+const rotS=h=>{const r=h<0;h=Math.abs(h);const s=h>72?days(h/24,1):hm(h);return r?s+' ('+t('retro')+')':s;};
+const perS=d=>d<1000?days(d,d<10?3:d<100?2:1):yrs(d/365.25,2);
+// masofa: yorug'lik yilida berilgan qiymatni qulay birlikda yozish
+function lyS(ly){if(ly<0.05)return nf(ly*63241,ly*63241<10?1:0)+' '+un('au');if(ly<1e3)return nf(ly,ly<10?2:ly<100?1:0)+' '+un('ly');if(ly<1e6)return nf(ly/1e3,ly<1e4?1:0)+' '+un('kly');return nf(ly/1e6,ly<1e7?2:ly<1e8?1:0)+' '+un('mly');}
+function ltS(au){const m=au*8.3167;return m<60?nf(m,1)+(LANG==='uz'?' daqiqa':LANG==='ru'?' мин':' min'):nf(m/60,1)+(LANG==='uz'?' soat':LANG==='ru'?' ч':' h');}
+const myrS=x=>x<1000?nf(x,x<10?2:x<100?1:0)+' '+un('myr'):nf(x/1000,2)+' '+un('gyr');
+function dateS(d){const ms=Date.UTC(2000,0,1,12)+d*864e5;const D=new Date(ms);if(isNaN(D))return '—';
+ if(LANG==='uz'){const M=['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];return D.getUTCDate()+'-'+M[D.getUTCMonth()]+', '+D.getUTCFullYear()+'-yil';}
+ try{return new Intl.DateTimeFormat(LANG==='ru'?'ru-RU':'en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(D);}catch(e){return D.toISOString().slice(0,10);}}
+
+// =====================================================================
+//  2. ASTRONOMIK MA'LUMOTLAR
+// =====================================================================
+const AU_LY=1.581250740e-5;               // 1 a.b. yorug'lik yillarida
+const GU=100;                             // dunyo birligi = 100 yorug'lik yili
+const A_NEP=30.06992276,RMK=14,RMP=.55;
+const R_NEP=RMK*Math.pow(A_NEP,RMP);
+// a.b. → Quyosh sistemasi (QS) birligi: Neptungacha siqilgan (a^0,55), undan tashqarida chiziqli —
+// shunda Neptun orbitasi, Koyper kamari va Oort buluti haqiqiy o'lchamda bo'ladi
+const rmap=a=>a<=A_NEP?RMK*Math.pow(a,RMP):R_NEP*a/A_NEP;
+const S_SS=A_NEP*AU_LY/GU/R_NEP;          // 1 QS birligi dunyo birligida (≈ 5,2·10⁻⁸)
+const rvis=Rkm=>.42*Math.pow(Rkm/6371,.55);   // jism radiusi QS birligida (sayyoralar kattalashtirilgan)
+const SUN_R=3.0;
+const EPS=23.4392911*DEG;                 // ekliptikaning og'ishi (J2000)
+// ekvatorial (J2000) → galaktik koordinatalar matritsasi
+const AG=[[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.4448296300,0.7469822445],[-0.8676661490,-0.1980763734,0.4559837762]];
+const eq2gal=v=>[AG[0][0]*v[0]+AG[0][1]*v[1]+AG[0][2]*v[2],AG[1][0]*v[0]+AG[1][1]*v[1]+AG[1][2]*v[2],AG[2][0]*v[0]+AG[2][1]*v[1]+AG[2][2]*v[2]];
+const ecl2eq=v=>{const c=Math.cos(EPS),s=Math.sin(EPS);return[v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c];};
+const eq2ecl=v=>{const c=Math.cos(EPS),s=Math.sin(EPS);return[v[0],v[1]*c+v[2]*s,-v[1]*s+v[2]*c];};
+const gal2w=g=>V3(g[0],g[2],-g[1]);       // galaktik (X — markazga, Y — l=90°, Z — shimoliy qutb) → sahna (x, y, z)
+const radec=(ra,dec)=>{ra*=DEG;dec*=DEG;return[Math.cos(dec)*Math.cos(ra),Math.cos(dec)*Math.sin(ra),Math.sin(dec)];};
+const lbv=(l,b)=>{l*=DEG;b*=DEG;return[Math.cos(b)*Math.cos(l),Math.cos(b)*Math.sin(l),Math.sin(b)];};
+// Somon yo'li: aylanish egri chizig'i va Quyosh orbitasi
+const KPC=32.6156;                        // 1 kpk dunyo birligida
+const R0=8.2*KPC,Z0=.65;                  // Quyosh: markazdan 8,2 kpk (26 700 yorug'lik yili), tekislikdan ~65 yorug'lik yili yuqorida
+const VROT=230;                           // km/s
+const KMS_KPC=1.0227e-3;                  // 1 km/s/kpk = 1,0227·10⁻³ rad / mln yil
+const vcirc=Rk=>VROT*(1-Math.exp(-Rk/1.2));
+const omega=Rk=>vcirc(Rk)/Math.max(Rk,.05)*KMS_KPC;   // burchak tezlik, rad / mln yil
+const OM_SUN=omega(8.2),OM_P=26*KMS_KPC;  // Quyosh va spiral naqsh (zichlik to'lqini)
+const GAL_YEAR=TAU/OM_SUN;                // ≈ 219 mln yil
+
+// JPL taqribiy orbital elementlari (J2000, 1800–2050): a (a.b.), e, I, L, ϖ, Ω (°), L tezligi (°/asr)
+const PLANETS=[
+ {k:'mercury',n:['Merkuriy','Меркурий','Mercury'],el:[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593,149472.67411175],R:2439.7,pole:[281.01,61.45],W:[329.55,6.1385025],c:'#cfc6ba',oc:0xa39b90,m:[3.30,23],T:87.969,rot:1407.6,tilt:.03,moons:'0',
+  d:['Quyoshga eng yaqin va eng kichik sayyora. Atmosferasi deyarli yo‘q, shuning uchun kunduzi +430 °C, kechasi −180 °C; sirti Oynikiga o‘xshab kraterlarga to‘la.','Самая близкая к Солнцу и самая маленькая планета. Атмосферы почти нет, поэтому днём +430 °C, а ночью −180 °C; поверхность, как у Луны, покрыта кратерами.','The smallest planet and the closest to the Sun. With almost no atmosphere its days reach +430 °C and nights −180 °C; its surface is cratered like the Moon’s.']},
+ {k:'venus',n:['Venera','Венера','Venus'],el:[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255,58517.81538729],R:6051.8,pole:[272.76,67.16],W:[160.20,-1.4813688],c:'#f3dca5',oc:0xd9bf86,atm:[0xffe3a8,.8],m:[4.87,24],T:224.70,rot:-5832.5,tilt:177.4,moons:'0',
+  d:['Qalin karbonat angidrid atmosferasi (bosimi Yernikidan 92 marta katta) issiqxona effekti tufayli sirtni ~465 °C gacha qizdiradi — eng issiq sayyora. O‘z o‘qi atrofida teskari yo‘nalishda juda sekin aylanadi.','Плотная атмосфера из углекислого газа (давление в 92 раза больше земного) из-за парникового эффекта разогревает поверхность до ~465 °C — самая горячая планета. Вращается очень медленно и в обратную сторону.','Its thick carbon-dioxide atmosphere (92 times Earth’s pressure) heats the surface to ~465 °C through the greenhouse effect — the hottest planet. It spins very slowly and backwards.']},
+ {k:'earth',n:['Yer','Земля','Earth'],el:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0.0,35999.37244981],R:6371.0,pole:[0,90],W:[280.46061837,360.98564736629],c:'#7cc0ff',oc:0x5f9fe8,atm:[0x78b8ff,1.15],m:[5.97,24],T:365.256,rot:23.934,tilt:23.44,moons:'1',
+  d:['Hayot mavjudligi ma’lum bo‘lgan yagona sayyora; sirtining 71 % ini okeanlar egallaydi. Aylanish o‘qi 23,44° og‘gan — fasllar almashinuvi shundan. Orbita bo‘ylab ≈ 29,8 km/s tezlik bilan harakatlanadi.','Единственная известная планета с жизнью; 71 % поверхности занимают океаны. Ось вращения наклонена на 23,44° — отсюда смена времён года. Движется по орбите со скоростью ≈ 29,8 км/с.','The only planet known to host life; oceans cover 71% of its surface. Its spin axis is tilted by 23.44°, which causes the seasons. It moves along its orbit at ≈ 29.8 km/s.']},
+ {k:'mars',n:['Mars','Марс','Mars'],el:[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,19140.30268499],R:3389.5,pole:[317.68,52.89],W:[176.63,350.89198226],c:'#ff9a6b',oc:0xd9764f,atm:[0xffa080,.45],m:[6.42,23],T:686.98,rot:24.623,tilt:25.19,moons:'2',
+  d:['«Qizil sayyora»: rangini sirtidagi temir oksidlari beradi. Quyosh sistemasidagi eng baland vulqon — Olimp tog‘i (~22 km) shu yerda; qutblarida muz qalpoqlari bor, ikki kichik yo‘ldoshi — Fobos va Deymos.','«Красная планета»: цвет ей придают оксиды железа. Здесь самый высокий вулкан Солнечной системы — гора Олимп (~22 км); на полюсах ледяные шапки, два маленьких спутника — Фобос и Деймос.','The “Red Planet” owes its colour to iron oxides. It has the Solar System’s tallest volcano, Olympus Mons (~22 km), polar ice caps and two small moons, Phobos and Deimos.']},
+ {k:'jupiter',n:['Yupiter','Юпитер','Jupiter'],el:[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,3034.74612775],R:69911,obl:.0649,pole:[268.06,64.50],W:[284.95,870.536],c:'#f0cfa2',oc:0xc9a77a,atm:[0xffe2b8,.4],m:[1.90,27],T:4332.6,rot:9.925,tilt:3.13,moons:'95+',
+  d:['Eng katta sayyora — asosan vodorod va geliydan iborat gaz giganti; massasi qolgan barcha sayyoralarnikidan 2,5 marta katta. Katta Qizil Dog‘ — Yerdan kattaroq, kamida 350 yildan beri davom etayotgan bo‘ron. To‘rtta yirik yo‘ldoshini 1610-yilda G. Galiley kashf etgan.','Самая большая планета — газовый гигант из водорода и гелия; масса в 2,5 раза больше, чем у всех остальных планет вместе. Большое Красное Пятно — шторм крупнее Земли, бушующий не менее 350 лет. Четыре крупных спутника открыл Г. Галилей в 1610 году.','The largest planet — a gas giant of hydrogen and helium, 2.5 times more massive than all other planets combined. The Great Red Spot is a storm larger than Earth that has raged for at least 350 years. Galileo discovered its four large moons in 1610.']},
+ {k:'saturn',n:['Saturn','Сатурн','Saturn'],el:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,1222.49362201],R:58232,obl:.0980,pole:[40.59,83.54],W:[38.90,810.7939024],c:'#f5e1b0',oc:0xd8c48e,rings:'saturn',atm:[0xfff0c8,.35],m:[5.68,26],T:10759,rot:10.656,tilt:26.73,moons:'270+',
+  d:['Mashhur halqalari muz va tosh bo‘laklaridan iborat: diametri ~270 000 km, qalinligi esa atigi ~10–100 m. O‘rtacha zichligi suvnikidan kichik (0,69 g/sm³). Eng katta yo‘ldoshi Titan — zich atmosferali yagona yo‘ldosh.','Знаменитые кольца состоят из обломков льда и камня: диаметр ~270 000 км при толщине всего ~10–100 м. Средняя плотность меньше, чем у воды (0,69 г/см³). Крупнейший спутник Титан — единственный спутник с плотной атмосферой.','Its famous rings are made of ice and rock: ~270,000 km across but only ~10–100 m thick. Its mean density is below that of water (0.69 g/cm³). Its largest moon, Titan, is the only moon with a thick atmosphere.']},
+ {k:'uranus',n:['Uran','Уран','Uranus'],el:[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503,428.48202785],R:25362,obl:.0229,pole:[257.31,-15.18],W:[203.81,-501.1600928],c:'#a6ecf2',oc:0x7cc8d2,rings:'uranus',atm:[0xc4f6ff,.55],m:[8.68,25],T:30687,rot:-17.24,tilt:97.77,moons:'28+',
+  d:['Muz giganti; aylanish o‘qi 98° og‘gan, shuning uchun «yonboshlab» aylanadi. 1781-yilda U. Gershel teleskop yordamida kashf etgan — qadimdan ma’lum bo‘lmagan birinchi sayyora.','Ледяной гигант; ось вращения наклонена на 98°, поэтому он вращается «лёжа на боку». Открыт У. Гершелем в 1781 году с помощью телескопа — первая планета, неизвестная древним.','An ice giant whose spin axis is tilted by 98°, so it rotates “on its side”. William Herschel discovered it with a telescope in 1781 — the first planet unknown to the ancients.']},
+ {k:'neptune',n:['Neptun','Нептун','Neptune'],el:[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,218.45945325],R:24622,obl:.0171,pole:[299.36,43.46],W:[253.18,536.3128492],c:'#86a9ff',oc:0x5f86e0,atm:[0x96b8ff,.6],m:[1.02,26],T:60190,rot:16.11,tilt:28.32,moons:'16',
+  d:['Quyoshdan eng uzoq sayyora. 1846-yilda avval Uran harakatidagi chetlanishlar bo‘yicha hisoblab topilgan (U. Leverye), so‘ng teleskopda kuzatilgan. Shamollari 2000 km/soatdan oshadi.','Самая далёкая от Солнца планета. В 1846 году её сначала «вычислили» по возмущениям движения Урана (У. Леверье), а затем нашли в телескоп. Ветры превышают 2000 км/ч.','The most distant planet from the Sun. In 1846 it was first predicted from perturbations of Uranus’s motion (U. Le Verrier) and then found with a telescope. Its winds exceed 2,000 km/h.']},
+ {k:'pluto',n:['Pluton','Плутон','Pluto'],dwarf:true,el:[39.48211675,0.24882730,17.14001206,238.92903833,224.06891629,110.30393684,145.20780515],R:1188.3,pole:[132.99,-6.16],W:[302.695,56.3625225],c:'#dcc8ad',oc:0xa08f7a,m:[1.30,22],T:90560,rot:-153.29,tilt:122.5,moons:'5',
+  d:['Mitti sayyora (2006-yildan), Koyper kamarining eng mashhur vakili. Orbitasi cho‘ziq (e = 0,25) va 17° og‘gan — ba’zan Neptundan ham Quyoshga yaqinroq keladi.','Карликовая планета (с 2006 года), самый известный объект пояса Койпера. Орбита вытянута (e = 0,25) и наклонена на 17°; иногда Плутон ближе к Солнцу, чем Нептун.','A dwarf planet (since 2006) and the best-known Kuiper-belt object. Its orbit is elongated (e = 0.25) and tilted by 17°; at times it comes closer to the Sun than Neptune.']},
+];
+// Yo'ldoshlar: a (km), R (km), P (sutka; manfiy — teskari), L0 (J2000 dagi uzunlama, °), inc (° — sayyora ekvatoriga)
+const MOONS={
+ earth:[{k:'moon',n:['Oy','Луна','Moon'],a:384400,R:1737.4,P:27.321661,
+  d:['Yerning yagona tabiiy yo‘ldoshi; doimo bir tomoni bilan Yerga qaragan (sinxron aylanish). Oy fazalari — Quyosh yoritgan yarim sharni turli burchakdan ko‘rishimiz natijasi; dengiz suvining ko‘tarilishini ham asosan Oy hosil qiladi.','Единственный естественный спутник Земли; всегда обращён к ней одной стороной (синхронное вращение). Фазы Луны — результат того, что мы видим освещённое полушарие под разными углами; Луна же вызывает основные приливы.','Earth’s only natural satellite, always showing us the same face (synchronous rotation). Lunar phases arise because we see its sunlit hemisphere from different angles; the Moon also drives most ocean tides.']}],
+ mars:[{k:'phobos',n:['Fobos','Фобос','Phobos'],a:9376,R:11.27,P:0.31891,L0:35,d:['Marsning kattaroq yo‘ldoshi — notekis shakldagi kichik jism (~22 km). Marsga juda yaqin aylanadi va asta-sekin unga yaqinlashib bormoqda.','Больший спутник Марса — небольшое тело неправильной формы (~22 км). Обращается очень близко к Марсу и постепенно к нему приближается.','Mars’s larger moon, a small irregular body (~22 km). It orbits very close to Mars and is slowly spiralling inward.']},
+  {k:'deimos',n:['Deymos','Деймос','Deimos'],a:23463,R:6.2,P:1.26244,L0:200,d:['Marsning ikkinchi, eng kichik yo‘ldoshi (~12 km); tutib olingan asteroid bo‘lishi mumkin.','Второй, самый маленький спутник Марса (~12 км); возможно, захваченный астероид.','Mars’s second and smallest moon (~12 km), possibly a captured asteroid.']}],
+ jupiter:[{k:'io',n:['Io','Ио','Io'],a:421700,R:1821.6,P:1.769138,L0:106.07719,d:['Quyosh sistemasidagi vulqon faolligi eng yuqori jism (400 dan ortiq faol vulqon): ichki qismini Yupiterning to‘lqin (tortishish) kuchlari qizdiradi.','Самое вулканически активное тело Солнечной системы (более 400 активных вулканов): недра разогревают приливные силы Юпитера.','The most volcanically active body in the Solar System (over 400 active volcanoes), heated by Jupiter’s tidal forces.']},
+  {k:'europa',n:['Yevropa','Европа','Europa'],a:671034,R:1560.8,P:3.551181,L0:175.73161,d:['Silliq muz qobig‘i ostida suyuq suv okeani bor deb hisoblanadi — hayot izlash uchun asosiy nomzodlardan biri.','Под гладкой ледяной корой, как считается, есть океан жидкой воды — один из главных кандидатов для поиска жизни.','Beneath its smooth icy crust lies a liquid-water ocean — one of the top places to search for life.']},
+  {k:'ganymede',n:['Ganimed','Ганимед','Ganymede'],a:1070412,R:2634.1,P:7.154553,L0:120.55883,d:['Quyosh sistemasidagi eng katta yo‘ldosh — Merkuriydan ham katta; o‘z magnit maydoniga ega yagona yo‘ldosh.','Крупнейший спутник Солнечной системы — больше Меркурия; единственный спутник с собственным магнитным полем.','The largest moon in the Solar System — bigger than Mercury — and the only moon with its own magnetic field.']},
+  {k:'callisto',n:['Kallisto','Каллисто','Callisto'],a:1882709,R:2410.3,P:16.689018,L0:84.44459,d:['Eng ko‘p kraterlangan jismlardan biri: sirti ~4 mlrd yil davomida deyarli o‘zgarmagan.','Одно из самых кратерированных тел: его поверхность почти не менялась ~4 млрд лет.','One of the most heavily cratered bodies; its surface has barely changed for ~4 billion years.']}],
+ saturn:[{k:'mimas',n:['Mimas','Мимас','Mimas'],a:185539,R:198.2,P:0.942422,L0:20,d:['Diametri yo‘ldoshning uchdan biriga teng ulkan Gershel krateri bor.','На нём огромный кратер Гершель диаметром в треть самого спутника.','It bears the huge Herschel crater, a third of its own diameter.']},
+  {k:'enceladus',n:['Enselad','Энцелад','Enceladus'],a:237948,R:252.1,P:1.370218,L0:110,d:['Janubiy qutbidagi yoriqlardan suv bug‘i va muz fontanlari otiladi — muz ostida okean bor.','Из трещин у южного полюса бьют фонтаны водяного пара и льда — подо льдом есть океан.','Geysers of water vapour and ice erupt from cracks near its south pole — evidence of a subsurface ocean.']},
+  {k:'tethys',n:['Tefiya','Тефия','Tethys'],a:294619,R:531.1,P:1.887802,L0:250,d:['Asosan suv muzidan iborat; sirtida uzun Itaka darasi bor.','Состоит в основном из водяного льда; на поверхности — длинный каньон Итака.','Made mostly of water ice, with the long Ithaca Chasma canyon.']},
+  {k:'dione',n:['Diona','Диона','Dione'],a:377396,R:561.4,P:2.736915,L0:310,d:['Muzli yo‘ldosh; sirti yorqin muz qoyalari bilan chiziqlangan.','Ледяной спутник, исчерченный яркими ледяными обрывами.','An icy moon streaked with bright ice cliffs.']},
+  {k:'rhea',n:['Reya','Рея','Rhea'],a:527108,R:763.8,P:4.518212,L0:60,d:['Saturnning ikkinchi katta yo‘ldoshi; muz va toshdan iborat, kraterlarga boy.','Второй по величине спутник Сатурна, изо льда и камня, сильно кратерирован.','Saturn’s second-largest moon, made of ice and rock and heavily cratered.']},
+  {k:'titan',n:['Titan','Титан','Titan'],a:1221870,R:2574.7,P:15.945421,L0:160,d:['Zich azotli atmosferaga ega yagona yo‘ldosh; sirtida suyuq metan va etan ko‘llari va daryolari bor. 2005-yilda «Gyuygens» zondi qo‘ngan.','Единственный спутник с плотной азотной атмосферой; на поверхности — озёра и реки из жидкого метана и этана. В 2005 году здесь сел зонд «Гюйгенс».','The only moon with a dense nitrogen atmosphere; its surface has lakes and rivers of liquid methane and ethane. The Huygens probe landed here in 2005.']},
+  {k:'iapetus',n:['Yapet','Япет','Iapetus'],a:3560820,R:734.5,P:79.3215,L0:280,inc:15.5,d:['Ikki rangli yo‘ldosh: bir yarim shari qop-qora, ikkinchisi oppoq.','Двухцветный спутник: одно полушарие тёмное, другое — светлое.','A two-toned moon: one hemisphere is dark, the other bright.']}],
+ uranus:[{k:'miranda',n:['Miranda','Миранда','Miranda'],a:129390,R:235.8,P:1.413479,L0:30,inc:4.2,d:['Ulkan qoyalari (Verona qoyasi ~20 km) va «yamoqli» sirti bilan mashhur.','Известна гигантскими обрывами (уступ Верона ~20 км) и «лоскутной» поверхностью.','Famous for giant cliffs (Verona Rupes, ~20 km) and a patchwork surface.']},
+  {k:'ariel',n:['Ariel','Ариэль','Ariel'],a:191020,R:578.9,P:2.520379,L0:140,d:['Uranning eng yorqin yo‘ldoshi; sirtini vodiylar va yoriqlar kesib o‘tgan.','Самый яркий спутник Урана; поверхность пересекают долины и разломы.','Uranus’s brightest moon, crossed by valleys and faults.']},
+  {k:'umbriel',n:['Umbriel','Умбриэль','Umbriel'],a:266000,R:584.7,P:4.144177,L0:250,d:['Uranning eng qora yo‘ldoshi; qadimiy kraterlarga to‘la.','Самый тёмный спутник Урана, покрыт древними кратерами.','Uranus’s darkest moon, covered with ancient craters.']},
+  {k:'titania',n:['Titaniya','Титания','Titania'],a:435910,R:788.4,P:8.705872,L0:330,d:['Uranning eng katta yo‘ldoshi; ulkan kanyonlari bor.','Крупнейший спутник Урана с огромными каньонами.','Uranus’s largest moon, with huge canyons.']},
+  {k:'oberon',n:['Oberon','Оберон','Oberon'],a:583520,R:761.4,P:13.463239,L0:80,d:['Uranning ikkinchi katta va eng tashqi yirik yo‘ldoshi; kraterlarga boy.','Второй по величине и самый внешний из крупных спутников Урана, богат кратерами.','Uranus’s second-largest and outermost major moon, heavily cratered.']}],
+ neptune:[{k:'triton',n:['Triton','Тритон','Triton'],a:354759,R:1353.4,P:-5.876854,L0:200,inc:23,d:['Neptun atrofida teskari yo‘nalishda aylanadi — Koyper kamaridan tutib olingan bo‘lishi mumkin; sirtidan azot geyzerlari otiladi.','Обращается вокруг Нептуна в обратном направлении — вероятно, захвачен из пояса Койпера; на поверхности действуют азотные гейзеры.','Orbits Neptune backwards — probably captured from the Kuiper belt; nitrogen geysers erupt from its surface.']}],
+ pluto:[{k:'charon',n:['Xaron','Харон','Charon'],a:19591,R:606,P:6.3872,L0:0,d:['Plutonning eng katta yo‘ldoshi — Plutonning yarmicha keladi; ikkalasi umumiy massa markazi atrofida aylanadi va doim bir-biriga bir tomoni bilan qaraydi.','Крупнейший спутник Плутона — почти вдвое меньше его; оба обращаются вокруг общего центра масс и всегда повёрнуты друг к другу одной стороной.','Pluto’s largest moon, about half Pluto’s size; the two orbit a common centre of mass and always face each other.']}],
+};
+// yo'ldosh orbitasi radiusi: a/R (sayyora radiuslarida) → siqilgan qiymat [ichki, tashqi] nuqtalar bo'yicha logarifmik moslash
+const MOONFIT={earth:[[60.3,3.3]],mars:[[2.77,1.9],[6.92,3.0]],jupiter:[[6.03,2.3],[26.9,3.9]],saturn:[[3.19,2.75],[61.1,4.6]],uranus:[[5.10,2.4],[23.0,4.6]],neptune:[[14.41,3.2]],pluto:[[16.49,3.0]]};
+function moonG(pk,x){const f=MOONFIT[pk];if(f.length===1)return f[0][1];const[x1,g1]=f[0],[x2,g2]=f[1];return g1+(g2-g1)*Math.log(x/x1)/Math.log(x2/x1);}
+
+// Quyosh atrofidagi taniqli yulduzlar: galaktik uzunlama l, kenglama b (°), masofa (yorug'lik yili)
+const STARS=[
+ {k:'acen',n:['Alfa Sentavr','Альфа Центавра','Alpha Centauri'],ty:'sys',l:315.73,b:-0.68,ly:4.37,col:[1,.92,.78],br:1.4,
+  d:['Quyoshga eng yaqin yulduz sistemasi: uchta yulduz — α Sentavr A, B va qizil mitti Proksima (4,24 yorug‘lik yili). Proksima atrofida sayyoralar topilgan.','Ближайшая к Солнцу звёздная система из трёх звёзд — α Центавра A, B и красного карлика Проксимы (4,24 св. года). У Проксимы открыты планеты.','The nearest star system: three stars — α Centauri A, B and the red dwarf Proxima (4.24 ly). Planets have been found around Proxima.']},
+ {k:'sirius',n:['Sirius','Сириус','Sirius'],ty:'star',l:227.23,b:-8.89,ly:8.6,col:[.82,.9,1],br:1.6,lum:25,
+  d:['Tungi osmondagi eng yorqin yulduz (Katta It turkumi); qo‘sh yulduz — hamrohi Sirius B oq mitti.','Самая яркая звезда ночного неба (Большой Пёс); двойная — её спутник Сириус B — белый карлик.','The brightest star in the night sky (Canis Major); a binary whose companion, Sirius B, is a white dwarf.']},
+ {k:'vega',n:['Vega','Вега','Vega'],ty:'star',l:67.45,b:19.24,ly:25.0,col:[.84,.9,1],br:1.4,lum:40,
+  d:['Lira turkumidagi yorqin oq yulduz; Yer o‘qining pretsessiyasi tufayli ~12 000 yildan so‘ng Qutb yulduzi bo‘ladi.','Яркая белая звезда в Лире; из-за прецессии земной оси примерно через 12 000 лет станет Полярной.','A bright white star in Lyra; owing to the precession of Earth’s axis it will be the Pole Star in ~12,000 years.']},
+ {k:'polaris',n:['Qutb yulduzi','Полярная звезда','Polaris'],ty:'star',l:123.28,b:26.46,ly:433,col:[1,.94,.82],br:1.5,
+  d:['Qutb yulduzi (Kichik Ayiq): Yerning aylanish o‘qi deyarli unga qaragan, shuning uchun osmonda deyarli qo‘zg‘almaydi.','Полярная звезда (Малая Медведица): ось вращения Земли направлена почти на неё, поэтому она почти неподвижна на небе.','The Pole Star (Ursa Minor): Earth’s spin axis points almost at it, so it barely moves in the sky.']},
+ {k:'betelgeuse',n:['Betelgeyze','Бетельгейзе','Betelgeuse'],ty:'star',l:199.79,b:-8.96,ly:548,col:[1,.58,.32],br:1.8,lum:100000,
+  d:['Orion turkumidagi qizil o‘ta gigant: Quyosh o‘rnida bo‘lsa, Yupiter orbitasigacha yetardi; kelajakda o‘ta yangi yulduz bo‘lib portlaydi.','Красный сверхгигант в Орионе: на месте Солнца он достал бы до орбиты Юпитера; в будущем взорвётся как сверхновая.','A red supergiant in Orion: placed at the Sun it would reach Jupiter’s orbit; one day it will explode as a supernova.']},
+ {k:'antares',n:['Antares','Антарес','Antares'],ty:'star',l:351.95,b:15.06,ly:550,col:[1,.55,.33],br:1.6,
+  d:['Chayon turkumining «yuragi» — qizil o‘ta gigant.','«Сердце Скорпиона» — красный сверхгигант.','The “heart of the Scorpion” — a red supergiant.']},
+ {k:'rigel',n:['Rigel','Ригель','Rigel'],ty:'star',l:209.24,b:-25.25,ly:860,col:[.76,.86,1],br:1.8,lum:120000,
+  d:['Orion turkumidagi ko‘k-oq o‘ta gigant; Quyoshdan ~120 000 marta yorqin.','Бело-голубой сверхгигант в Орионе, ярче Солнца примерно в 120 000 раз.','A blue-white supergiant in Orion, about 120,000 times as luminous as the Sun.']},
+ {k:'pleiades',n:['Hulkar (Pleyadalar)','Плеяды','Pleiades'],ty:'ocl',l:166.57,b:-23.52,ly:444,col:[.72,.82,1],br:1.6,
+  d:['Hulkar — ~100 mln yoshli yosh yulduzlardan iborat ochiq yulduz to‘dasi; oddiy ko‘z bilan 6–7 yulduzi ko‘rinadi.','Плеяды — рассеянное скопление молодых звёзд возрастом ~100 млн лет; невооружённым глазом видно 6–7 звёзд.','The Pleiades — an open cluster of young (~100 million-year-old) stars; 6–7 are visible to the naked eye.']},
+ {k:'orionneb',n:['Orion tumanligi (M42)','Туманность Ориона (M42)','Orion Nebula (M42)'],ty:'neb',l:209.01,b:-19.38,ly:1344,col:[1,.48,.62],br:1.8,
+  d:['Yangi yulduzlar tug‘ilayotgan eng yaqin yirik gaz-chang buluti.','Ближайшая крупная область звездообразования — облако газа и пыли.','The nearest large star-forming cloud of gas and dust.']},
+ {k:'deneb',n:['Deneb','Денеб','Deneb'],ty:'star',l:84.28,b:1.99,ly:2600,col:[.9,.94,1],br:2.0,
+  d:['Oqqush turkumidagi oq o‘ta gigant — oddiy ko‘zga ko‘rinadigan eng uzoq yulduzlardan biri.','Белый сверхгигант в Лебеде — одна из самых далёких звёзд, видимых невооружённым глазом.','A white supergiant in Cygnus — one of the most distant stars visible to the naked eye.']},
+];
+// Somon yo'li spiral yenglari: log-spiral r = r1·e^{k(φ−π)}, φ — galaktik tekislikdagi azimut; Quyosh φ = π da
+const PITCH=Math.tan(12.5*DEG);
+const ARMS=[
+ {k:'arm_nor',n:['Go‘niya – Tashqi yeng','Рукав Наугольника — Внешний','Norma – Outer Arm'],r1:3.5,w:.7,rs:3.0,re:17.5,lab:15.2,
+  d:['Markazga yaqin boshlanib, galaktika chekkasigacha o‘ralib boradigan yeng.','Рукав, начинающийся у центра и закручивающийся до окраины Галактики.','An arm that starts near the centre and winds out to the edge of the Galaxy.']},
+ {k:'arm_sct',n:['Qalqon – Kentavr yengi','Рукав Щита — Центавра','Scutum – Centaurus Arm'],r1:4.9,w:1.25,rs:4.4,re:16,lab:6.4,
+  d:['Ikki asosiy yengdan biri: to‘siqning yaqin uchidan boshlanadi va eski yulduzlarga boy.','Один из двух главных рукавов: начинается у ближнего конца бара и богат старыми звёздами.','One of the two major arms: it starts at the near end of the bar and is rich in old stars.']},
+ {k:'arm_sgr',n:['Qavs – Karina yengi','Рукав Стрельца — Киля','Sagittarius – Carina Arm'],r1:7.0,w:.75,rs:4.0,re:15,lab:6.9,
+  d:['Quyoshdan ~5 000 yorug‘lik yili ichkarida joylashgan yeng; yosh yulduzlar va tumanliklarga boy.','Рукав примерно в 5 000 св. лет ближе к центру, чем Солнце; богат молодыми звёздами и туманностями.','An arm ~5,000 ly inside the Sun’s orbit, rich in young stars and nebulae.']},
+ {k:'arm_per',n:['Persey yengi','Рукав Персея','Perseus Arm'],r1:10.0,w:1.25,rs:4.4,re:17,lab:10.6,
+  d:['Ikki asosiy yengdan biri: to‘siqning uzoq uchidan boshlanadi, Quyoshdan ~6 000 yorug‘lik yili tashqarida o‘tadi.','Один из двух главных рукавов: начинается у дальнего конца бара и проходит в ~6 000 св. лет снаружи от Солнца.','One of the two major arms: it starts at the far end of the bar and passes ~6,000 ly outside the Sun.']},
+];
+const ORI={k:'arm_ori',n:['Orion yengi (Mahalliy yeng)','Рукав Ориона (Местный рукав)','Orion Arm (Local Arm)'],
+ d:['Quyosh sistemasi shu kichik yengning ichki chetida joylashgan; Orion tumanligi va Oqqush turkumining yorqin yulduzlari ham shu yerda.','Солнечная система находится у внутреннего края этого небольшого рукава; здесь же туманность Ориона и яркие звёзды Лебедя.','The Solar System sits near the inner edge of this small arm, together with the Orion Nebula and the bright stars of Cygnus.']};
+const BAR_PHI=153*DEG,BAR_L=4.5;          // to'siq: yaqin uchi l > 0 tomonda, uzunligi ~9 kpk
+
+// Mahalliy guruh: RA, Dec (°), masofa (yorug'lik yili), turi, model o'lchami (dunyo birligi), nuqtalar soni
+const LG=[
+ {k:'m31',n:['Andromeda (M31)','Андромеда (M31)','Andromeda (M31)'],ty:'spiral',ra:10.6847,dec:41.2690,ly:2.54e6,R:720,np:26000,pa:38,inc:77,Dly:152000,stars:[1,'tn'],big:true,
+  d:['Mahalliy guruhdagi eng katta spiral galaktika (~1 trln yulduz); oddiy ko‘z bilan ko‘rinadigan eng uzoq ob’ekt. Somon yo‘liga ~110 km/s tezlikda yaqinlashmoqda — taxminan 4–5 mlrd yildan so‘ng ular qo‘shilib ketadi.','Крупнейшая спиральная галактика Местной группы (~1 трлн звёзд); самый далёкий объект, видимый невооружённым глазом. Приближается к Млечному Пути со скоростью ~110 км/с — примерно через 4–5 млрд лет они сольются.','The largest spiral in the Local Group (~1 trillion stars) and the most distant object visible to the naked eye. It approaches the Milky Way at ~110 km/s — in about 4–5 billion years the two will merge.']},
+ {k:'m33',n:['Uchburchak galaktikasi (M33)','Галактика Треугольника (M33)','Triangulum Galaxy (M33)'],ty:'spiral',ra:23.4621,dec:30.6599,ly:2.73e6,R:300,np:9000,pa:23,inc:54,Dly:61000,stars:[40,'bn'],big:true,
+  d:['Mahalliy guruhdagi uchinchi katta spiral galaktika; unda yangi yulduzlar faol hosil bo‘lmoqda.','Третья по величине спиральная галактика Местной группы с активным звездообразованием.','The third-largest spiral of the Local Group, with vigorous star formation.']},
+ {k:'lmc',n:['Katta Magellan buluti','Большое Магелланово Облако','Large Magellanic Cloud'],ty:'lmc',ra:80.894,dec:-69.756,ly:1.63e5,R:150,np:6500,pa:170,inc:35,Dly:32200,stars:[30,'bn'],big:true,
+  d:['Somon yo‘lining eng yirik yo‘ldosh galaktikasi; janubiy yarim sharda oddiy ko‘z bilan ko‘rinadi. 1987-yilda bu yerda SN 1987A o‘ta yangi yulduzi chaqnagan.','Крупнейшая галактика-спутник Млечного Пути, видна невооружённым глазом в Южном полушарии. В 1987 году здесь вспыхнула сверхновая SN 1987A.','The largest satellite galaxy of the Milky Way, visible to the naked eye from the southern hemisphere. Supernova SN 1987A exploded here in 1987.']},
+ {k:'smc',n:['Kichik Magellan buluti','Малое Магелланово Облако','Small Magellanic Cloud'],ty:'irr',ra:13.187,dec:-72.829,ly:2.03e5,R:95,np:3200,pa:45,inc:65,Dly:18900,big:true,
+  d:['Katta Magellan buluti bilan gravitatsion bog‘langan mitti galaktika; janubiy osmonda oddiy ko‘z bilan ko‘rinadi.','Карликовая галактика, гравитационно связанная с Большим Магеллановым Облаком; видна на южном небе невооружённым глазом.','A dwarf galaxy bound to the Large Magellanic Cloud, visible to the naked eye in the southern sky.']},
+ {k:'m32',n:['M32','M32','M32'],ty:'ell',ra:10.6743,dec:40.8652,ly:2.49e6,R:33,np:1500,d:['Andromedaning ixcham elliptik yo‘ldoshi.','Компактный эллиптический спутник Андромеды.','A compact elliptical satellite of Andromeda.']},
+ {k:'m110',n:['M110','M110','M110'],ty:'ell',ra:10.0917,dec:41.6853,ly:2.69e6,R:85,np:1800,flat:.5,d:['Andromedaning mitti elliptik yo‘ldoshi.','Карликовый эллиптический спутник Андромеды.','A dwarf elliptical satellite of Andromeda.']},
+ {k:'ngc185',n:['NGC 185','NGC 185','NGC 185'],ty:'dsph',ra:9.7415,dec:48.3374,ly:2.02e6,R:60,np:900,d:['Andromedaning mitti sferoidal yo‘ldoshi.','Карликовый сфероидальный спутник Андромеды.','A dwarf spheroidal satellite of Andromeda.']},
+ {k:'ngc147',n:['NGC 147','NGC 147','NGC 147'],ty:'dsph',ra:8.3005,dec:48.5088,ly:2.53e6,R:55,np:900,d:['Andromedaning mitti sferoidal yo‘ldoshi.','Карликовый сфероидальный спутник Андромеды.','A dwarf spheroidal satellite of Andromeda.']},
+ {k:'sgr',n:['Sagittarius mitti galaktikasi','Карликовая галактика в Стрельце','Sagittarius Dwarf Galaxy'],ty:'dsph',ra:283.764,dec:-30.48,ly:7.0e4,R:45,np:900,stream:true,
+  d:['Somon yo‘lining eng yaqin yo‘ldoshlaridan biri: galaktikamiz tortishishi ta’sirida parchalanib, uni o‘rab olgan yulduz oqimiga aylanmoqda.','Один из ближайших спутников Млечного Пути: под действием притяжения нашей Галактики разрушается, превращаясь в окружающий её звёздный поток.','One of the Milky Way’s nearest satellites: our Galaxy’s gravity is tearing it apart into a stellar stream that wraps around it.']},
+ {k:'fornax',n:['Pech (Fornax)','Печь (Fornax)','Fornax Dwarf'],ty:'dsph',ra:39.997,dec:-34.449,ly:4.6e5,R:42,np:900},
+ {k:'sculptor',n:['Haykaltarosh (Sculptor)','Скульптор','Sculptor Dwarf'],ty:'dsph',ra:15.039,dec:-33.709,ly:2.9e5,R:30,np:700},
+ {k:'leo1',n:['Leo I','Лев I','Leo I'],ty:'dsph',ra:152.117,dec:12.307,ly:8.2e5,R:25,np:600},
+ {k:'leo2',n:['Leo II','Лев II','Leo II'],ty:'dsph',ra:168.370,dec:22.152,ly:6.9e5,R:18,np:450},
+ {k:'draco',n:['Ajdaho (Draco)','Дракон','Draco Dwarf'],ty:'dsph',ra:260.06,dec:57.92,ly:2.6e5,R:20,np:500},
+ {k:'umi',n:['Kichik Ayiq (UMi)','Малая Медведица','Ursa Minor Dwarf'],ty:'dsph',ra:227.29,dec:67.22,ly:2.2e5,R:22,np:500},
+ {k:'carina',n:['Karina','Киль','Carina Dwarf'],ty:'dsph',ra:100.40,dec:-50.97,ly:3.3e5,R:20,np:450},
+ {k:'sextans',n:['Sekstant','Секстант','Sextans Dwarf'],ty:'dsph',ra:153.26,dec:-1.61,ly:2.9e5,R:30,np:450},
+ {k:'ngc6822',n:['Barnard galaktikasi (NGC 6822)','Галактика Барнарда (NGC 6822)','Barnard’s Galaxy (NGC 6822)'],ty:'dirr',ra:296.24,dec:-14.80,ly:1.6e6,R:40,np:1100},
+ {k:'ic1613',n:['IC 1613','IC 1613','IC 1613'],ty:'dirr',ra:16.20,dec:2.13,ly:2.38e6,R:50,np:1000},
+ {k:'wlm',n:['WLM','WLM','WLM'],ty:'dirr',ra:0.4925,dec:-15.461,ly:3.0e6,R:40,np:800},
+ {k:'ic10',n:['IC 10','IC 10','IC 10'],ty:'dirr',ra:5.072,dec:59.304,ly:2.2e6,R:30,np:800},
+ {k:'pegdir',n:['Pegas mitti galaktikasi','Карликовая галактика в Пегасе','Pegasus Dwarf'],ty:'dirr',ra:352.15,dec:14.74,ly:3.0e6,R:25,np:500},
+ {k:'leoa',n:['Leo A','Лев A','Leo A'],ty:'dirr',ra:149.86,dec:30.75,ly:2.6e6,R:20,np:450},
+ {k:'phoenix',n:['Feniks','Феникс','Phoenix Dwarf'],ty:'dirr',ra:27.776,dec:-44.445,ly:1.44e6,R:15,np:400},
+];
+const LG_D={dsph:['Mitti sferoidal galaktika: kam yulduzli, ammo qorong‘i materiyaga boy; Somon yo‘li yoki Andromedaning yo‘ldoshi.','Карликовая сфероидальная галактика: мало звёзд, но много тёмной материи; спутник Млечного Пути или Андромеды.','A dwarf spheroidal galaxy: few stars but rich in dark matter; a satellite of the Milky Way or Andromeda.'],
+ dirr:['Mahalliy guruhdagi mitti noto‘g‘ri galaktika: gaz va yosh yulduzlarga boy.','Карликовая неправильная галактика Местной группы, богатая газом и молодыми звёздами.','A dwarf irregular galaxy of the Local Group, rich in gas and young stars.']};
+// Mahalliy superklaster: galaktikalar guruhlari va to'dalari (RA, Dec, masofa — mln yorug'lik yili; s — o'lchami)
+const SCG=[
+ {k:'virgo',n:['Virgo (Sunbula) to‘dasi','Скопление Девы','Virgo Cluster'],ty:'cluster',ra:187.706,dec:12.391,mly:53.5,np:420,s:2.4,ell:.5,mem:'1300–2000',
+  d:['1 300–2 000 galaktikadan iborat yirik to‘da — Mahalliy superklasterning yadrosi. Markazida ulkan elliptik galaktika M87; uning qora tuynugi 2019-yilda birinchi marta suratga olingan.','Крупное скопление из 1 300–2 000 галактик — ядро Местного сверхскопления. В центре — гигантская эллиптическая галактика M87; её чёрная дыра впервые сфотографирована в 2019 году.','A rich cluster of 1,300–2,000 galaxies — the core of the Local Supercluster. At its centre is the giant elliptical M87, whose black hole was imaged for the first time in 2019.']},
+ {k:'fornaxcl',n:['Pech (Fornax) to‘dasi','Скопление Печи','Fornax Cluster'],ty:'cluster',ra:54.62,dec:-35.45,mly:62,np:90,s:1.6,ell:.45,mem:'~60',d:['Janubiy osmondagi zich galaktikalar to‘dasi.','Плотное скопление галактик на южном небе.','A compact galaxy cluster in the southern sky.']},
+ {k:'umacl',n:['Katta Ayiq to‘dasi','Скопление Большой Медведицы','Ursa Major Cluster'],ty:'cluster',ra:179,dec:49,mly:57,np:70,s:3.2,ell:.15,mem:'~80',d:['Asosan spiral galaktikalardan iborat siyrak to‘da.','Рыхлое скопление, состоящее в основном из спиральных галактик.','A loose cluster made mostly of spiral galaxies.']},
+ {k:'leo1g',n:['Leo I guruhi','Группа Лев I','Leo I Group'],ty:'group',ra:161.69,dec:11.82,mly:32,np:30,s:1.1,ell:.25,mem:'~25',d:['M96, M95 va M105 galaktikalari guruhi.','Группа галактик M96, M95 и M105.','The group of M96, M95 and M105.']},
+ {k:'m81g',n:['M81 guruhi','Группа M81','M81 Group'],ty:'group',ra:148.888,dec:69.065,mly:11.8,np:30,s:.9,ell:.2,mem:'~34',d:['Mahalliy guruhga eng yaqin guruhlardan biri: M81 va M82 («Sigara») galaktikalari.','Одна из ближайших к Местной группе: галактики M81 и M82 («Сигара»).','One of the groups nearest to us: galaxies M81 and M82 (the “Cigar”).']},
+ {k:'sclg',n:['Haykaltarosh guruhi','Группа Скульптора','Sculptor Group'],ty:'group',ra:11.888,dec:-25.288,mly:11.4,np:24,s:1.6,ell:.1,mem:'~13',d:['Mahalliy guruhga eng yaqin galaktikalar guruhi; eng yorqini — NGC 253.','Ближайшая к Местной группе группа галактик; ярчайшая — NGC 253.','The galaxy group nearest to the Local Group; its brightest member is NGC 253.']},
+ {k:'cena',n:['Kentavr A / M83 guruhi','Группа Центавра A / M83','Centaurus A / M83 Group'],ty:'group',ra:201.365,dec:-43.019,mly:12.5,np:34,s:1.3,ell:.25,mem:'~60',d:['Faol yadroli radiogalaktika Kentavr A (NGC 5128) va spiral galaktika M83 guruhi.','Группа активной радиогалактики Центавр A (NGC 5128) и спиральной галактики M83.','The group of the active radio galaxy Centaurus A (NGC 5128) and the spiral M83.']},
+ {k:'cvn1',n:['Ovchi itlar I guruhi','Группа Гончих Псов I','Canes Venatici I Group'],ty:'group',ra:192.721,dec:41.12,mly:16,np:28,s:1.6,ell:.1,mem:'~30',d:['M94 va ko‘plab mitti galaktikalardan iborat siyrak guruh.','Рыхлая группа из M94 и множества карликовых галактик.','A loose group of M94 and many dwarf galaxies.']},
+ {k:'m101g',n:['M101 guruhi','Группа M101','M101 Group'],ty:'group',ra:210.802,dec:54.349,mly:21,np:12,s:.8,ell:.1,mem:'~9',d:['Yirik spiral galaktika M101 («Vertushka») guruhi.','Группа крупной спиральной галактики M101 («Вертушка»).','The group of the large spiral M101 (the “Pinwheel”).']},
+ {k:'comai',n:['Veronika sochlari I guruhi','Группа Волосы Вероники I','Coma I Group'],ty:'group',ra:189.087,dec:25.988,mly:40,np:30,s:1.8,ell:.2,mem:'~25',d:['Qirradan ko‘rinadigan NGC 4565 galaktikasi joylashgan guruh.','Группа, где находится видимая с ребра галактика NGC 4565.','Home of the edge-on galaxy NGC 4565.']},
+ {k:'maffei',n:['Maffei guruhi','Группа Маффеи','Maffei Group'],ty:'group',ra:39.148,dec:59.655,mly:10,np:10,s:.6,ell:.3,mem:'~8',d:['Somon yo‘li changi ortida yashiringan yaqin guruh — infraqizil nurlarda topilgan.','Близкая группа, скрытая за пылью Млечного Пути, — найдена в инфракрасных лучах.','A nearby group hidden behind the Milky Way’s dust, found in infrared light.']},
+ {k:'virgoW',ty:'cluster',ra:185,dec:6,mly:95,np:60,s:5,ell:.35,hidden:true},
+];
+
+// =====================================================================
+//  3. THREE.JS: RENDERER, IKKI SAHNA (uzoq + Quyosh sistemasi), IKKI KAMERA, BLOOM
+// =====================================================================
+let renderer,camera,camSS,controls,sceneFar,sceneSS;
+let RT=null,BLOOM=null,FQ=null,FMAT=null,MAXPX=64,PR=1;
+let TEX_GLOW,TEX_DOT,TEX_ATLAS,TEX_HAZE;
+const QSS=new THREE.Quaternion(),QSSi=new THREE.Quaternion();   // QS (ekliptika) → dunyo (galaktik) burilishi
+const ANCH=V3();                  // Quyoshning dunyodagi o'rni (QS sahnasi boshi), dunyo birligida
+// barcha nuqta-yulduz shaderlari uchun umumiy uniformlar
+const SU={uScale:{value:600},uMinPx:{value:1.5},uMaxPx:{value:64},uBigPx:{value:26},uBigMW:{value:7},uT:{value:0},uD:{value:0}};
+const SUNV={value:V3()};          // Quyoshning QS kamerasi ko'rinish fazosidagi o'rni (kun/tun chegarasi uchun)
+function initThree(){
+ renderer=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true,powerPreference:'high-performance'});
+ PR=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(PR);renderer.setSize(innerWidth,innerHeight);
+ renderer.autoClear=false;renderer.setClearColor(0x000000,1);
+ $('#stage').appendChild(renderer.domElement);
+ try{const gl=renderer.getContext(),r=gl.getParameter(gl.ALIASED_POINT_SIZE_RANGE);if(r&&r[1])MAXPX=Math.min(256,r[1]);}catch(e){}
+ sceneFar=new THREE.Scene();sceneSS=new THREE.Scene();
+ camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,1e-6,1e8);
+ camSS=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,1e-4,5e6);
+ // QS sahnasi (x, y, z) = ekliptika (x, z, −y) → ekvator → galaktika → dunyo
+ const col=v=>gal2w(eq2gal(ecl2eq([v.x,-v.z,v.y])));
+ QSS.setFromRotationMatrix(new THREE.Matrix4().makeBasis(col(V3(1,0,0)),col(V3(0,1,0)),col(V3(0,0,1))));QSSi.copy(QSS).invert();
+ TEX_GLOW=radialTex([[0,'rgba(255,255,255,1)'],[.1,'rgba(255,255,255,.6)'],[.3,'rgba(255,255,255,.16)'],[.65,'rgba(255,255,255,.035)'],[1,'rgba(255,255,255,0)']],256);
+ TEX_DOT=radialTex([[0,'rgba(255,255,255,1)'],[.45,'rgba(255,255,255,.85)'],[1,'rgba(255,255,255,0)']],64);
+ TEX_HAZE=radialTex([[0,'rgba(255,255,255,.55)'],[.3,'rgba(255,255,255,.3)'],[.65,'rgba(255,255,255,.08)'],[1,'rgba(255,255,255,0)']],128);
+ TEX_ATLAS=makeAtlas();
+ setupBloom();
+ window.addEventListener('resize',onResize);onResize();
+}
+// HDR tasvir → Bloom (UnrealBloomPass) → ACES tonal xarita + sRGB (yakuniy o'tish). WebGL2 bo'lmasa — oddiy chizish.
+const FINAL_FS=`uniform sampler2D tDiffuse;uniform float uExp;varying vec2 vUv;
+vec3 RRT(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*uExp/.6;
+ const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
+ const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));
+ c=clamp(O*RRT(I*c),0.,1.);
+ c=mix(pow(c,vec3(.41666))*1.055-vec3(.055),c*12.92,vec3(lessThanEqual(c,vec3(.0031308))));
+ gl_FragColor=vec4(c,1.);}`;
+function setupBloom(){
+ try{
+  const FSQ=THREE.FullScreenQuad||(THREE.Pass&&THREE.Pass.FullScreenQuad);
+  if(!THREE.UnrealBloomPass||!FSQ||!renderer.capabilities.isWebGL2||!renderer.extensions.has('EXT_color_buffer_float'))throw 0;
+  const s=renderer.getDrawingBufferSize(new THREE.Vector2());
+  const o={type:THREE.HalfFloatType,format:THREE.RGBAFormat,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter};
+  RT=THREE.WebGLMultisampleRenderTarget?new THREE.WebGLMultisampleRenderTarget(s.x,s.y,o):new THREE.WebGLRenderTarget(s.x,s.y,o);
+  if('samples' in RT)RT.samples=4;
+  BLOOM=new THREE.UnrealBloomPass(new THREE.Vector2(s.x,s.y),.6,.5,.88);
+  FMAT=new THREE.ShaderMaterial({uniforms:{tDiffuse:{value:null},uExp:{value:1}},vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:FINAL_FS,depthTest:false,depthWrite:false});
+  FQ=new FSQ(FMAT);
+  renderer.toneMapping=THREE.NoToneMapping;renderer.outputEncoding=THREE.LinearEncoding;
+ }catch(e){RT=BLOOM=FQ=null;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.outputEncoding=THREE.sRGBEncoding;}
+}
+function onResize(){
+ const w=innerWidth,h=innerHeight;
+ camera.aspect=camSS.aspect=w/h;camera.updateProjectionMatrix();camSS.updateProjectionMatrix();
+ renderer.setSize(w,h);
+ if(RT){const s=renderer.getDrawingBufferSize(new THREE.Vector2());RT.setSize(s.x,s.y);BLOOM.setSize(s.x,s.y);}
+ SU.uScale.value=h*PR/(2*Math.tan(camera.fov*DEG/2));SU.uMinPx.value=1.5*PR;SU.uMaxPx.value=Math.min(MAXPX,96*PR);SU.uBigPx.value=26*PR;SU.uBigMW.value=7*PR;
+ if(typeof calcShift==='function')calcShift();
+}
+function radialTex(stops,size=128){const c=document.createElement('canvas');c.width=c.height=size;const g=c.getContext('2d');const h=size/2;const gr=g.createRadialGradient(h,h,0,h,h,h);stops.forEach(s=>gr.addColorStop(s[0],s[1]));g.fillStyle=gr;g.fillRect(0,0,size,size);return new THREE.CanvasTexture(c);}
+function randDir(r){const u=r()*2-1,a=r()*TAU,s=Math.sqrt(1-u*u);return V3(Math.cos(a)*s,u,Math.sin(a)*s);}
+
+// ---------- shader bo'laklari (logarifmik chuqurlik buferi bilan) ----------
+const LOGV='#include <common>\n#include <logdepthbuf_pars_vertex>\n';
+const LOGF='#include <logdepthbuf_pars_fragment>\n';
+const ENDF='\n#include <logdepthbuf_fragment>\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n';
+// Yulduz-nuqta materiali: o'lchami dunyo birligida. Kichik nuqtaning yorqinligi (px/min)^uFall marta kamayadi
+// (yorug'lik oqimi saqlanadi — uzoqlashgan sari xiralashadi); kameraga juda yaqin nuqtalar so'nadi.
+// rot — differensial aylanish: aOrb = (R, φ₀, Ω, y), φ = φ₀ − Ω·t; atlas — galaktika rasmlari (aTR = turi, burilishi).
+function starMat(o={}){
+ const rot=!!o.rot,atlas=!!o.atlas;
+ const u={uScale:SU.uScale,uMinPx:SU.uMinPx,uMaxPx:SU.uMaxPx,uBigPx:o.noBig?{value:1e9}:o.mw?SU.uBigMW:SU.uBigPx,uT:o.days?SU.uD:SU.uT,uFade:{value:1},uFall:{value:o.fall||2}};
+ if(atlas)u.uAtlas={value:TEX_ATLAS};
+ const vs=LOGV+`uniform float uScale,uMinPx,uMaxPx,uBigPx,uT,uFade,uFall;
+attribute float aSize;attribute vec3 aCol;${rot?'attribute vec4 aOrb;':''}${atlas?'attribute vec2 aTR;varying vec2 vTR;varying float vPx;':''}
+varying vec3 vCol;
+void main(){
+ ${rot?'float ph=aOrb.y-aOrb.z*uT;vec3 p=vec3(aOrb.x*cos(ph),aOrb.w,-aOrb.x*sin(ph));':'vec3 p=position;'}
+ vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;
+ float px=aSize*uScale/max(-mv.z,1e-12),a=1.;
+ if(px<uMinPx){a=pow(px/uMinPx,uFall);px=uMinPx;}
+ else if(px>uBigPx){float q=uBigPx/px;a=q*q;}
+ gl_PointSize=min(px,uMaxPx);vCol=aCol*a*uFade;${atlas?'vTR=aTR;vPx=px*1.5/uMinPx;':''}
+ #include <logdepthbuf_vertex>
+}`;
+ // atlas: bir necha pikselli nuqtada rasm (mipmap o'rtachasi) juda xira bo'lib qoladi — shuning uchun
+ // kichik o'lchamda galaktika yorug'ligi oqimi teng yumshoq dog' bilan almashtiriladi (0,15 ≈ ⟨tc²⟩ / ⟨dog'⟩)
+ const fs=LOGF+`varying vec3 vCol;${atlas?'uniform sampler2D uAtlas;varying vec2 vTR;varying float vPx;':''}
+void main(){vec2 c=gl_PointCoord-.5;
+ ${atlas?`float s=sin(vTR.y),k=cos(vTR.y);vec2 q=vec2(k*c.x-s*c.y,s*c.x+k*c.y);
+ vec3 tc=texture2D(uAtlas,(clamp(q,-.5,.5)+.5)*.5+vec2(mod(vTR.x,2.),floor(vTR.x*.5))*.5).rgb;
+ float w=smoothstep(2.5,8.,vPx),r=dot(c,c)*4.,inq=step(abs(q.x),.5)*step(abs(q.y),.5);
+ vec3 col=vCol*(tc*tc*(w*inq)+(1.-w)*.15*exp(-r*5.)*step(r,1.));`:
+ `float r=dot(c,c)*4.;if(r>1.)discard;vec3 col=vCol*(exp(-r*5.)+.05*(1.-r));`}
+ gl_FragColor=vec4(col,1.);`+ENDF+'}';
+ return new THREE.ShaderMaterial({uniforms:u,vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,depthTest:!!o.depth,blending:THREE.AdditiveBlending});
+}
+// Chang (qorong'i tolalar): tasvirni ko'paytirib qoraytiradi — dst·(1 − a·(1 − rang))
+function dustMat(){
+ const vs=LOGV+`uniform float uScale,uMinPx,uMaxPx,uBigPx,uFade;attribute float aSize;attribute vec3 aCol;varying vec3 vCol;
+void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float px=aSize*uScale/max(-mv.z,1e-12),a=1.;
+ if(px<uMinPx){a=px/uMinPx;a*=a;px=uMinPx;}else if(px>uBigPx*3.){float q=uBigPx*3./px;a=q*q;}
+ gl_PointSize=min(px,uMaxPx);vCol=aCol*a*uFade;
+ #include <logdepthbuf_vertex>
+}`;
+ const fs=LOGF+`varying vec3 vCol;void main(){vec2 c=gl_PointCoord-.5;float r=dot(c,c)*4.;if(r>1.)discard;float f=1.-r;gl_FragColor=vec4(vCol*f*f,1.);
+#include <logdepthbuf_fragment>
+}`;
+ return new THREE.ShaderMaterial({uniforms:{uScale:SU.uScale,uMinPx:SU.uMinPx,uMaxPx:SU.uMaxPx,uBigPx:SU.uBigPx,uFade:{value:1}},vertexShader:vs,fragmentShader:fs,transparent:true,depthWrite:false,depthTest:false,
+  blending:THREE.CustomBlending,blendEquation:THREE.AddEquation,blendSrc:THREE.ZeroFactor,blendDst:THREE.OneMinusSrcColorFactor});
+}
+// nuqtalar bulutini yig'ish: massivlar → BufferGeometry
+function mkPoints(P,mat){const g=new THREE.BufferGeometry();
+ if(P.orb)g.setAttribute('aOrb',new THREE.BufferAttribute(new Float32Array(P.orb),4));
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P.pos||new Array(P.size.length*3).fill(0)),3));
+ g.setAttribute('aSize',new THREE.BufferAttribute(new Float32Array(P.size),1));g.setAttribute('aCol',new THREE.BufferAttribute(new Float32Array(P.col),3));
+ if(P.tr)g.setAttribute('aTR',new THREE.BufferAttribute(new Float32Array(P.tr),2));
+ const p=new THREE.Points(g,mat);p.frustumCulled=false;return p;}
+const PB=()=>({pos:[],size:[],col:[]});
+function pushP(P,x,y,z,s,r,g,b){P.pos.push(x,y,z);P.size.push(s);P.col.push(r,g,b);}
+
+// ---------- Perlin shovqini (protsedural teksturalar uchun) ----------
+const PERM=(()=>{const r=rng(20250),p=[...Array(256).keys()];for(let i=255;i>0;i--){const j=Math.floor(r()*(i+1));const q=p[i];p[i]=p[j];p[j]=q;}const P=new Uint8Array(512);for(let i=0;i<512;i++)P[i]=p[i&255];return P;})();
+function _g(h,x,y,z){h&=15;const a=h<8?x:y,b=h<4?y:(h===12||h===14)?x:z;return((h&1)?-a:a)+((h&2)?-b:b);}
+function noise3(x,y,z){
+ const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);x-=X;y-=Y;z-=Z;const xi=X&255,yi=Y&255,zi=Z&255,P=PERM;
+ const u=x*x*x*(x*(x*6-15)+10),v=y*y*y*(y*(y*6-15)+10),w=z*z*z*(z*(z*6-15)+10);
+ const A=P[xi]+yi,AA=P[A]+zi,AB=P[A+1]+zi,B=P[xi+1]+yi,BA=P[B]+zi,BB=P[B+1]+zi;
+ const x1=lerp(_g(P[AA],x,y,z),_g(P[BA],x-1,y,z),u),x2=lerp(_g(P[AB],x,y-1,z),_g(P[BB],x-1,y-1,z),u);
+ const x3=lerp(_g(P[AA+1],x,y,z-1),_g(P[BA+1],x-1,y,z-1),u),x4=lerp(_g(P[AB+1],x,y-1,z-1),_g(P[BB+1],x-1,y-1,z-1),u);
+ return lerp(lerp(x1,x2,v),lerp(x3,x4,v),w);}
+function fbm(x,y,z,o=5){let s=0,a=1,n=0;for(let i=0;i<o;i++){s+=a*noise3(x,y,z);n+=a;a*=.5;x*=2.03;y*=2.03;z*=2.03;}return s/n;}
+// Ekvirektangulyar tekstura: uzunlama 0 — markazda (SphereGeometry'da lokal +x), 90° sharq — lokal −z
+// (teksturalar navbat orqali hisoblanadi — 8-bo'limdagi texJob)
+function craterSet(seed,n,rmin,rmax){const r=rng(seed),a=[];for(let i=0;i<n;i++){const d=randDir(r);a.push([d.x,d.y,d.z,rmin*Math.pow(rmax/rmin,Math.pow(r(),2.4))]);}return a;}
+function crater(cs,x,y,z){let s=0;for(const c of cs){const dt=x*c[0]+y*c[1]+z*c[2];if(dt<.5)continue;const th=Math.sqrt(Math.max(0,2*(1-dt)))/c[3];if(th>1.6)continue;
+ s+=th<.85?-.3*(1-th*th*.5):th<1.15?.42*(1-Math.abs(th-1)/.15):.1*(1.6-th)/.45;}return s;}
+const mixc=(a,b,m,o,k=1)=>{for(let i=0;i<3;i++)o[i]=clamp((a[i]+(b[i]-a[i])*m)*k,0,255);};
+// Toshli jism: asosiy va qora rang, shovqin, kraterlar
+function rocky(c0,c1,f,k,seed,cr,rmax=.28,extra){const cs=cr?craterSet(seed,cr,.018,rmax):null;
+ return(x,y,z,lat,lon,o)=>{const n=fbm(x*f+seed,y*f,z*f,5);let m=clamp(.5+n*k,0,1);const s=cs?crater(cs,x,y,z):0;mixc(c0,c1,m,o,1+s+n*.22);if(extra)extra(x,y,z,lat,lon,o,n);};}
+// Gaz gigant: kenglik bo'yicha yo'llar (turbulentlik bilan)
+function bands(pal,turb,seed,extra){return(x,y,z,lat,lon,o)=>{const w=fbm(x*3+seed,y*9,z*3,4)*turb+fbm(x*12,y*30+seed,z*12,3)*turb*.35;let u=(lat/Math.PI+.5+w)*(pal.length-1);u=clamp(u,0,pal.length-1.001);const i=Math.floor(u),f=u-i;
+ mixc(pal[i],pal[i+1],f*f*(3-2*f),o,1+fbm(x*20,y*40,z*20,2)*.08);if(extra)extra(x,y,z,lat,lon,o);};}
+function spot(lat0,lon0,a,b,lat,lon){let dl=lon-lon0;dl=Math.atan2(Math.sin(dl),Math.cos(dl));const q=(dl/a)**2+((lat-lat0)/b)**2;return q<1?1-q:0;}
+// Barcha jismlar uchun protsedural teksturalar (haqiqiy rasmlar faqat Yer va Oy uchun CDN dan yuklanadi)
+const STY={
+ sun:null,
+ mercury:rocky([155,146,136],[92,86,80],3,1.3,11,110),
+ venus:(x,y,z,lat,lon,o)=>{const n=fbm(x*2.2,y*6+fbm(x*3,y*3,z*3,3)*2,z*2.2,5);mixc([214,178,118],[250,232,190],clamp(.5+n*1.6,0,1),o);},
+ earth:rocky([24,58,128],[60,110,52],1.8,6,3,0,0,(x,y,z,lat,lon,o,n)=>{if(n<.02){mixc([20,52,120],[28,70,140],clamp(.5+n*4,0,1),o);}else mixc([62,110,48],[170,150,105],clamp((n-.02)*5,0,1),o);if(Math.abs(lat)>1.2)mixc(o,[240,245,250],clamp((Math.abs(lat)-1.2)*6,0,1),o);}),
+ mars:rocky([196,104,62],[112,62,44],2.6,1.6,21,30,.12,(x,y,z,lat,lon,o)=>{const p=Math.abs(lat);if(p>1.32)mixc(o,[245,240,235],clamp((p-1.32)*9,0,1),o);}),
+ jupiter:bands([[200,175,150],[214,190,160],[180,140,108],[232,220,198],[168,118,84],[236,224,200],[190,150,112],[226,210,180],[176,128,92],[238,226,204],[184,150,118],[214,196,170],[196,174,150]],.035,5,(x,y,z,lat,lon,o)=>{const s=spot(-22.5*DEG,.7,.2,.075,lat,lon);if(s>0)mixc(o,[200,96,62],Math.min(1,s*2.2),o);}),
+ saturn:bands([[200,190,160],[226,206,160],[214,190,140],[236,218,172],[218,194,140],[240,224,180],[224,200,150],[232,212,166],[210,186,138],[196,184,160]],.02,8),
+ uranus:bands([[150,212,222],[168,226,232],[176,230,236],[170,226,232],[160,218,228]],.01,9),
+ neptune:bands([[70,108,214],[84,124,232],[62,96,200],[96,140,240],[66,104,214],[90,132,236],[72,110,220]],.025,12,(x,y,z,lat,lon,o)=>{const s=spot(-20*DEG,-1,.2,.08,lat,lon);if(s>0)mixc(o,[30,50,130],Math.min(1,s*2),o);const c=spot(-27*DEG,-.75,.1,.02,lat,lon);if(c>0)mixc(o,[235,240,255],c,o);}),
+ pluto:rocky([206,176,146],[120,80,56],2.4,1.4,31,12,.1,(x,y,z,lat,lon,o)=>{const h=spot(22*DEG,Math.PI,.55,.45,lat,lon);if(h>0)mixc(o,[244,236,224],Math.min(1,h*2.5),o);const c=Math.abs(lat)<.35&&Math.cos(lon+1.6)>.35?1:0;if(c)mixc(o,[92,52,38],.75,o);}),
+ moon:rocky([168,166,160],[84,84,88],1.6,2.2,41,90),
+ phobos:rocky([118,106,96],[80,72,66],3,1.2,51,25),deimos:rocky([130,118,104],[96,86,76],3,1.2,52,12),
+ io:rocky([232,206,96],[200,120,52],3.2,2.2,61,0,0,(x,y,z,lat,lon,o)=>{const v=noise3(x*9,y*9,z*9);if(v>.42)mixc(o,[60,36,24],.8,o);else if(v<-.45)mixc(o,[245,240,215],.7,o);}),
+ europa:(x,y,z,lat,lon,o)=>{const n=fbm(x*2,y*2,z*2,4);mixc([226,214,190],[176,150,120],clamp(.5+n*1.8,0,1),o);const l=Math.abs(noise3(x*5+3,y*5,z*5)),l2=Math.abs(noise3(x*9,y*9+7,z*9));if(l<.035)mixc(o,[150,86,56],.85*(1-l/.035),o);if(l2<.02)mixc(o,[150,90,60],.6*(1-l2/.02),o);},
+ ganymede:rocky([168,158,146],[92,86,76],2.2,2.8,71,40,.12),
+ callisto:rocky([96,84,72],[62,54,46],3,1.2,81,180,.08,(x,y,z,lat,lon,o)=>{if(noise3(x*24,y*24,z*24)>.5)mixc(o,[220,215,205],.7,o);}),
+ mimas:(()=>{const f=rocky([182,182,180],[120,120,118],2.5,1,91,70,.12),H=[Math.cos(-.2),.0,Math.sin(.2)];return(x,y,z,lat,lon,o)=>{f(x,y,z,lat,lon,o);const dt=x*H[0]+y*H[1]+z*H[2],th=Math.sqrt(Math.max(0,2*(1-dt)))/.42;if(th<1.15){const k=th<.85?.72:1.25;for(let i=0;i<3;i++)o[i]=clamp(o[i]*k,0,255);}if(th<.12)for(let i=0;i<3;i++)o[i]=clamp(o[i]*1.4,0,255);};})(),
+ enceladus:rocky([244,248,252],[206,220,232],2,1,101,18,.1,(x,y,z,lat,lon,o)=>{if(lat<-1.05&&Math.abs(Math.sin(lon*2+lat*9))<.12)mixc(o,[120,170,210],.7,o);}),
+ tethys:rocky([214,214,212],[160,160,158],2,1,111,50),dione:rocky([206,204,200],[150,148,146],2,1.2,121,50),rhea:rocky([200,198,194],[140,138,134],2,1.2,131,80),
+ titan:bands([[200,140,60],[222,160,72],[214,150,64],[226,166,80],[206,144,62]],.03,14),
+ iapetus:(x,y,z,lat,lon,o)=>{const n=fbm(x*3,y*3,z*3,4),d=Math.cos(lon+Math.PI/2)*Math.cos(lat)+n*.5;mixc([224,218,206],[58,40,26],sstep(-.1,.25,d),o);},
+ miranda:rocky([178,178,182],[110,110,116],2.8,2.6,141,20,.1,(x,y,z,lat,lon,o)=>{if(Math.abs(Math.sin((x+y*.6)*14))<.18)mixc(o,[210,210,215],.4,o);}),
+ ariel:rocky([180,176,170],[120,116,112],2.2,1.2,151,40),umbriel:rocky([98,96,100],[70,68,72],2.2,1,161,50),
+ titania:rocky([170,160,152],[110,102,96],2.2,1.3,171,50),oberon:rocky([140,128,120],[90,80,74],2.2,1.3,181,60),
+ triton:rocky([222,196,184],[170,150,140],4,2,191,6,.08,(x,y,z,lat,lon,o)=>{if(lat<-.5)mixc(o,[240,226,214],clamp((-.5-lat)*3,0,1),o);}),
+ charon:rocky([156,150,146],[110,106,102],2.4,1.2,201,30,.1,(x,y,z,lat,lon,o)=>{if(lat>1.05)mixc(o,[126,62,44],clamp((lat-1.05)*4,0,1),o);}),
+};
+// halqalar uchun radial profil (rang + shaffoflik)
+function ringTex(kind){const N=1024,c=document.createElement('canvas');c.width=N;c.height=1;const g=c.getContext('2d'),im=g.createImageData(N,1),d=im.data;
+ for(let i=0;i<N;i++){const u=i/(N-1);let col=[0,0,0],a=0;
+  if(kind==='saturn'){const r=1.239+u*(2.326-1.239),n=noise3(r*40,.5,.5)*.5+noise3(r*170,1.5,.5)*.3;
+   if(r<1.527){col=[150,138,122];a=.12+.1*u*4+n*.08;}else if(r<1.951){col=[232,216,182];a=.82+n*.25;}else if(r<2.027){col=[90,84,76];a=.05;}
+   else if(r<2.269){col=[214,198,166];a=.62+n*.2;if(Math.abs(r-2.214)<.004||Math.abs(r-2.265)<.002)a=.02;}else if(r>2.318){col=[220,210,190];a=.55*(1-Math.abs(r-2.323)/.006);}else a=0;}
+  else{const r=1.64+u*(2.02-1.64);const rs=[1.64,1.67,1.70,1.79,1.82,1.85,1.97,2.0];let m=0;rs.forEach(x=>{m=Math.max(m,1-Math.abs(r-x)/.006);});col=[130,128,126];a=m*.6;}
+  d[i*4]=col[0];d[i*4+1]=col[1];d[i*4+2]=col[2];d[i*4+3]=clamp(a,0,1)*255;}
+ g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return t;}
+// Galaktikalar atlasi (2×2): yuzidan spiral, qiya spiral, elliptik, qirradan spiral
+function makeAtlas(){
+ const S=256,c=document.createElement('canvas');c.width=c.height=S*2;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,S*2,S*2);const r=rng(99);
+ const blob=(x,y,rad,col,a)=>{const gr=g.createRadialGradient(x,y,0,x,y,rad);gr.addColorStop(0,'rgba('+col+','+a+')');gr.addColorStop(1,'rgba('+col+',0)');g.fillStyle=gr;g.fillRect(x-rad,y-rad,rad*2,rad*2);};
+ g.globalCompositeOperation='lighter';
+ const spiral=(cx,cy,sy,rot)=>{g.save();g.translate(cx,cy);g.rotate(rot);g.scale(1,sy);
+  blob(0,0,S*.42,'120,140,210',.22);
+  for(let arm=0;arm<2;arm++)for(let i=0;i<240;i++){const th=i/240*7.4,rho=10*Math.exp(.3*th),ph=th+arm*Math.PI;const x=rho*Math.cos(ph)+gauss(r)*rho*.07,y=rho*Math.sin(ph)+gauss(r)*rho*.07;
+   blob(x,y,3+r()*6,r()<.07?'255,120,170':'175,200,255',.1+r()*.22);}
+  blob(0,0,30,'255,220,170',.85);blob(0,0,11,'255,244,220',1);g.restore();};
+ spiral(S*.5,S*.5,1,0);spiral(S*1.5,S*.5,.42,.35);
+ g.save();g.translate(S*.5,S*1.5);g.scale(1,.72);blob(0,0,S*.46,'255,210,160',.3);blob(0,0,S*.24,'255,222,175',.6);blob(0,0,S*.09,'255,240,215',1);g.restore();
+ g.save();g.translate(S*1.5,S*1.5);g.scale(1,.12);blob(0,0,S*.47,'180,195,240',.6);blob(0,0,S*.26,'230,220,200',.6);g.restore();
+ g.save();g.translate(S*1.5,S*1.5);g.scale(1,.55);blob(0,0,S*.1,'255,228,188',.9);g.restore();
+ g.globalCompositeOperation='source-over';g.fillStyle='rgba(0,0,0,.7)';g.fillRect(S*1.1,S*1.5-1.2,S*.8,2.4);
+ const t=new THREE.CanvasTexture(c);t.flipY=false;return t;}
+
+// =====================================================================
+//  4. QUYOSH SISTEMASI — alohida sahna (QS birliklari; Quyosh boshida; o'qlar: ekliptika x, shimol y)
+// =====================================================================
+const D0=(Date.now()-Date.UTC(2000,0,1,12))/864e5;   // bugun: J2000.0 dan beri sutkalar
+let DSS=D0,TMY=0;                                     // QS soati (sutka) va kosmik soat (hozirdan beri, mln yil)
+const OBJ={};                                         // barcha tanlanadigan ob'ektlar: kalit → tavsif
+const SSO={group:null,sun:null,planets:[],moons:[],rings:[],orbitLines:[],moonLines:[],belts:{},trails:[],trailG:null,geo:false};
+const _v=V3(),_v2=V3(),_v3=V3(),_m4=new THREE.Matrix4();
+function kepler(M,e){let E=M+e*Math.sin(M)*(1+e*Math.cos(M));for(let i=0;i<10;i++){const dE=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=dE;if(Math.abs(dE)<1e-11)break;}return E;}
+// Geliotsentrik ekliptik koordinatalar (a.b.): JPL elementlari, Kepler tenglamasi; Eg berilsa — o'sha eksentrik anomaliya (orbita chizig'i uchun)
+function helio(el,d,Eg){const T=d/36525,[a,e,I,L0,w0,O,Ld]=el,L=(L0+Ld*T)%360*DEG,wb=w0*DEG,Om=O*DEG,i=I*DEG,w=wb-Om;
+ const E=Eg!==undefined?Eg:kepler(L-wb,e),xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+ const cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(Om),sO=Math.sin(Om),ci=Math.cos(i),si=Math.sin(i);
+ return[(cw*cO-sw*sO*ci)*xp+(-sw*cO-cw*sO*ci)*yp,(cw*sO+sw*cO*ci)*xp+(-sw*sO+cw*cO*ci)*yp,(sw*si)*xp+(cw*si)*yp];}
+// ekliptik (a.b.) → QS sahnasi: yo'nalish saqlanadi, radius rmap bilan siqiladi
+function e2ss(p,out){const r=Math.hypot(p[0],p[1],p[2])||1e-12,k=rmap(r)/r;return out.set(p[0]*k,p[2]*k,-p[1]*k);}
+const eqToSS=v=>{const e=eq2ecl(v);return V3(e[0],e[2],-e[1]);};
+// Sayyora ekvatori sistemasi: y — aylanish qutbi (IAU), x — ekvatorning tugun chizig'i (Q = z_ekv × qutb); W shu yerdan o'lchanadi
+function tiltQuat(ra,dec){const p=eqToSS(radec(ra,dec)).normalize();let X=V3().crossVectors(eqToSS([0,0,1]),p);if(X.lengthSq()<1e-10)X=eqToSS([1,0,0]);X.normalize();
+ const Z=V3().crossVectors(X,p).normalize();return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,p,Z));}
+const ss2w=v=>v.applyQuaternion(QSS).multiplyScalar(S_SS).add(ANCH);   // QS sahnasi → dunyo
+const TL=new THREE.TextureLoader();
+const TEXBASE=['https://threejs.org/examples/textures/planets/','https://raw.githubusercontent.com/mrdoob/three.js/r128/examples/textures/planets/'];
+function loadTex(f,ok,fail,i=0){if(i>=TEXBASE.length){if(fail)fail();return;}TL.load(TEXBASE[i]+f,t=>{t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());ok(t);},undefined,()=>loadTex(f,ok,fail,i+1));}
+const GLSL_NOISE=`float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float fb(vec3 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}`;
+// Quyosh: granulyatsiya, dog'lar, gardish tomon qorayish; HDR yorqinlik (Bloom uchun)
+const SUN_VS=LOGV+`varying vec3 vN,vP,vV;void main(){vP=position;vec4 mv=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;
+#include <logdepthbuf_vertex>
+}`;
+const SUN_FS=LOGF+`uniform float uT;varying vec3 vN,vP,vV;`+GLSL_NOISE+`
+void main(){vec3 p=normalize(vP);float mu=clamp(dot(normalize(vN),normalize(vV)),0.,1.);
+ float g=fb(p*24.+vec3(0.,uT*.03,0.)),c=fb(p*5.+vec3(uT*.01));
+ float sp=smoothstep(.64,.7,fb(p*3.2+vec3(7.,1.,uT*.004)))*(1.-smoothstep(.45,.6,abs(p.y)));
+ vec3 col=mix(vec3(1.,.6,.25),vec3(1.,.88,.62),g)*(.8+.4*c)*(1.-.8*sp)*(.3+.7*pow(mu,.55));
+ gl_FragColor=vec4(col*2.6,1.);`+ENDF+'}';
+// sayyora atmosferasi: gardishdagi nur, faqat kunduzgi tomonda
+function atmMat(color,int){return new THREE.ShaderMaterial({uniforms:{uC:{value:new THREE.Color(color)},uI:{value:int},uSunV:SUNV},
+ vertexShader:LOGV+`varying vec3 vN,vVP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vVP=mv.xyz;vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;
+#include <logdepthbuf_vertex>
+}`,fragmentShader:LOGF+`uniform vec3 uC,uSunV;uniform float uI;varying vec3 vN,vVP;void main(){vec3 n=normalize(vN),v=normalize(-vVP);float rim=pow(1.-abs(dot(n,v)),2.6);
+ float day=smoothstep(-.3,.4,dot(n,normalize(uSunV-vVP)));gl_FragColor=vec4(uC*rim*day*uI,1.);`+ENDF+'}',transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});}
+// halqalar: radial tekstura, sayyora soyasi (nur–ellipsoid kesishuvi), yoritilgan/teskari tomon
+function ringMat(tex,r0,r1,obl,gain){return new THREE.ShaderMaterial({uniforms:{uTex:{value:tex},uR0:{value:r0},uR1:{value:r1},uObl:{value:obl},uG:{value:gain},uSunL:{value:V3(1,0,0)},uCamL:{value:V3(0,0,1)}},
+ vertexShader:LOGV+`varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+#include <logdepthbuf_vertex>
+}`,fragmentShader:LOGF+`uniform sampler2D uTex;uniform float uR0,uR1,uObl,uG;uniform vec3 uSunL,uCamL;varying vec3 vL;
+void main(){float r=length(vL.xy);if(r<uR0||r>uR1)discard;vec4 t=texture2D(uTex,vec2((r-uR0)/(uR1-uR0),.5));
+ vec3 d=normalize(uSunL),p=vL,q=d;p.z/=1.-uObl;q.z/=1.-uObl;float a=dot(q,q),b=dot(p,q),c=dot(p,p)-1.,h=b*b-a*c;
+ float sh=b<0.?1.-smoothstep(-.02,.02,h/a):1.;float lit=d.z*uCamL.z>0.?1.:.35;
+ vec3 col=t.rgb*t.rgb*(.12+.88*sh)*lit*(.4+.6*abs(d.z))*uG;
+ gl_FragColor=vec4(col,t.a);`+ENDF+'}',transparent:true,depthWrite:false,side:THREE.DoubleSide});}
+function circleLine(r,color,op,n=160){const p=[];for(let i=0;i<n;i++){const a=i/n*TAU;p.push(V3(r*Math.cos(a),0,-r*Math.sin(a)));}
+ return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p),new THREE.LineBasicMaterial({color,transparent:true,opacity:op,depthWrite:false}));}
+function earthMat(){
+ const m=new THREE.MeshPhongMaterial({color:0x6d96c8,specular:0x2a3a4a,shininess:22,emissive:new THREE.Color(1,.8,.5),emissiveIntensity:0});
+ // shahar chiroqlari faqat tungi tomonda
+ m.onBeforeCompile=sh=>{sh.uniforms.uSunV=SUNV;sh.fragmentShader='uniform vec3 uSunV;\n'+sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=smoothstep(.12,-.18,dot(normal,normalize(uSunV+vViewPosition)));');};
+ loadTex('earth_atmos_2048.jpg',t=>{t.encoding=THREE.sRGBEncoding;m.map=t;m.color.set(0xffffff);m.needsUpdate=true;},()=>queueTex('earth',m,true));
+ loadTex('earth_specular_2048.jpg',t=>{m.specularMap=t;m.needsUpdate=true;});
+ loadTex('earth_lights_2048.png',t=>{t.encoding=THREE.sRGBEncoding;m.emissiveMap=t;m.emissiveIntensity=1.6;m.needsUpdate=true;});
+ return m;}
+function buildSS(){
+ const G=new THREE.Group();sceneSS.add(G);SSO.group=G;
+ sceneSS.add(new THREE.AmbientLight(0x3a4560,.2));
+ const GS=new THREE.SphereGeometry(1,64,32),GSm=new THREE.SphereGeometry(1,40,20);
+ // ---- Quyosh
+ const sun=new THREE.Mesh(new THREE.SphereGeometry(SUN_R,72,36),new THREE.ShaderMaterial({uniforms:{uT:{value:0}},vertexShader:SUN_VS,fragmentShader:SUN_FS}));G.add(sun);
+ const cor=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:new THREE.Color(2.2,1.5,.8),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));cor.scale.set(SUN_R*8,SUN_R*8,1);sun.add(cor);
+ const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:new THREE.Color(.2,.13,.06),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));halo.scale.set(SUN_R*22,SUN_R*22,1);sun.add(halo);
+ sun.add(new THREE.PointLight(0xfff4e6,1.35,0,2));
+ SSO.sun=sun;SSO.sunHalo=halo;
+ OBJ.sun={k:'sun',kind:'sun',n:['Quyosh','Солнце','Sun'],node:sun,rv:SUN_R,ss:true,par:'gc',
+  d:['O‘rtacha kattalikdagi sariq yulduz (G2V spektral sinf) — Quyosh sistemasi massasining 99,86 % i unda. Energiyasini yadrosidagi termoyadro reaksiyalari beradi: har soniyada ≈ 600 mln t vodorod geliyga aylanadi.',
+   'Жёлтая звезда средней величины (спектральный класс G2V), в ней 99,86 % массы Солнечной системы. Энергию даёт термоядерный синтез в ядре: каждую секунду ≈ 600 млн т водорода превращается в гелий.',
+   'An average yellow star (spectral class G2V) holding 99.86% of the Solar System’s mass. It shines by nuclear fusion in its core: every second ≈ 600 million tonnes of hydrogen turn into helium.']};
+ // ---- sayyoralar
+ PLANETS.forEach(P=>{
+  const pg=new THREE.Group();G.add(pg);
+  const tilt=new THREE.Group();tilt.quaternion.copy(tiltQuat(P.pole[0],P.pole[1]));const rv=rvis(P.R);tilt.scale.setScalar(rv);pg.add(tilt);
+  const gas=/jupiter|saturn|uranus|neptune/.test(P.k);
+  const mat=P.k==='earth'?earthMat():new THREE.MeshPhongMaterial({color:P.c,shininess:gas?6:3,specular:gas?0x161616:0x080808});if(P.k!=='earth')queueTex(P.k,mat,true);
+  const body=new THREE.Mesh(GS,mat);if(P.obl)body.scale.y=1-P.obl;tilt.add(body);
+  const o={k:P.k,kind:P.dwarf?'dwarf':'planet',n:P.n,d:P.d,P,node:pg,tilt,body,rv,ss:true,par:'sun',moons:[]};
+  if(P.atm){const a=new THREE.Mesh(GSm,atmMat(P.atm[0],P.atm[1]));a.scale.set(1.04,1.04*(1-(P.obl||0)),1.04);tilt.add(a);}
+  if(P.k==='earth'){const cl=new THREE.Mesh(GS,new THREE.MeshLambertMaterial({transparent:true,opacity:.92,depthWrite:false}));cl.scale.setScalar(1.012);cl.visible=false;tilt.add(cl);o.clouds=cl;
+   loadTex('earth_clouds_1024.png',t=>{t.encoding=THREE.sRGBEncoding;cl.material.map=t;cl.material.needsUpdate=true;cl.visible=true;});}
+  if(P.rings){const sat=P.rings==='saturn',r0=sat?1.239:1.64,r1=sat?2.326:2.02;
+   const ring=new THREE.Mesh(new THREE.RingGeometry(r0,r1,256,1),ringMat(ringTex(P.rings),r0,r1,P.obl||0,sat?1.2:.55));ring.rotation.x=-Math.PI/2;tilt.add(ring);SSO.rings.push(ring);}
+  // orbita chizig'i: ellips E bo'yicha (radiusi siqilgan)
+  const pts=[],N=P.k==='pluto'?720:360;for(let i=0;i<N;i++)pts.push(e2ss(helio(P.el,D0,i/N*TAU),V3()));
+  const ol=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:P.oc,transparent:true,opacity:P.dwarf?.35:.55,depthWrite:false}));G.add(ol);ol.userData.op=ol.material.opacity;SSO.orbitLines.push(ol);
+  // yo'ldoshlar
+  (MOONS[P.k]||[]).forEach(M=>{
+   const mm=new THREE.MeshPhongMaterial({color:0x9a958e,shininess:2,specular:0x050505});if(P.k!=='earth')queueTex(STY[M.k]?M.k:'moon',mm,false);const mesh=new THREE.Mesh(GSm,mm),r=rvis(M.R);let m;
+   if(P.k==='earth'){   // Oy: ekliptik formulalar bilan (orbitasi ekliptikaga 5,1° og'gan)
+    mesh.geometry=GS;mesh.scale.setScalar(r);pg.add(mesh);const orbR=MOONFIT.earth[0][1]*rv;const og=new THREE.Group();og.rotation.order='YXZ';const ln=circleLine(orbR,0xa9b6d0,.45,200);og.add(ln);pg.add(og);
+    loadTex('moon_1024.jpg',t=>{t.encoding=THREE.sRGBEncoding;mm.map=t;mm.color.set(0xffffff);mm.needsUpdate=true;},()=>queueTex('moon',mm,true));
+    m={k:M.k,kind:'moon',n:M.n,d:M.d,M,par:P.k,node:mesh,rv:r,orbR,og,ecl:true,line:ln};
+   }else{               // sayyora ekvatori tekisligida (siqilgan orbita), aylanish yo'nalishi — sayyoranikidek
+    const g=moonG(P.k,M.a/P.R),og=new THREE.Group();og.rotation.x=(M.inc||0)*DEG;tilt.add(og);mesh.scale.setScalar(r/rv);og.add(mesh);
+    const ln=circleLine(g,0xa9b6d0,.4,160);og.add(ln);
+    m={k:M.k,kind:'moon',n:M.n,d:M.d,M,par:P.k,node:mesh,rv:r,orbR:g*rv,g,og,sgn:Math.sign(P.W[1]),line:ln};}
+   m.line.userData.op=m.line.material.opacity;SSO.moonLines.push(m.line);
+   o.moons.push(m);SSO.moons.push(m);OBJ[M.k]=m;});
+  o.fitR=o.moons.length?Math.max(...o.moons.map(m=>m.orbR))*1.22:(P.rings?2.4:4)*rv;
+  OBJ[P.k]=o;SSO.planets.push(o);
+ });
+ // ---- asteroidlar kamari (Kirkvud oraliqlari bilan), Koyper kamari, Oort buluti
+ const r=rng(3),A={orb:[],size:[],col:[]},K={orb:[],size:[],col:[]},O=PB();
+ for(let i=0;i<4500;i++){let a;do{a=2.1+r()*1.25;}while([2.502,2.825,2.958,3.27].some(k=>Math.abs(a-k)<.03)&&r()<.88);
+  const e=r()*.17,rr=a*(1+e*Math.cos(r()*TAU)),inc=gauss(r)*.13,R=rmap(rr);
+  A.orb.push(R,r()*TAU,-TAU/(365.25*Math.pow(a,1.5)),R*Math.sin(inc));A.size.push(.03+r()*.04);const b=.8+r()*.8;A.col.push(.95*b,.84*b,.7*b);}
+ for(let i=0;i<3000;i++){const a=r()<.25?39.4+gauss(r)*.4:r()<.75?42+r()*6:30+r()*20,rr=a*(1+(r()-.5)*.2),inc=gauss(r)*.2,R=rmap(rr);
+  K.orb.push(R,r()*TAU,-TAU/(365.25*Math.pow(a,1.5)),R*Math.sin(inc));K.size.push(.2+r()*.25);const b=.6+r()*.6;K.col.push(.62*b,.72*b,.9*b);}
+ for(let i=0;i<4200;i++){const au=2000*Math.pow(50,Math.pow(r(),.8)),R=rmap(au),d=randDir(r);if(au<20000)d.y*=.45;d.normalize();pushP(O,d.x*R,d.y*R,d.z*R,R*.006,.55,.66,.9);}
+ // mw:true — kameraga yaqin (7 px dan katta) bo'laklar so'nadi: kamar ichidan qaraganda «qor bo'roni» bo'lmasin
+ const ab=mkPoints(A,starMat({rot:true,days:true,fall:1,depth:true,mw:true})),kb=mkPoints(K,starMat({rot:true,days:true,fall:1,depth:true,mw:true})),oc=mkPoints(O,starMat({fall:1.4,depth:true}));
+ G.add(ab,kb,oc);SSO.belts={ab,kb,oc};
+ OBJ.asteroids={k:'asteroids',kind:'belt',ss:true,par:'sun',n:['Asteroidlar kamari','Пояс астероидов','Asteroid belt'],pos:V3(rmap(2.75),0,0).applyAxisAngle(V3(0,1,0),.6),
+  d:['Mars va Yupiter orbitalari orasida (2,2–3,3 a.b.) millionlab tosh jismlar aylanadi; eng kattasi — mitti sayyora Serera (~940 km). Bo‘shliqlar (Kirkvud oraliqlari) Yupiter bilan rezonans tufayli paydo bo‘lgan.',
+   'Между орбитами Марса и Юпитера (2,2–3,3 а. е.) обращаются миллионы каменных тел; крупнейшее — карликовая планета Церера (~940 км). Пустоты (люки Кирквуда) возникли из-за резонансов с Юпитером.',
+   'Millions of rocky bodies orbit between Mars and Jupiter (2.2–3.3 AU); the largest is the dwarf planet Ceres (~940 km). The gaps (Kirkwood gaps) are caused by resonances with Jupiter.']};
+ OBJ.kuiper={k:'kuiper',kind:'belt',ss:true,par:'sun',n:['Koyper kamari','Пояс Койпера','Kuiper belt'],pos:V3(rmap(45),0,0).applyAxisAngle(V3(0,1,0),2.2),
+  d:['Neptun orbitasidan tashqarida (30–50 a.b.) joylashgan muzli jismlar halqasi: Pluton, Erida, Makemake kabi mitti sayyoralar va qisqa davrli kometalar manbai.',
+   'Кольцо ледяных тел за орбитой Нептуна (30–50 а. е.): карликовые планеты Плутон, Эрида, Макемаке и источник короткопериодических комет.',
+   'A ring of icy bodies beyond Neptune (30–50 AU): home of the dwarf planets Pluto, Eris and Makemake and the source of short-period comets.']};
+ OBJ.oort={k:'oort',kind:'belt',ss:true,par:'sun',n:['Oort buluti','Облако Оорта','Oort cloud'],pos:V3(rmap(30000),0,0).applyAxisAngle(V3(0,1,0),-.8),
+  d:['Quyosh sistemasini sfera shaklida o‘rab olgan trillionlab muzli jismlar buluti (2 000–100 000 a.b.) — uzoq davrli kometalar manbai. Tashqi chegarasi eng yaqin yulduzgacha bo‘lgan masofaning chorak qismiga yetadi.',
+   'Сферическое облако из триллионов ледяных тел вокруг Солнечной системы (2 000–100 000 а. е.) — источник долгопериодических комет. Внешняя граница простирается на четверть расстояния до ближайшей звезды.',
+   'A spherical cloud of trillions of icy bodies surrounding the Solar System (2,000–100,000 AU) — the source of long-period comets. Its outer edge reaches a quarter of the way to the nearest star.']};
+ ['asteroids','kuiper','oort'].forEach(k=>{const o=OBJ[k];o.node=new THREE.Object3D();o.node.position.copy(o.pos);G.add(o.node);});
+ // ---- geotsentrik izlar (Yerga bog'langan sanoq sistemasi)
+ const TG=new THREE.Group();TG.visible=false;sceneSS.add(TG);SSO.trailG=TG;const TN=600;
+ PLANETS.filter(P=>P.k!=='earth').concat([{k:'sun',c:'#ffcf6a',win:365.25}]).forEach(P=>{
+  const g=new THREE.BufferGeometry(),pos=new Float32Array(TN*3),col=new Float32Array(TN*3),c=new THREE.Color(P.c);
+  for(let i=0;i<TN;i++){const f=Math.pow(1-i/TN,1.3);col[i*3]=c.r*f;col[i*3+1]=c.g*f;col[i*3+2]=c.b*f;}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const l=new THREE.Line(g,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));l.frustumCulled=false;TG.add(l);
+  SSO.trails.push({P,line:l,win:P.win||({mercury:330,venus:900}[P.k]||800),N:TN});});
+}
+function updateTrails(d){const E=PLANETS[2].el;
+ for(const T of SSO.trails){const a=T.line.geometry.attributes.position,st=T.win/T.N;
+  for(let i=0;i<T.N;i++){const t=d-i*st;e2ss(helio(E,t),_v2);if(T.P.k==='sun')_v.set(0,0,0);else e2ss(helio(T.P.el,t),_v);a.array[i*3]=_v.x-_v2.x;a.array[i*3+1]=_v.y-_v2.y;a.array[i*3+2]=_v.z-_v2.z;}
+  a.needsUpdate=true;}}
+// har kadrda: sayyoralar, o'q atrofida aylanish, yo'ldoshlar (d — J2000 dan sutka)
+function updateSS(d,tSec){
+ SU.uD.value=d-D0;SSO.sun.material.uniforms.uT.value=tSec;
+ for(const o of SSO.planets){const P=o.P;e2ss(helio(P.el,d),o.node.position);
+  const W=((P.W[0]+P.W[1]*d)%360)*DEG;o.body.rotation.y=W;if(o.clouds)o.clouds.rotation.y=W+(d*.31)%TAU;
+  for(const m of o.moons){
+   if(m.ecl){const L=218.316+13.176396*d,M=((134.963+13.064993*d)%360)*DEG,F=((93.272+13.229350*d)%360)*DEG,lam=((L+6.289*Math.sin(M))%360)*DEG,bet=5.128*Math.sin(F)*DEG;
+    m.node.position.set(Math.cos(bet)*Math.cos(lam),Math.sin(bet),-Math.cos(bet)*Math.sin(lam)).multiplyScalar(m.orbR);m.node.rotation.y=Math.atan2(m.node.position.z,-m.node.position.x);
+    m.og.rotation.set(5.145*DEG,((125.08-.052954*d)%360)*DEG,0);}
+   else{const th=(((m.M.L0||0)+m.sgn*360/m.M.P*d)%360)*DEG;m.node.position.set(m.g*Math.cos(th),0,-m.g*Math.sin(th));m.node.rotation.y=th+Math.PI;}}}
+ if(SSO.geo){e2ss(helio(PLANETS[2].el,d),SSO.group.position).negate();updateTrails(d);}else SSO.group.position.set(0,0,0);
+ SSO.trailG.visible=SSO.geo;
+ sceneSS.updateMatrixWorld();
+}
+// kamera yangilangandan keyin: Quyoshning ko'rinish fazosidagi o'rni, halqalar uchun Quyosh va kamera
+function updateSSView(){
+ SSO.sun.getWorldPosition(SUNV.value).applyMatrix4(camSS.matrixWorldInverse);
+ for(const R of SSO.rings){_m4.copy(R.matrixWorld).invert();const u=R.material.uniforms;SSO.sun.getWorldPosition(u.uSunL.value).applyMatrix4(_m4);u.uCamL.value.copy(camSS.position).applyMatrix4(_m4);}
+}
+
+// =====================================================================
+//  5. SOMON YO'LI, YAQIN YULDUZLAR, MAHALLIY GURUH, SUPERKLASTER (uzoq sahna; 1 birlik = 100 yorug'lik yili)
+// =====================================================================
+const GAL={rings:[],spin:[],tracers:[],scGlow:[],lgMats:[]};
+// Quyoshning dunyodagi o'rni t mln yildan keyin: galaktika shimolidan qaraganda soat mili bo'yicha aylanadi (φ = π − Ω☉·t)
+const sunW=(t,out)=>{const ph=Math.PI-OM_SUN*t;return out.set(R0*Math.cos(ph),Z0,-R0*Math.sin(ph));};
+const S0=sunW(0,V3());   // hozirgi o'rni: Mahalliy guruh va superklaster shunga nisbatan joylashtiriladi
+let F_MW=1;              // Somon yo'li nuqtalarining umumiy «yorug'lik oqimi» — boshqa galaktikalar yorqinligi shunga moslanadi
+const lumOf=P=>{let s=0;for(let i=0;i<P.size.length;i++)s+=(.3*P.col[i*3]+.6*P.col[i*3+1]+.1*P.col[i*3+2])*P.size[i]*P.size[i];return s;};
+function glowSprite(c,s){const m=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX_GLOW,color:c,blending:THREE.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));m.scale.set(s,s,1);return m;}
+function buildGalaxy(){
+ const r=rng(7),kp=KPC,FAR=sceneFar;
+ const P2=(P,R,ph,y,s,c,b)=>pushP(P,R*Math.cos(ph)*kp,y*kp,-R*Math.sin(ph)*kp,s,c[0]*b,c[1]*b,c[2]*b);
+ // 1) disk yulduzlari — differensial aylanish shaderda: Ω(R) = v(R)/R
+ const D={orb:[],size:[],col:[]};
+ for(let i=0;i<56000;i++){let R;do{R=-2.6*Math.log(r()*r());}while(R>17||R<.25);
+  const ph=r()*TAU,y=gauss(r)*(r()<.85?.09:.28)*(1+R/14),young=r()<.25,b=(.32+r()*.5)*(young?1.1:1),c=young?[.7,.8,1]:[1,.86,.66];
+  D.orb.push(R*kp,ph,omega(R),y*kp);D.size.push(2.4+r()*1.6);D.col.push(c[0]*b,c[1]*b,c[2]*b);}
+ GAL.disk=mkPoints(D,starMat({rot:true,mw:true}));FAR.add(GAL.disk);
+ // 2) spiral naqsh (zichlik to'lqini, Ω_p bilan qattiq aylanadi): to'siq, balj, yenglar, HII hududlari, chang
+ const pat=new THREE.Group(),ori=new THREE.Group();FAR.add(pat,ori);GAL.pat=pat;GAL.ori=ori;
+ const S=PB(),H=PB(),Du=PB(),B=PB(),SO=PB(),HO=PB();
+ const along=(A,sc)=>{let x;do{x=A.rs+r()*(A.re-A.rs);}while(r()>Math.exp(-(x-A.rs)/sc));return x;};
+ ARMS.forEach(A=>{const major=A.w>1,n=major?12000:7500;
+  for(let i=0;i<n;i++){const Ra=along(A,7),ph=Math.PI+Math.log(Ra/A.r1)/PITCH,off=gauss(r)*A.w*.32,R=Ra+off;
+   P2(S,R,ph+gauss(r)*.015,gauss(r)*.07*(1+R/12),2.4+r()*2,r()<.75?[.68,.8,1]:[1,.92,.8],(.5+r()*.9)*(1-.4*Math.min(1,Math.abs(off)/A.w)));}
+  for(let i=0;i<(major?380:240);i++){const Ra=along(A,6);P2(H,Ra+gauss(r)*A.w*.15,Math.PI+Math.log(Ra/A.r1)/PITCH,gauss(r)*.04,5+r()*7,[1,.32,.5],.9+r()*1.2);}
+  for(let i=0;i<(major?900:600);i++){const Ra=along(A,5);P2(Du,Ra-A.w*.3+gauss(r)*A.w*.12,Math.PI+Math.log(Ra/A.r1)/PITCH,gauss(r)*.03,14+r()*14,[.55,.62,.75],.3+r()*.25);}});
+ // Orion yengi (Mahalliy yeng) — Quyosh bilan birga aylanadi, shuning uchun Quyosh doim uning ichki chetida qoladi
+ const kO=Math.tan(11.4*DEG);
+ for(let i=0;i<3200;i++){const ph=Math.PI-.38+r()*.8,R=8.45*Math.exp(kO*(ph-Math.PI))+gauss(r)*.22;P2(SO,R,ph,gauss(r)*.06,2.2+r()*1.8,r()<.7?[.7,.82,1]:[1,.9,.78],.45+r()*.7);}
+ for(let i=0;i<90;i++){const ph=Math.PI-.35+r()*.75,R=8.45*Math.exp(kO*(ph-Math.PI))+gauss(r)*.1;P2(HO,R,ph,gauss(r)*.03,4+r()*5,[1,.34,.52],.8+r());}
+ // to'siq va balj
+ const cb=Math.cos(BAR_PHI),sb=Math.sin(BAR_PHI);
+ for(let i=0;i<9000;i++){const u=clamp(gauss(r)*BAR_L*.42,-BAR_L,BAR_L),v=gauss(r)*.7,h=gauss(r)*.42,b=.55+r()*.7;pushP(B,(u*cb-v*sb)*kp,h*kp,(-u*sb-v*cb)*kp,3+r()*2,1*b,.8*b,.55*b);}
+ for(let i=0;i<9000;i++){const rr=Math.min(3,-.55*Math.log(r()*r()*.9+.1)),d=randDir(r),b=.6+r()*.7;pushP(B,d.x*rr*kp,d.y*rr*.62*kp,d.z*rr*kp,3+r()*2.2,1*b,.78*b,.5*b);}
+ const mS=starMat({mw:true}),mH=starMat({mw:true}),mHO=starMat({mw:true});GAL.hii=[mH,mHO];
+ pat.add(mkPoints(S,mS),mkPoints(B,starMat({mw:true})),mkPoints(Du,dustMat()),mkPoints(H,mH));ori.add(mkPoints(SO,starMat({mw:true})),mkPoints(HO,mHO));
+ F_MW=lumOf(D)+lumOf(S)+lumOf(B)+lumOf(SO)+lumOf(H);
+ const core=glowSprite(new THREE.Color(1.3,1.0,.62),150);FAR.add(core);GAL.core=core;
+ // 3) halo sharsimon to'dalari
+ const GC=PB();for(let i=0;i<160;i++){const rr=Math.min(40,1.2*Math.pow(1-r()*.97,-1/2.4)),d=randDir(r);pushP(GC,d.x*rr*kp,d.y*rr*kp,d.z*rr*kp,2.5,1.4,1.25,1);}
+ const gcP=mkPoints(GC,starMat());FAR.add(gcP);GAL.gcMat=gcP.material;
+ // 4) orbitalar: boshqa yulduz sistemalari (markazdan turli masofada, Ω(R) bilan) va Quyosh orbitasi
+ const TR={orb:[],size:[],col:[]};
+ [2.5,4,6,10,12.5,15].forEach((Rk,i)=>{const ring=circleLine(Rk*kp,0x7fb0ff,.3,256);ring.material.depthTest=false;FAR.add(ring);ring.userData.op=.3;GAL.rings.push(ring);
+  for(let j=0;j<2;j++){const ph0=(i*1.7+j*Math.PI+.4)%TAU;TR.orb.push(Rk*kp,ph0,omega(Rk),0);TR.size.push(6);TR.col.push(1.6,2,2.6);
+   const t={k:'tr'+i+'_'+j,kind:'tracer',Rk,ph0,par:'gc',n:['Yulduz sistemasi','Звёздная система','Star system']};GAL.tracers.push(t);OBJ[t.k]=t;}});
+ GAL.trP=mkPoints(TR,starMat({rot:true,fall:1}));FAR.add(GAL.trP);
+ const so=circleLine(R0*kp,0xffc65a,.75,512);so.position.y=Z0;so.material.depthTest=false;so.userData.op=.75;FAR.add(so);GAL.sunOrbit=so;GAL.rings.push(so);
+ // 5) uzoqdan Quyosh (QS sahnasi ko'rinmaganda)
+ GAL.sunSpr=glowSprite(new THREE.Color(2.6,2.0,1.3),1);FAR.add(GAL.sunSpr);
+ // ob'ektlar: markaz, yenglar
+ OBJ.gc={k:'gc',kind:'gc',pos:V3(0,0,0),par:'lg',rw:60,n:['Galaktika markazi (Sagittarius A*)','Центр Галактики (Стрелец A*)','Galactic Centre (Sagittarius A*)'],
+  d:['Galaktika markazida massasi ≈ 4,3 mln Quyosh massasiga teng o‘ta massiv qora tuynuk — Sagittarius A* joylashgan. Uni atrofidagi yulduzlar orbitalari bo‘yicha aniqlashgan (2020-yilgi Nobel mukofoti); 2022-yilda uning «soyasi» suratga olindi.',
+   'В центре Галактики находится сверхмассивная чёрная дыра Стрелец A* массой ≈ 4,3 млн масс Солнца. Её обнаружили по орбитам окружающих звёзд (Нобелевская премия 2020 года); в 2022 году получено изображение её «тени».',
+   'At the Galactic Centre lies Sagittarius A*, a supermassive black hole of ≈ 4.3 million solar masses. It was found from the orbits of nearby stars (2020 Nobel Prize); its “shadow” was imaged in 2022.']};
+ ARMS.concat([ORI]).forEach(A=>{const n=new THREE.Object3D();let R,ph;if(A===ORI){R=8.7;ph=Math.PI+.22;ori.add(n);}else{R=A.lab;ph=Math.PI+Math.log(R/A.r1)/PITCH;pat.add(n);}
+  n.position.set(R*Math.cos(ph)*kp,0,-R*Math.sin(ph)*kp);OBJ[A.k]={k:A.k,kind:'arm',n:A.n,d:A.d,node:n,par:'gc',rw:150};});
+ OBJ.mw={k:'mw',kind:'mw',pos:V3(0,0,0),par:'lg',rw:520,n:['Somon yo‘li galaktikasi','Галактика Млечный Путь','Milky Way Galaxy'],
+  d:['Biz yashaydigan to‘siqli spiral galaktika: 100–400 mlrd yulduz, diametri ≈ 100 000 yorug‘lik yili, qorong‘i materiya bilan massasi ≈ 1,5·10¹² Quyosh massasi. Quyosh sistemasi uning Orion yengida joylashgan.',
+   'Наша галактика — спиральная с перемычкой: 100–400 млрд звёзд, диаметр ≈ 100 000 св. лет, масса вместе с тёмной материей ≈ 1,5·10¹² масс Солнца. Солнечная система находится в рукаве Ориона.',
+   'Our home, a barred spiral galaxy: 100–400 billion stars, ≈ 100,000 light-years across, with a total mass (including dark matter) of ≈ 1.5·10¹² solar masses. The Solar System lies in its Orion Arm.']};
+}
+// Quyosh atrofidagi yulduzlar (Quyosh bilan birga harakatlanadi): yorqinlik L/d² qonuni bo'yicha
+function buildLocal(){
+ const r=rng(17),L=new THREE.Group();sceneFar.add(L);GAL.loc=L;const P=PB();
+ const tint=()=>{const u=r();return u<.55?[1,.7,.45]:u<.8?[1,.88,.7]:u<.93?[1,.97,.92]:[.75,.85,1];};
+ for(let i=0;i<3600;i++){const R=15*Math.sqrt(r()),ph=r()*TAU,y=gauss(r)*1.3,lum=clamp(Math.pow(10,gauss(r)*1.15+.2),.01,6e4),c=tint();
+  pushP(P,R*Math.cos(ph),y,-R*Math.sin(ph),1e-4*Math.sqrt(lum),c[0]*1.2,c[1]*1.2,c[2]*1.2);}
+ STARS.forEach(s=>{const v=gal2w(lbv(s.l,s.b)).multiplyScalar(s.ly/GU);const lum=s.lum||({acen:1.6,polaris:2500,antares:6e4,pleiades:3000,orionneb:5e4,deneb:2e5}[s.k]||10);
+  pushP(P,v.x,v.y,v.z,1e-4*Math.sqrt(lum)*(s.ty==='neb'?6:s.ty==='ocl'?4:1),s.col[0]*s.br,s.col[1]*s.br,s.col[2]*s.br);
+  const n=new THREE.Object3D();n.position.copy(v);L.add(n);OBJ[s.k]={k:s.k,kind:'star',S:s,n:s.n,d:s.d,node:n,par:'sun',rw:Math.max(.01,s.ly/GU*.25)};});
+ GAL.locP=mkPoints(P,starMat({fall:2}));L.add(GAL.locP);
+}
+// Mahalliy guruh: galaktikalar osmon koordinatalari (RA, Dec) va masofasi bo'yicha; disk tekisligi — pozitsion burchak va og'ish bo'yicha
+const LUM={m31:1.6,m33:.13,lmc:.06,smc:.016,m32:.012,m110:.012,ngc185:.003,ngc147:.003,sgr:.001,fornax:6e-4,sculptor:1e-4,leo1:2e-4,leo2:3e-5,draco:1e-5,umi:1e-5,carina:2e-5,sextans:2e-5,ngc6822:.004,ic1613:.004,wlm:.002,ic10:.006,pegdir:4e-4,leoa:1e-4,phoenix:4e-5};
+function galBasis(G){const a=G.ra*DEG,d=G.dec*DEG,rh=radec(G.ra,G.dec),E=[-Math.sin(a),Math.cos(a),0],N=[-Math.sin(d)*Math.cos(a),-Math.sin(d)*Math.sin(a),Math.cos(d)];
+ const pa=(G.pa||0)*DEG,inc=(G.inc!==undefined?G.inc:50)*DEG,m=[0,1,2].map(i=>Math.cos(pa)*N[i]+Math.sin(pa)*E[i]),ns=[0,1,2].map(i=>-Math.sin(pa)*N[i]+Math.cos(pa)*E[i]);
+ const nr=[0,1,2].map(i=>Math.cos(inc)*rh[i]+Math.sin(inc)*ns[i]);const X=gal2w(eq2gal(m)).normalize(),Y=gal2w(eq2gal(nr)).normalize(),Z=V3().crossVectors(X,Y).normalize();
+ return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));}
+function genGal(G,r){const P=PB(),R=G.R,N=G.np,ty=G.ty;
+ const put=(x,y,z,c)=>{P.pos.push(x,y,z);P.col.push(c[0],c[1],c[2]);};
+ for(let i=0;i<N;i++){const u=r();let x=0,y=0,z=0,c;
+  if(ty==='spiral'){const k=Math.tan(14*DEG);
+   if(u<.16){const rr=-R*.045*Math.log(r()*r()),d=randDir(r);x=d.x*rr;y=d.y*rr*.6;z=d.z*rr;c=[1,.8,.55];}
+   else if(u<.58){let rr;do{rr=-R*.2*Math.log(r()*r());}while(rr>R);const ph=r()*TAU;x=rr*Math.cos(ph);z=-rr*Math.sin(ph);y=gauss(r)*R*.012;c=[1,.9,.76];}
+   else{const a=r()<.5?0:Math.PI,rr=R*(.12+.85*Math.pow(r(),.8)),ph=a+Math.log(rr/(R*.12))/k+gauss(r)*.12,w=gauss(r)*R*.035;x=(rr+w)*Math.cos(ph);z=-(rr+w)*Math.sin(ph);y=gauss(r)*R*.01;c=r()<.08?[1,.4,.6]:[.7,.82,1];}}
+  else if(ty==='lmc'){if(u<.3){x=gauss(r)*R*.28;z=gauss(r)*R*.07;y=gauss(r)*R*.03;c=[1,.88,.72];}else if(u<.75){const rr=-R*.28*Math.log(r()*r()),ph=r()*TAU;x=rr*Math.cos(ph)+R*.1;z=-rr*Math.sin(ph);y=gauss(r)*R*.03;c=[.85,.88,1];}
+   else{const t=r(),ph=.3+t*2.6,rr=R*(.45+.35*t);x=rr*Math.cos(ph);z=-rr*Math.sin(ph);x+=gauss(r)*R*.06;z+=gauss(r)*R*.06;c=r()<.15?[1,.4,.6]:[.7,.82,1];}}
+  else if(ty==='ell'){const rr=Math.min(R,-R*.1*Math.log(r()*r()*r())),d=randDir(r);x=d.x*rr;y=d.y*rr*(1-(G.flat||.25));z=d.z*rr;c=[1,.84,.62];}
+  else if(ty==='dsph'){const a=R*.35,rr=Math.min(R*1.4,a/Math.sqrt(Math.pow(r(),-2/3)-1)),d=randDir(r);x=d.x*rr;y=d.y*rr*.7;z=d.z*rr;c=[1,.86,.7];}
+  else{const cl=Math.floor(r()*5),q=rng(cl*31+(G.k.length*7)),cx=(q()-.5)*R*.9,cz=(q()-.5)*R*.6;x=cx+gauss(r)*R*.18;z=cz+gauss(r)*R*.14;y=gauss(r)*R*.08;c=r()<.1?[1,.45,.65]:[.74,.84,1];}
+  put(x,y,z,c);P.size.push(R*(ty==='dsph'?.07:.016)+1.5);}
+ // yorqinlik: Σ b·s² ∝ L (diapazoni ko'rinish uchun siqilgan: L^0,6)
+ const lv=Math.pow(LUM[G.k]||.001,.6),cur=lumOf(P),k=F_MW*lv/cur;for(let i=0;i<P.col.length;i++)P.col[i]*=k;return P;}
+function buildLG(){
+ const r=rng(11);
+ LG.forEach(G=>{const pos=gal2w(eq2gal(radec(G.ra,G.dec))).multiplyScalar(G.ly/GU).add(S0);
+  const grp=new THREE.Group();grp.position.copy(pos);grp.quaternion.copy(galBasis(G));sceneFar.add(grp);
+  // fall:1 — uzoqdan (Mahalliy guruh masshtabida) disk yulduzlari to'liq so'nib qolmasligi uchun yumshoqroq kamayish
+  const pts=mkPoints(genGal(G,r),starMat({fall:1}));grp.add(pts);GAL.lgMats.push(pts.material);
+  if(G.ty==='spiral'||G.ty==='lmc')GAL.spin.push({o:pts,w:-(G.k==='m31'?.024:G.k==='m33'?.03:.02)});
+  OBJ[G.k]={k:G.k,kind:'galaxy',G,n:G.n,d:G.d||LG_D[G.ty]||LG_D.dirr,node:grp,rw:G.R,par:'lg'};
+  if(G.stream){// Sagittarius oqimi: Somon yo'li atrofida qutbiy orbita bo'ylab cho'zilgan yulduzlar
+   const n=gal2w(lbv(273.8,-13.5)).normalize(),e1=pos.clone().addScaledVector(n,-pos.dot(n)).normalize(),e2=V3().crossVectors(n,e1),R0s=pos.length(),P=PB();
+   for(let i=0;i<2600;i++){const s=(r()*2-1),psi=s*3.6,rr=R0s*(1+1.5*s*s)*(1+gauss(r)*.05),h=gauss(r)*rr*.035;
+    pushP(P,(e1.x*Math.cos(psi)+e2.x*Math.sin(psi))*rr+n.x*h,(e1.y*Math.cos(psi)+e2.y*Math.sin(psi))*rr+n.y*h,(e1.z*Math.cos(psi)+e2.z*Math.sin(psi))*rr+n.z*h,8,.16,.14,.12);}
+   const st=mkPoints(P,starMat({fall:2}));sceneFar.add(st);GAL.lgMats.push(st.material);}
+ });
+ const m31=OBJ.m31.node.position;
+ OBJ.lg={k:'lg',kind:'lg',pos:m31.clone().multiplyScalar(.45),par:'sc',rw:3e4,n:['Mahalliy guruh','Местная группа','Local Group'],
+  d:['Somon yo‘li ham kiradigan galaktikalar guruhi: diametri ≈ 10 mln yorug‘lik yili, 80 dan ortiq a’zosi bor. Eng yirik a’zolari — Andromeda va Somon yo‘li; qolganlari asosan ularning mitti yo‘ldoshlari.',
+   'Группа галактик, в которую входит Млечный Путь: диаметр ≈ 10 млн св. лет, более 80 членов. Крупнейшие — Андромеда и Млечный Путь; остальные в основном их карликовые спутники.',
+   'The galaxy group that includes the Milky Way: ≈ 10 million light-years across with more than 80 members. The largest are Andromeda and the Milky Way; most others are their dwarf satellites.']};
+}
+// Mahalliy (Virgo) superklasteri: guruhlar, to'dalar, ular orasidagi iplar va superklaster tekisligi
+let NSG;
+function buildSC(){
+ const r=rng(23),P={pos:[],size:[],col:[],tr:[]};NSG=gal2w(lbv(47.37,6.32)).normalize();
+ // Mahalliy guruh ichiga (≈ 6 mln yorug'lik yili) begona galaktikalar tushmasin — u yerda faqat LG a'zolari
+ const LG0=OBJ.lg.pos,add=(v,ty,s,L)=>{if(v.distanceToSquared(LG0)<3.6e9)return;P.pos.push(v.x,v.y,v.z);P.size.push(s);const c=ty===2?[1,.84,.64]:ty===3?[.95,.92,.9]:[.84,.9,1],b=F_MW*L/(s*s*.05);P.col.push(c[0]*b,c[1]*b,c[2]*b);P.tr.push(ty,r()*TAU);};
+ const lgal=()=>Math.exp(gauss(r)*.9)*.35;
+ const typ=core=>{const u=r();return core?(u<.55?2:u<.8?1:u<.92?0:3):(u<.18?2:u<.55?1:u<.8?0:3);};
+ const C={};
+ SCG.forEach(G=>{const c=gal2w(eq2gal(radec(G.ra,G.dec))).multiplyScalar(G.mly*1e4).add(S0);C[G.k]=c;const sig=G.s*1e4;
+  for(let i=0,N=Math.round(G.np*1.6);i<N;i++){const q=Math.abs(gauss(r)),d=randDir(r).multiplyScalar(sig*q*(.6+.4*r()));d.addScaledVector(NSG,-d.dot(NSG)*(G.ell||0));const core=q<.6&&G.ty==='cluster';
+   const ty=typ(core);add(V3().addVectors(c,d),ty,(ty===2&&core?700:300)+r()*700,lgal()*(core&&ty===2?2:1));}
+  if(G.k==='virgo')add(c,2,3200,4);   // M87 — ulkan elliptik galaktika
+  // to'dalardagi issiq gaz (rentgen nurlarida porlaydi) — xira tuman
+  if(G.ty==='cluster'&&!G.hidden){const gs=glowSprite(new THREE.Color(.5,.46,.62),sig*3.4);gs.material.map=TEX_HAZE;gs.position.copy(c);gs.userData.op=G.k==='virgo'?.4:.25;sceneFar.add(gs);GAL.scGlow.push(gs);}
+  if(!G.hidden)OBJ[G.k]={k:G.k,kind:'group',G,n:G.n,d:G.d,pos:c,par:'sc',rw:sig*2.4};});
+ const LGc=OBJ.lg.pos;C.lg=LGc;
+ [['lg','m81g'],['lg','sclg'],['lg','cena'],['lg','cvn1'],['cvn1','m101g'],['cvn1','virgo'],['leo1g','virgo'],['virgo','umacl'],['virgo','comai'],['virgo','virgoW'],['cena','virgo'],['lg','maffei'],['sclg','fornaxcl'],['lg','leo1g'],['m81g','umacl']].forEach(([a,b])=>{
+  const A=C[a],Bv=C[b],L=A.distanceTo(Bv),n=Math.round(L/1.4e4);for(let i=0;i<n;i++){const t=r(),v=V3().lerpVectors(A,Bv,t);v.x+=gauss(r)*7e3;v.y+=gauss(r)*7e3;v.z+=gauss(r)*7e3;add(v,typ(false),300+r()*600,lgal());}});
+ // superklaster tekisligi (supergalaktik tekislik) bo'ylab siyrak galaktikalar
+ const mid=V3().lerpVectors(LGc,C.virgo,.5),e1=V3().subVectors(C.virgo,LGc).addScaledVector(NSG,-V3().subVectors(C.virgo,LGc).dot(NSG)).normalize(),e2=V3().crossVectors(NSG,e1);
+ GAL.scE1=e1;GAL.scE2=e2;
+ for(let i=0;i<1100;i++){const a=r()*TAU,rr=5.6e5*Math.sqrt(r());const v=mid.clone().addScaledVector(e1,Math.cos(a)*rr).addScaledVector(e2,Math.sin(a)*rr).addScaledVector(NSG,gauss(r)*1.3e4);add(v,typ(false),300+r()*600,lgal());}
+ GAL.sc=mkPoints(P,starMat({atlas:true,noBig:true,fall:1}));sceneFar.add(GAL.sc);
+ OBJ.sc={k:'sc',kind:'sc',pos:mid,par:null,rw:6e5,n:['Virgo (Mahalliy) superklasteri','Сверхскопление Девы (Местное)','Virgo (Local) Supercluster'],
+  d:['Mahalliy guruh ham kiradigan ulkan tizim: ~100 guruh va to‘da, diametri ≈ 110 mln yorug‘lik yili, markazida Virgo to‘dasi. U o‘z navbatida yanada kattaroq Laniakea superklasterining bir qismi.',
+   'Огромная система, в которую входит Местная группа: ~100 групп и скоплений, диаметр ≈ 110 млн св. лет, в центре — скопление Девы. Само оно — часть ещё большего сверхскопления Ланиакея.',
+   'The vast system that contains the Local Group: ~100 groups and clusters spanning ≈ 110 million light-years, centred on the Virgo Cluster. It is itself part of the even larger Laniakea Supercluster.']};
+}
+// har kadrda: galaktik aylanish (t — mln yil)
+function updateGal(t){SU.uT.value=t;GAL.pat.rotation.y=-OM_P*t;GAL.ori.rotation.y=-OM_SUN*t;sunW(t,ANCH);GAL.loc.position.copy(ANCH);
+ for(const s of GAL.spin)s.o.rotation.y=s.w*t;sceneFar.updateMatrixWorld();}
+function tracerPos(o,v){const ph=o.ph0-omega(o.Rk)*TMY;return v.set(o.Rk*KPC*Math.cos(ph),0,-o.Rk*KPC*Math.sin(ph));}
+
+// =====================================================================
+//  6. KAMERA: KO'RINISHLAR, IERARXIK PARVOZLAR, MASSHTABLAR, KIRISH PARVOZI (43 s)
+// =====================================================================
+Object.assign(TX,{
+ c1:['Yer va uning tabiiy yo‘ldoshi — Oy. Oy Yer atrofini 27,3 sutkada bir marta aylanib chiqadi.','Земля и её естественный спутник — Луна: она обходит Землю за 27,3 суток.','The Earth and its natural satellite, the Moon, which circles the Earth every 27.3 days.'],
+ c2:['Yupiter — eng katta sayyora. Atrofida Galiley yo‘ldoshlari aylanadi: Io, Yevropa, Ganimed, Kallisto.','Юпитер — самая большая планета. Вокруг него — галилеевы спутники: Ио, Европа, Ганимед, Каллисто.','Jupiter, the largest planet, circled by its Galilean moons: Io, Europa, Ganymede and Callisto.'],
+ c3:['Saturn: halqalari muz va tosh bo‘laklaridan iborat; eng katta yo‘ldoshi — Titan.','Сатурн: кольца из обломков льда и камня; крупнейший спутник — Титан.','Saturn: its rings are ice and rock fragments; its largest moon is Titan.'],
+ c4:['Quyosh sistemasi: sakkiz sayyora Quyosh atrofida elliptik orbitalar bo‘ylab aylanadi.','Солнечная система: восемь планет обращаются вокруг Солнца по эллиптическим орбитам.','The Solar System: eight planets orbit the Sun on elliptical paths.'],
+ c5:['Quyosh — Somon yo‘lidagi yuz milliardlab yulduzlardan biri. U boshqa yulduzlar bilan birga markaz atrofida ≈ 230 km/s tezlikda aylanadi: bir aylanish ≈ 220 mln yil.','Солнце — одна из сотен миллиардов звёзд Млечного Пути. Вместе с другими звёздами оно обращается вокруг центра со скоростью ≈ 230 км/с: оборот ≈ 220 млн лет.','The Sun is one of hundreds of billions of stars in the Milky Way, circling the centre with them at ≈ 230 km/s — one orbit every ≈ 220 million years.'],
+ c6:['Mahalliy guruh: Somon yo‘li, Andromeda va Uchburchak spiral galaktikalari hamda o‘nlab mitti galaktikalar.','Местная группа: спиральные Млечный Путь, Андромеда и Треугольник и десятки карликовых галактик.','The Local Group: the Milky Way, Andromeda and Triangulum spirals plus dozens of dwarf galaxies.'],
+ c7:['Virgo superklasteri: yuzlab galaktikalar guruhlari va to‘dalari — diametri ≈ 110 mln yorug‘lik yili.','Сверхскопление Девы: сотни групп и скоплений галактик — около 110 млн световых лет в поперечнике.','The Virgo Supercluster: hundreds of galaxy groups and clusters spanning ≈ 110 million light-years.'],
+ c8:['…va yana uyga — Quyosh sistemasiga qaytamiz.','…и снова домой — в Солнечную систему.','…and back home to the Solar System.'],
+});
+const UPW=V3(0,1,0);let UPE=V3(0,1,0);                 // galaktika shimoli va ekliptika shimoli (dunyoda)
+let LEVEL='ss',SUB='lg',PKEY='earth',FOCUS=null,SEL=null,FLY=null;
+const fPrev=V3(),_ta=V3(),_tb=V3(),_q=new THREE.Quaternion(),_q2=new THREE.Quaternion();
+function wpos(o,v){if(o.ss){o.node.getWorldPosition(v);return ss2w(v);}if(o.kind==='tracer')return tracerPos(o,v);if(o.node)return o.node.getWorldPosition(v);return v.copy(o.pos);}
+const parOf=o=>o&&o.par?OBJ[o.par]:null;
+function chainOf(o){const a=[];while(o&&a.length<9){a.push(o);o=parOf(o);}return a;}
+function soloPanelBelow(){const r=$('#side').getBoundingClientRect();return(r.width>innerWidth*.8&&r.top>40)?r:null;}
+function freeArea(){if(document.body.classList.contains('intro'))return{w:innerWidth,h:innerHeight};const b=soloPanelBelow();if(b)return{w:innerWidth,h:Math.max(140,b.top)};const L=$('#side').getBoundingClientRect().left;return{w:L>120?L:innerWidth,h:innerHeight};}
+const fitDist=rad=>{const f=freeArea();return rad/Math.tan(camera.fov*DEG/2)*innerHeight/Math.min(f.w,f.h)*1.08;};
+// base yo'nalishini up o'qi atrofida az ga burib, el balandlikka ko'tarish
+function dirFrom(base,up,az,el){const b=base.clone().addScaledVector(up,-base.dot(up));if(b.lengthSq()<1e-12){b.set(1,0,0).addScaledVector(up,-up.x);}b.normalize().applyAxisAngle(up,az);return b.multiplyScalar(Math.cos(el)).addScaledVector(up,Math.sin(el)).normalize();}
+const VW=(o,d,dir,up)=>({o,d,dir,up:(up||UPW).clone()});
+const sunDirTo=o=>wpos(OBJ.sun,V3()).sub(wpos(o,V3())).normalize();
+function viewSS(){const e=wpos(OBJ.earth,V3()).sub(wpos(OBJ.sun,V3())).normalize();return VW(SSO.geo?OBJ.earth:OBJ.sun,fitDist(110)*S_SS,dirFrom(e,UPE,-30*DEG,34*DEG),UPE);}
+function viewV0(){const e=wpos(OBJ.earth,V3()).sub(wpos(OBJ.sun,V3())).normalize();return VW(OBJ.sun,34*S_SS,dirFrom(e,UPE,38*DEG,11*DEG),UPE);}
+function viewGalaxy(){return VW(OBJ.gc,fitDist(530),dirFrom(ANCH.clone().normalize(),UPW,25*DEG,52*DEG));}
+function viewLG(){const m=OBJ.m31.node.position.clone().normalize();return VW(OBJ.lg,fitDist(1.3e4),dirFrom(V3().crossVectors(m,UPW).normalize(),UPW,-38*DEG,22*DEG));}
+// superklaster: «yuqori» — supergalaktik shimol, Mahalliy guruh → Virgo o'qi ekranda gorizontal, tekislikka 38° qiya qarash
+function viewSC(){return VW(OBJ.sc,fitDist(5.2e5),dirFrom(GAL.scE2,NSG,.25,38*DEG),NSG);}
+function viewOf(o){const p=wpos(o,V3());
+ switch(o.kind){
+  case 'planet':case 'dwarf':return VW(o,fitDist(o.fitR)*S_SS,dirFrom(sunDirTo(o),UPE,55*DEG,18*DEG),UPE);
+  case 'moon':return VW(o,fitDist(o.rv*3.2)*S_SS,dirFrom(sunDirTo(o),UPE,50*DEG,14*DEG),UPE);
+  case 'sun':return viewSS();
+  case 'belt':{const R={asteroids:rmap(3.5),kuiper:rmap(55),oort:rmap(1.1e5)}[o.k],e=wpos(OBJ.earth,V3()).sub(wpos(OBJ.sun,V3())).normalize();return VW(OBJ.sun,fitDist(R)*S_SS,dirFrom(e,UPE,-20*DEG,40*DEG),UPE);}
+  case 'star':return VW(o,clamp(o.S.ly/GU*.35,.004,12),dirFrom(V3().subVectors(ANCH,p).normalize(),UPW,28*DEG,18*DEG));
+  case 'arm':case 'tracer':return VW(o,fitDist(o.kind==='arm'?260:160),dirFrom(p.clone().normalize(),UPW,0,58*DEG));
+  case 'gc':return VW(o,fitDist(110),dirFrom(ANCH.clone().normalize(),UPW,15*DEG,32*DEG));
+  case 'mw':return viewGalaxy();
+  case 'galaxy':{const n=V3(0,1,0).applyQuaternion(o.node.quaternion),ts=V3().subVectors(S0,p).normalize();if(n.dot(ts)<0)n.negate();return VW(o,fitDist(o.rw*1.25),ts.lerp(n,.55).normalize());}
+  case 'lg':return viewLG();
+  case 'group':return VW(o,fitDist(o.rw*.9),dirFrom(GAL.scE2,NSG,.35,35*DEG),NSG);
+  case 'sc':return viewSC();}
+ return VW(o,1,V3(0,0,1));}
+function levelView(lv){return lv==='planets'?viewOf(OBJ[PKEY]):lv==='ss'?viewSS():lv==='galaxy'?viewGalaxy():SUB==='lg'?viewLG():viewSC();}
+// kameraning yaqinlashish/uzoqlashish chegaralari (dunyo birligida)
+function limitsFor(o,lv){
+ if(lv==='ss'&&(o.kind==='sun'||o.k==='earth'))return[SUN_R*1.6*S_SS,2600*S_SS];
+ switch(o.kind){
+  case 'planet':case 'dwarf':return[o.rv*1.3*S_SS,Math.max(o.fitR*12,o.rv*30)*S_SS];
+  case 'moon':return[o.rv*1.35*S_SS,o.rv*60*S_SS];
+  case 'sun':return[SUN_R*1.6*S_SS,2600*S_SS];
+  case 'star':return[.002,40];
+  case 'arm':case 'tracer':case 'gc':return[25,4000];
+  case 'mw':return[60,4000];
+  case 'galaxy':return[o.rw*.35,o.rw*60];
+  case 'lg':return[800,1.2e5];
+  case 'group':return[o.rw*.25,o.rw*20];
+  case 'sc':return[2e4,3.5e6];}
+ return[1e-9,1e9];}
+function makeControls(){
+ const en=controls?controls.enabled:true;if(controls)controls.dispose();
+ controls=new THREE.OrbitControls(camera,renderer.domElement);
+ Object.assign(controls,{enableDamping:true,dampingFactor:.08,rotateSpeed:.55,zoomSpeed:1.5,enablePan:false});
+ controls.target.copy(wpos(FOCUS,V3()));controls.update();controls.enabled=en;}
+function finishView(B){
+ FOCUS=B.o;camera.up.copy(B.up);wpos(FOCUS,fPrev);makeControls();
+ const[a,b]=limitsFor(FOCUS,LEVEL);controls.minDistance=Math.min(a,B.d*.6);controls.maxDistance=Math.max(b,B.d*1.6);}
+function setView(B){FLY=null;const tg=wpos(B.o,V3());camera.up.copy(B.up);camera.position.copy(tg).addScaledVector(B.dir,B.d);camera.lookAt(tg);finishView(B);}
+function curView(){const p=wpos(FOCUS,V3()),off=V3().subVectors(camera.position,p),d=off.length()||1e-9;return{o:FOCUS,d,dir:off.divideScalar(d),up:camera.up.clone()};}
+// Parvoz: masofa logarifmik profil bo'yicha (cho'qqi — ikkala nishon sig'adigan masofa), nishon esa ierarxiya bo'ylab
+// (yo'ldosh → sayyora → Quyosh → galaktika markazi → Mahalliy guruh → superklaster) kamera uzoqlashgan sari ota-ob'ektga o'tadi.
+function flyTo(B,dur,done){
+ if(!FOCUS){setView(B);if(done)done();return;}
+ const A=curView(),pa=wpos(A.o,V3()),pb=wpos(B.o,V3()),cA=chainOf(A.o),cB=chainOf(B.o);
+ const C=cA.find(x=>cB.includes(x))||cA[cA.length-1];
+ const hop=ch=>{const a=[];for(let i=0;i<ch.length-1&&ch[i]!==C;i++)a.push([ch[i],ch[i+1],wpos(ch[i],V3()).distanceTo(wpos(ch[i+1],V3()))]);return a;};
+ const hA=hop(cA),hB=hop(cB),mx=Math.max(0,...hA.map(h=>h[2]),...hB.map(h=>h[2]));
+ const dp=Math.max(A.d,B.d,.9*pa.distanceTo(pb),1.25*mx),up=Math.log(dp/A.d),dn=Math.log(dp/B.d),kp=up+dn>1e-6?up/(up+dn):.5;
+ if(!dur)dur=clamp(1.3+.2*(up+dn),1.4,6.5);
+ FLY={A,B,dp,kp,hA,hB,t:0,dur,done};if(controls)controls.enabled=false;}
+function chainT(o,h,d,dEnd,dp,out){wpos(o,out);
+ for(const[c,p,s]of h){const lo=Math.max(.04*s,dEnd),hi=Math.min(Math.max(1.2*s,lo*1.5),dp),w=hi>lo?sstep(Math.log(lo),Math.log(hi),Math.log(d)):(d>=hi?1:0);
+  if(w>0){wpos(p,_v3).sub(wpos(c,_v2));out.addScaledVector(_v3,w);}}
+ return out;}
+function stepFly(dt){
+ const F=FLY;F.t+=dt;const k=clamp(F.t/F.dur,0,1);
+ const ld=k<F.kp?lerp(Math.log(F.A.d),Math.log(F.dp),ease2(k/F.kp)):lerp(Math.log(F.dp),Math.log(F.B.d),F.kp<1?ease2((k-F.kp)/(1-F.kp)):1),d=Math.exp(ld);
+ chainT(F.A.o,F.hA,d,F.A.d,F.dp,_ta);chainT(F.B.o,F.hB,d,F.B.d,F.dp,_tb);
+ const tg=_ta.lerp(_tb,F.kp<=0?1:F.kp>=1?0:sstep(F.kp-.1,F.kp+.1,k)),u=ease(k);
+ _q.setFromUnitVectors(F.A.dir,F.B.dir);_q2.identity().slerp(_q,u);const dir=F.A.dir.clone().applyQuaternion(_q2);
+ _q.setFromUnitVectors(F.A.up,F.B.up);_q2.identity().slerp(_q,u);camera.up.copy(F.A.up).applyQuaternion(_q2);
+ camera.position.copy(tg).addScaledVector(dir,d);camera.lookAt(tg);
+ if(k>=1){FLY=null;finishView(F.B);if(F.done)F.done();}}
+// harakatlanayotgan nishonga ergashish (Quyosh galaktikada, sayyoralar Quyosh atrofida harakatlanadi)
+function follow(){wpos(FOCUS,_v);camera.position.add(_v3.subVectors(_v,fPrev));controls.target.copy(_v);fPrev.copy(_v);}
+function goLevel(lv,o={}){
+ if(INTRO.on)endIntro(true);
+ if(lv==='cluster'&&o.sub)SUB=o.sub;if(lv==='planets'&&o.pk)PKEY=o.pk;
+ LEVEL=lv;if(!o.keepSel)SEL=null;WH.n=0;
+ const B=levelView(lv);if(o.instant)setView(B);else flyTo(B,o.dur);
+ renderPanel();}
+function flyToObj(o){
+ if(INTRO.on)endIntro(true);
+ const k=o.kind;
+ if(k==='planet'||k==='dwarf')return goLevel('planets',{pk:o.k,keepSel:true});
+ if(k==='sun')return goLevel('ss',{keepSel:true});
+ if(k==='mw')return goLevel('galaxy',{keepSel:true});
+ if(k==='lg'||k==='sc')return goLevel('cluster',{sub:k,keepSel:true});
+ if(k==='belt')LEVEL='ss';else if(k==='moon'){LEVEL='planets';PKEY=o.par;}else if(k==='galaxy'){LEVEL='cluster';SUB='lg';}else if(k==='group'){LEVEL='cluster';SUB='sc';}else LEVEL='galaxy';
+ flyTo(viewOf(o));renderPanel();}
+// g'ildirak chegaraga yetganda (3 marta) — keyingi masshtabga o'tish
+const WH={n:0,dir:0,t:0};
+const canonical=()=>LEVEL==='planets'?OBJ[PKEY]:LEVEL==='ss'?(SSO.geo?OBJ.earth:OBJ.sun):LEVEL==='galaxy'?OBJ.gc:SUB==='lg'?OBJ.lg:OBJ.sc;
+function nextLevel(out){
+ if(FOCUS!==canonical()&&!(LEVEL==='planets'&&FOCUS&&FOCUS.kind==='moon'))return out?{lv:LEVEL,name:t(LEVEL==='cluster'?(SUB==='lg'?'subLG':'subSC'):'L_'+LEVEL)}:null;
+ if(out){if(LEVEL==='planets')return{lv:'ss',name:t('L_ss')};if(LEVEL==='ss')return{lv:'galaxy',name:t('L_galaxy')};if(LEVEL==='galaxy')return{lv:'cluster',sub:'lg',name:t('subLG')};if(SUB==='lg')return{lv:'cluster',sub:'sc',name:t('subSC')};return null;}
+ if(LEVEL==='ss')return{lv:'planets',pk:PKEY,name:tr(OBJ[PKEY].n)};if(LEVEL==='galaxy')return{lv:'ss',name:t('L_ss')};if(LEVEL==='cluster')return SUB==='sc'?{lv:'cluster',sub:'lg',name:t('subLG')}:{lv:'galaxy',name:t('L_galaxy')};return null;}
+function onWheel(e){
+ if(INTRO.on||FLY||!controls||!controls.enabled)return;
+ const d=camera.position.distanceTo(controls.target),out=e.deltaY>0,at=out?d>=controls.maxDistance*.97:d<=controls.minDistance*1.03,now=performance.now();
+ if(!at||now-WH.t>1600||WH.dir!==(out?1:-1))WH.n=0;if(!at)return;
+ WH.dir=out?1:-1;WH.t=now;WH.n++;const nx=nextLevel(out);if(!nx){WH.n=0;return;}
+ if(WH.n===1)toast(t(out?'wheelOut':'wheelIn',nx.name));
+ if(WH.n>=3){WH.n=0;goLevel(nx.lv,nx);}}
+
+// ---------- kirish parvozi: 0–12 s sayyoralar va yo'ldoshlar, 12–24 s Quyosh sistemasidan galaktikagacha,
+//            24–35 s galaktikalar turkumi, 35–43 s Quyosh yoniga qaytish ----------
+const INTRO={on:false,t:0,i:-1,cap:null};
+const SHOTS=[[0,'h','V0',null],[2,'f','earth','c1'],[4.4,'h','earth','c1'],[5.8,'f','jupiter','c2'],[8,'h','jupiter','c2'],[9.2,'f','saturn','c3'],[11,'h','saturn','c3'],
+ [12,'f','ss','c4'],[14.6,'h','ss','c4'],[15.6,'f','galaxy','c5'],[20.4,'h','galaxy','c5'],[24,'f','lg','c6'],[28.4,'h','lg','c6'],[30.6,'f','sc','c7'],[34,'h','sc','c7'],[35,'f','V0','c8'],[42.2,'h','V0','c8'],[43,'end']];
+function shotView(k){return k==='V0'?viewV0():k==='ss'?viewSS():k==='galaxy'?viewGalaxy():k==='lg'?viewLG():k==='sc'?viewSC():viewOf(OBJ[k]);}
+// sutka/s va mln yil/s: Quyosh sistemasi ko'rinmaydigan qismda (15,6–35 s) sana to'xtaydi — intro tugaganda sana bugungiga yaqin qoladi
+function introRates(T){return{ss:T<12?1.2:T<15.6?25:T<35?0:6,cos:T<15.6?0:T<24?5:T<35?10:0};}
+function cap(k){if(k===INTRO.cap)return;INTRO.cap=k;const c=$('#cap');c.style.opacity=0;clearTimeout(cap._t);if(k)cap._t=setTimeout(()=>{c.textContent=t(k);c.style.opacity=1;},k&&c.textContent?450:0);}
+function startIntro(){
+ SEL=null;FLY=null;SSO.geo=false;LEVEL='ss';
+ document.body.classList.add('intro');Object.assign(INTRO,{on:true,t:0,i:-1,cap:null});
+ DSS=D0;TMY=0;updateGal(0);updateSS(DSS,0);
+ $('#introTitle').innerHTML='<div class="big">'+t('iTitle')+'</div><div class="sub">'+t('iSub')+'</div>';$('#introHint').textContent=t('introHint');$('#skipIntro').textContent=t('skip');
+ $('#cap').textContent='';setView(viewV0());controls.enabled=false;renderPanel();}
+function updateIntro(dt){
+ INTRO.t+=dt;const T=INTRO.t;let i=INTRO.i;while(i+1<SHOTS.length&&T>=SHOTS[i+1][0])i++;
+ if(i!==INTRO.i){INTRO.i=i;const s=SHOTS[i];if(s[1]==='end'){endIntro();return;}
+  if(s[1]==='f')flyTo(shotView(s[2]),SHOTS[i+1][0]-s[0]);cap(s[3]);}
+ $('#introTitle').style.opacity=T>.3&&T<3.1?1:0;
+ if(!FLY&&FOCUS){follow();camera.position.sub(controls.target).applyAxisAngle(camera.up,dt*.045).add(controls.target);camera.lookAt(controls.target);}}
+function endIntro(keep){
+ if(!INTRO.on)return;INTRO.on=false;cap(null);
+ document.body.classList.remove('intro');$('#introTitle').style.opacity=0;
+ if(!keep){const full=INTRO.t>=42.9;FLY=null;LEVEL='ss';if(full)setView(curView());else flyTo(viewSS(),1.8);toast(t('endHint'),4200);}
+ calcShift();renderPanel();}
+
+// =====================================================================
+//  7. YOZUVLAR, TANLASH, MASLAHAT OYNASI, PANEL, HUD
+// =====================================================================
+Object.assign(TX,{nearStars:['Quyosh atrofidagi yulduzlar','Окрестности Солнца','Solar neighbourhood']});
+let ALL=[],SHOW_LAB=true,SHOW_ORB=true,PICK=[];
+const DS={sun:1,gc:1,lg:1,f:1};
+const KCLS={sun:'sun',planet:'planet',dwarf:'planet',moon:'moon',belt:'belt',star:'star',arm:'feat',gc:'feat',mw:'gal',galaxy:'gal',lg:'group',group:'group'};
+const KPRI={sun:95,mw:88,planet:80,lg:76,gc:70,dwarf:62,moon:60,galaxy:55,arm:50,group:50,star:45,belt:30};
+const KN={sun:['Yulduz','Звезда','Star'],planet:['Sayyora','Планета','Planet'],dwarf:['Mitti sayyora','Карликовая планета','Dwarf planet'],moon:['Tabiiy yo‘ldosh','Естественный спутник','Natural satellite'],
+ belt:['Kichik jismlar','Малые тела','Small bodies'],star:['Yulduz','Звезда','Star'],sys:['Yulduz sistemasi','Звёздная система','Star system'],ocl:['Ochiq yulduz to‘dasi','Рассеянное скопление','Open cluster'],neb:['Tumanlik','Туманность','Nebula'],
+ arm:['Spiral yeng','Спиральный рукав','Spiral arm'],gc:['Galaktika yadrosi','Ядро Галактики','Galactic nucleus'],tracer:['Yulduz sistemasi','Звёздная система','Star system'],mw:['To‘siqli spiral galaktika','Спиральная галактика с перемычкой','Barred spiral galaxy'],
+ spiral:['Spiral galaktika','Спиральная галактика','Spiral galaxy'],lmc:['Mitti to‘siqli spiral','Карликовая спираль с перемычкой','Barred dwarf spiral'],irr:['Mitti noto‘g‘ri galaktika','Карликовая неправильная','Dwarf irregular'],
+ ell:['Elliptik galaktika','Эллиптическая галактика','Elliptical galaxy'],dsph:['Mitti sferoidal galaktika','Карликовая сфероидальная','Dwarf spheroidal'],dirr:['Mitti noto‘g‘ri galaktika','Карликовая неправильная','Dwarf irregular'],
+ lg:['Galaktikalar guruhi','Группа галактик','Galaxy group'],group:['Galaktikalar guruhi','Группа галактик','Galaxy group'],cluster:['Galaktikalar to‘dasi','Скопление галактик','Galaxy cluster'],sc:['Superklaster','Сверхскопление','Supercluster']};
+function kindName(o){const k=o.kind==='star'?(o.S.ty==='star'?'star':o.S.ty):o.kind==='galaxy'?o.G.ty:o.kind==='group'?(o.G.ty==='cluster'?'cluster':'group'):o.kind;return tr(KN[k]||KN.star);}
+function nameOf(o){return o.kind==='sun'&&DS.sun>1e-3?tr(o.n)+' · '+t('youHere'):tr(o.n);}
+function buildLabels(){ALL.forEach(o=>{if(!KCLS[o.kind])return;const el=document.createElement('div');el.className='lb c-'+KCLS[o.kind]+((o.G&&o.G.big)||o.kind==='mw'||o.kind==='lg'?' big':'');el.innerHTML='<i></i><span></span>';$('#labels').appendChild(el);o.L={el,sp:el.lastChild,w:0,on:false};});labelText();}
+function labelText(){ALL.forEach(o=>{if(o.L){o.L.sp.textContent=nameOf(o);o.L.w=0;}});}
+const _lv=V3(),_pv=V3();
+function labelAlpha(o){const s=DS.sun,g=DS.gc,l=DS.lg;
+ switch(o.kind){
+  case 'sun':return 1-lstep(1.5e5,4e5,s);
+  case 'planet':case 'dwarf':return 1-lstep(2.5e-5,8e-5,s);
+  case 'moon':{const P=OBJ[o.par],d=camera.position.distanceTo(wpos(P,_lv))/S_SS;return 1-lstep(P.fitR*3.5,P.fitR*8,d);}
+  case 'belt':return o.k==='asteroids'?lstep(1.5e-6,4e-6,s)*(1-lstep(3e-5,8e-5,s)):o.k==='kuiper'?lstep(4e-6,1e-5,s)*(1-lstep(1.5e-4,4e-4,s)):lstep(1e-4,4e-4,s)*(1-lstep(.05,.15,s));
+  case 'star':return lstep(1.5e-3,5e-3,s)*(1-lstep(40,120,s));
+  case 'tracer':return lstep(150,400,g)*(1-lstep(5e3,1.2e4,g))*lstep(20,80,s);
+  case 'arm':return lstep(80,250,g)*(1-lstep(3e3,8e3,g))*lstep(20,80,s);
+  case 'gc':return(1-lstep(4e3,1e4,g))*lstep(.5,3,s);
+  case 'mw':return lstep(2500,6000,g)*(1-lstep(4e5,1e6,g));
+  case 'galaxy':{const d=camera.position.distanceTo(wpos(o,_lv)),big=o.G.big;return lstep(o.rw*3,o.rw*6,d)*(1-lstep(big?1.5e5:4e4,big?4e5:9e4,l))*lstep(20,80,s);}
+  case 'lg':return lstep(1.2e5,3e5,l);
+  case 'group':return lstep(8e4,2e5,l)*lstep(o.rw*.8,o.rw*1.6,camera.position.distanceTo(o.pos));}
+ return 0;}
+function updateLabels(){
+ const W=innerWidth,H=innerHeight,ks=H/(2*Math.tan(camera.fov*DEG/2)),vis=[];PICK=[];
+ const home=DS.sun>1e-3;if(OBJ.sun.L.home!==home){OBJ.sun.L.home=home;OBJ.sun.L.sp.textContent=nameOf(OBJ.sun);OBJ.sun.L.w=0;OBJ.sun.L.el.classList.toggle('c-home',home);}
+ for(const o of ALL){const a=labelAlpha(o);
+  if(a<.03){if(o.L&&o.L.on){o.L.on=false;o.L.el.style.display='none';}continue;}
+  let r=13;
+  if(o.ss){o.node.getWorldPosition(_pv);const dd=_pv.distanceTo(camSS.position);_pv.project(camSS);if(o.rv)r=Math.max(13,o.rv/dd*ks);}else{wpos(o,_pv);if(o.rw&&o.kind!=='star')r=Math.max(13,Math.min(140,o.rw*.6/_pv.distanceTo(camera.position)*ks));_pv.project(camera);}
+  const x=(_pv.x+1)/2*W,y=(1-_pv.y)/2*H;
+  if(_pv.z>1||_pv.z<-1||x<-60||x>W+60||y<-30||y>H+30){if(o.L&&o.L.on){o.L.on=false;o.L.el.style.display='none';}continue;}
+  vis.push({o,x,y,a,r,p:(o===SEL?1000:0)+(KPRI[o.kind]||10)+(o.G&&o.G.big?8:0)});}
+ vis.sort((A,B)=>B.p-A.p);const placed=[];
+ for(const v of vis){const o=v.o;PICK.push(v);if(!o.L)continue;const L=o.L;
+  if(!SHOW_LAB&&o!==SEL){if(L.on){L.on=false;L.el.style.display='none';}continue;}
+  if(!L.on){L.el.style.display='flex';L.on=true;}
+  if(!L.w)L.w=L.el.offsetWidth||80;
+  const rc=[v.x-6,v.y-10,v.x+L.w,v.y+10];
+  if(o!==SEL&&placed.some(q=>rc[0]<q[2]&&rc[2]>q[0]&&rc[1]<q[3]&&rc[3]>q[1])){L.el.style.opacity=0;continue;}
+  placed.push(rc);L.el.style.opacity=v.a.toFixed(2);L.el.style.transform='translate('+v.x.toFixed(1)+'px,'+(v.y-9).toFixed(1)+'px)';
+  L.el.classList.toggle('sel',o===SEL);}}
+function pickAt(x,y){let best=null,bd=1e9;for(const p of PICK){let d=Math.hypot(p.x-x,p.y-y);if(p.o.L&&p.o.L.on&&p.o.L.w&&x>p.x&&x<p.x+p.o.L.w&&Math.abs(y-p.y)<10)d=Math.min(d,1);if(d<p.r&&d<bd){bd=d;best=p.o;}}return best;}
+function tipLine(o){const k=o.kind;
+ if(k==='planet'||k==='dwarf')return'a = '+nf(o.P.el[0],2)+' '+un('au')+' · T = '+perS(o.P.T);
+ if(k==='moon')return'r = '+km(o.M.a)+' · T = '+days(Math.abs(o.M.P),2);
+ if(k==='star')return t('fDist')+': '+lyS(o.S.ly);
+ if(k==='tracer')return'R = '+lyS(o.Rk*3261.56)+' · v = '+nf(vcirc(o.Rk))+' '+un('kms')+' · T = '+myrS(TAU/omega(o.Rk));
+ if(k==='galaxy')return t('fDist')+': '+lyS(o.G.ly);
+ if(k==='group')return t('fDist')+': '+lyS(o.G.mly*1e6);
+ if(k==='sun')return nf(VROT)+' '+un('kms')+' · '+t('fGy').toLowerCase()+' ≈ '+myrS(GAL_YEAR);
+ return'';}
+function showTip(o,x,y){const T=$('#tip');if(!o){T.style.display='none';return;}
+ T.innerHTML='<div class="ty">'+kindName(o)+'</div><b>'+tr(o.n)+'</b>'+tipLine(o);T.style.display='block';
+ const w=T.offsetWidth,h=T.offsetHeight;T.style.transform='translate('+Math.min(x+16,innerWidth-w-8)+'px,'+Math.min(y+14,innerHeight-h-8)+'px)';}
+function select(o){SEL=o;renderPanel();const c=$('#selCard');if(c)c.scrollIntoView({block:'nearest',behavior:'smooth'});}
+
+// ---------- o'ng panel ----------
+const LAD=[
+ ['planets',['Yer — Oy masofasi','Расстояние Земля — Луна','Earth–Moon distance'],['384 400 km · 1,3 yorug‘lik soniyasi','384 400 км · 1,3 св. секунды','384,400 km · 1.3 light-seconds']],
+ ['ss',['Quyosh — Yer (1 a.b.)','Солнце — Земля (1 а. е.)','Sun–Earth (1 AU)'],['150 mln km · 8,3 yorug‘lik daqiqasi','150 млн км · 8,3 св. минуты','150 million km · 8.3 light-minutes']],
+ ['ss',['Neptun orbitasi radiusi','Радиус орбиты Нептуна','Radius of Neptune’s orbit'],['30 a.b. · 4,2 yorug‘lik soati','30 а. е. · 4,2 св. часа','30 AU · 4.2 light-hours']],
+ ['ss',['Oort buluti chegarasi','Граница облака Оорта','Edge of the Oort cloud'],['≈ 1,6 yorug‘lik yili','≈ 1,6 св. года','≈ 1.6 light-years']],
+ ['galaxy',['Eng yaqin yulduz (Proksima Sentavr)','Ближайшая звезда (Проксима Центавра)','Nearest star (Proxima Centauri)'],['4,24 yorug‘lik yili','4,24 св. года','4.24 light-years']],
+ ['galaxy',['Somon yo‘li diametri','Диаметр Млечного Пути','Milky Way diameter'],['≈ 100 000 yorug‘lik yili','≈ 100 000 св. лет','≈ 100,000 light-years']],
+ ['cluster',['Andromeda galaktikasigacha','До галактики Андромеды','To the Andromeda Galaxy'],['2,5 mln yorug‘lik yili','2,5 млн св. лет','2.5 million light-years']],
+ ['cluster',['Mahalliy guruh diametri','Диаметр Местной группы','Local Group diameter'],['≈ 10 mln yorug‘lik yili','≈ 10 млн св. лет','≈ 10 million light-years']],
+ ['cluster',['Virgo superklasteri diametri','Диаметр сверхскопления Девы','Virgo Supercluster diameter'],['≈ 110 mln yorug‘lik yili','≈ 110 млн св. лет','≈ 110 million light-years']]];
+function factsRows(o){const R=[],k=o.kind,gs=8.2*3261.56;
+ if(k==='sun')R.push([t('fR'),km(696000)],[t('fM'),sci(1.989,30,3)+' '+un('kg')],[t('fTeff'),nf(5772)+' '+un('K')],[t('fAge'),nf(4.6,1)+' '+un('gyr')],[t('fV'),'≈ '+nf(VROT)+' '+un('kms')],[t('fGy'),'≈ '+myrS(GAL_YEAR)],[t('fRgc'),lyS(gs)]);
+ else if(k==='planet'||k==='dwarf'){const P=o.P;R.push([t('fR'),km(P.R,P.R<3000?1:0)],[t('fM'),sci(P.m[0],P.m[1])+' '+un('kg')],[t('fA'),nf(P.el[0],P.el[0]<2?3:2)+' '+un('au')+' ≈ '+nf(P.el[0]*149.598,1)+' '+un('mkm')],[t('fLt'),ltS(P.el[0])],[t('fT'),perS(P.T)],[t('fRot'),rotS(P.rot)],[t('fTilt'),nf(P.tilt,2)+'°'],[t('fMoons'),P.moons]);}
+ else if(k==='moon'){const M=o.M;R.push([t('fR'),km(M.R,M.R<100?1:0)],[t('fAp'),km(M.a)],[t('fTm'),days(Math.abs(M.P),Math.abs(M.P)<10?3:2)+(M.P<0?' ('+t('retro')+')':'')]);}
+ else if(k==='star'){R.push([t('fDist'),lyS(o.S.ly)]);if(o.S.lum)R.push([t('fLum'),'≈ '+nf(o.S.lum)+' L☉']);}
+ else if(k==='tracer')R.push([t('fRgc'),lyS(o.Rk*3261.56)],[t('fV'),nf(vcirc(o.Rk))+' '+un('kms')],[t('fGy'),myrS(TAU/omega(o.Rk))]);
+ else if(k==='gc')R.push([t('fDist'),lyS(gs)],[t('fMass'),sci(4.3,6,1)+' '+un('msun')]);
+ else if(k==='mw')R.push([t('fD'),'≈ '+lyS(1e5)],[t('fN'),'100–400 '+t('bn')],[t('fThick'),'≈ '+lyS(1000)],[t('fMass'),'≈ '+sci(1.5,12,1)+' '+un('msun')],[t('fGy'),'≈ '+myrS(GAL_YEAR)]);
+ else if(k==='galaxy'){const G=o.G;R.push([t('fDist'),lyS(G.ly)]);if(G.Dly)R.push([t('fD'),'≈ '+lyS(G.Dly)]);if(G.stars)R.push([t('fN'),'≈ '+nf(G.stars[0])+' '+t(G.stars[1])]);}
+ else if(k==='lg')R.push([t('fD'),'≈ '+lyS(1e7)],[t('fMem'),'80+']);
+ else if(k==='group')R.push([t('fDist'),lyS(o.G.mly*1e6)],[t('fMem'),o.G.mem]);
+ else if(k==='sc')R.push([t('fD'),'≈ '+lyS(1.1e8)],[t('fMem'),'~100'],[t('fMass'),'≈ '+sci(1,15,0)+' '+un('msun')]);
+ else if(k==='belt')R.push([t('fRange'),({asteroids:nf(2.2,1)+'–'+nf(3.3,1),kuiper:'30–50',oort:nf(2000)+'–'+nf(100000)})[o.k]+' '+un('au')]);
+ return R;}
+const tbl=R=>'<table class="sci facts">'+R.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</table>';
+function selCard(){if(!SEL)return'<div class="card" id="selCard"><h4>'+t('selH')+'</h4><p class="note">'+t('selHint')+'</p></div>';const o=SEL;
+ return'<div class="card" id="selCard"><h4>'+t('selH')+' · '+kindName(o)+'</h4><h3>'+tr(o.n)+'</h3>'+(o.d?'<p class="note" style="color:#c9d4ec;font-size:12.5px">'+tr(o.d)+'</p>':'')+tbl(factsRows(o))+
+  '<div class="grid2" style="margin-top:9px"><button class="btn blue" id="bFly">'+t('flyTo')+'</button><button class="btn" id="bUnsel">'+t('unsel')+'</button></div></div>';}
+function row(o,cells){return'<tr class="clickable'+(SEL===o?' hl':'')+'" data-obj="'+o.k+'">'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
+function sciCard(lv){
+ if(lv==='planets'){const o=OBJ[PKEY],ms=o.moons;if(!ms.length)return'<div class="card"><h4>'+t('moonsOf',tr(o.n))+'</h4><p class="note">'+t('noMoons',tr(o.n))+'</p></div>';
+  return'<div class="card"><h4>'+t('moonsOf',tr(o.n))+'</h4><table class="sci"><tr><th>'+t('thMoon')+'</th><th>'+t('thAk')+'</th><th>'+t('thT')+'</th></tr>'+ms.map(m=>row(m,[tr(m.n),km(m.M.a),days(Math.abs(m.M.P),Math.abs(m.M.P)<10?2:1)])).join('')+'</table><p class="note">'+t('moonsNote')+'</p></div>';}
+ if(lv==='ss')return'<div class="card"><h4>'+t('L_ss')+'</h4><table class="sci"><tr><th>'+t('thPlanet')+'</th><th>'+t('thAU')+'</th><th>'+t('thT')+'</th><th>'+t('thLight')+'</th></tr>'+PLANETS.map(P=>row(OBJ[P.k],[tr(P.n),nf(P.el[0],2),perS(P.T),ltS(P.el[0])])).join('')+'</table><p class="note">'+t('ssNote')+'</p></div>';
+ if(lv==='galaxy')return'<div class="card"><h4>'+t('galH')+'</h4>'+tbl(factsRows(OBJ.mw).concat([[t('fRgc'),lyS(8.2*3261.56)],[t('fV'),'≈ '+nf(VROT)+' '+un('kms')]]))+'<div class="ro" id="sunTurn"></div><p class="note">'+t('galNote')+'</p></div>';
+ if(SUB==='lg')return'<div class="card"><h4>'+t('subLG')+'</h4><table class="sci"><tr><th>'+t('thGal')+'</th><th>'+t('thType')+'</th><th>'+t('thDist')+'</th></tr>'+['mw','m31','m33','lmc','smc','m32','m110','sgr','ngc6822','ic1613','fornax'].map(k=>{const o=OBJ[k];return row(o,[tr(o.n),kindName(o),o.kind==='mw'?'—':lyS(o.G.ly)]);}).join('')+'</table><p class="note">'+t('lgNote')+'</p></div>';
+ return'<div class="card"><h4>'+t('subSC')+'</h4><table class="sci"><tr><th>'+t('thGroup')+'</th><th>'+t('thDist')+'</th><th>'+t('thN')+'</th></tr>'+SCG.filter(G=>!G.hidden).map(G=>row(OBJ[G.k],[tr(G.n),lyS(G.mly*1e6),G.mem])).join('')+'</table><p class="note">'+t('scNote')+'</p></div>';}
+function renderPanel(){
+ const lv=LEVEL;let h='<div class="phead"><div><div class="kicker">'+t('kicker')+'</div><h2>'+t('title')+'</h2></div><div class="lang" role="group" aria-label="'+t('langT')+'">'+['uz','ru','en'].map(l=>'<button data-lang="'+l+'" class="'+(l===LANG?'on':'')+'">'+l.toUpperCase()+'</button>').join('')+'</div></div>';
+ h+='<p class="desc">'+t('D_'+lv)+'</p>';
+ h+='<div class="card"><h4>'+t('scaleH')+'</h4><div class="lvl">'+['planets','ss','galaxy','cluster'].map(k=>'<button class="btn '+(k===lv?'on':'')+'" data-lv="'+k+'">'+t('L_'+k)+'<small>'+t('S_'+k)+'</small></button>').join('')+'</div>';
+ if(lv==='planets')h+='<div class="chips">'+PLANETS.map(P=>'<button class="btn '+(P.k===PKEY?'on':'')+'" data-pk="'+P.k+'">'+tr(P.n)+'</button>').join('')+'</div>';
+ if(lv==='cluster')h+='<div class="seg"><button class="btn '+(SUB==='lg'?'on':'')+'" data-sub="lg">'+t('subLG')+'</button><button class="btn '+(SUB==='sc'?'on':'')+'" data-sub="sc">'+t('subSC')+'</button></div>';
+ h+='</div>'+selCard();
+ h+='<div class="card"><h4>'+t('animH')+'</h4><div class="grid2"><button class="btn gold" id="bIntro">'+t('intro')+'</button><button class="btn blue" id="bPause">'+(paused?t('resume'):t('pause'))+'</button></div>'+
+  '<label class="chk"><input type="checkbox" id="cOrb"'+(SHOW_ORB?' checked':'')+'>'+t('orbits')+'</label><label class="chk"><input type="checkbox" id="cLab"'+(SHOW_LAB?' checked':'')+'>'+t('labels')+'</label>'+
+  '<label class="lbl" for="spd">'+t('speed')+' <b id="spdV"></b></label><input type="range" id="spd" min="-1" max="1" step="0.01" value="'+SPD+'"><div class="ro" id="clockRO"></div></div>';
+ if(lv==='ss'||lv==='planets')h+='<div class="card"><h4>'+t('refH')+'</h4><div class="seg"><button class="btn '+(!SSO.geo?'on':'')+'" data-geo="0">'+t('helio')+'</button><button class="btn '+(SSO.geo?'on':'')+'" data-geo="1">'+t('geo')+'</button></div><p class="note">'+t(SSO.geo?'geoTxt':'helioTxt')+'</p></div>';
+ h+=sciCard(lv);
+ h+='<div class="card"><h4>'+t('unitsH')+'</h4><ul class="ladder">'+LAD.map(L=>'<li class="'+(L[0]===lv?'on':'')+'"><span>'+tr(L[1])+'</span><b>'+tr(L[2])+'</b></li>').join('')+'</ul><p class="note">'+t('unitsDef')+'</p></div>';
+ $('#sideInner').innerHTML=h;updateDyn();}
+function rates(){const f=Math.pow(10,SPD),ss=Math.exp(Math.log(20)*lstep(4e-7,1.2e-5,DS.f)),cos=lerp(1,10,lstep(3e3,1.5e4,DS.gc))*lstep(.3,30,DS.sun);return{ss:ss*f,cos:cos*f,ssB:ss*f,cosB:lerp(1,10,lstep(3e3,1.5e4,DS.gc))*f};}
+function updateDyn(){
+ const R=rates(),s=$('#spdV');if(s)s.textContent=t('perSec',(LEVEL==='planets'||LEVEL==='ss')?days(R.ssB,R.ssB<10?2:1):myrS(R.cosB));
+ const c=$('#clockRO');if(c)c.innerHTML=t('date')+': <b>'+dateS(DSS)+'</b><br>'+t('cosmic')+': <b>'+t('cosmicV',myrS(TMY))+'</b>';
+ const st=$('#sunTurn');if(st)st.innerHTML=t('sunTurn','<b>'+nf((OM_SUN*TMY/DEG)%360,1)+'</b>');}
+function updateHUD(){const s=DS.sun,g=DS.gc,l=DS.lg,f=freeArea();let nm;
+ if(s<4e-4)nm=(FOCUS&&/planet|dwarf|moon/.test(FOCUS.kind)&&DS.f<40*S_SS)?t('L_planets'):t('L_ss');else if(s<40)nm=t('nearStars');else if(g<6e3)nm=t('L_galaxy');else if(l<1.5e5)nm=t('subLG');else nm=t('subSC');
+ const fw=2*DS.f*Math.tan(camera.fov*DEG/2)*f.w/innerHeight*GU;
+ $('#hud').innerHTML='<div class="k">'+t('scaleNow')+': '+nm+'</div>'+(s<4e-4?t('compressed'):t('frameW',lyS(fw)))+'<br>'+(s<.3?t('date')+': <b>'+dateS(DSS)+'</b>':t('cosmic')+': <b>'+t('cosmicV',myrS(TMY))+'</b>');}
+function setLang(l){LANG=l;const d=document.documentElement;d.dataset.tl=l;d.lang=l;d.classList.toggle('alif-old',l!=='uz');labelText();renderPanel();updateHUD();const sf=$('#soloFull');sf.title=t('fs');sf.setAttribute('aria-label',t('fs'));}
+function setGeo(on){if(SSO.geo===on)return;SSO.geo=on;if(LEVEL==='ss')flyTo(viewSS(),1.3);renderPanel();}
+function toast(msg,ms=2400){const e=$('#toast');e.innerHTML=msg;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),ms);}
+
+// =====================================================================
+//  8. PROTSEDURAL TEKSTURALAR NAVBATI, SO'NISHLAR, CHIZISH, ASOSIY SIKL
+// =====================================================================
+// teksturalar kadrlar orasida bo'lib-bo'lib hisoblanadi (har kadrda ≤ 7 ms) — sahifa darhol ochiladi
+const TQ=[];let TJ=null;
+const TPRI={jupiter:1,io:2,europa:2,ganymede:2,callisto:2,saturn:3,titan:4,rhea:4,iapetus:4,dione:4,tethys:4,enceladus:4,mimas:4};
+function queueTex(k,mat,big){TQ.push({k,mat,big,p:TPRI[k]||9});TQ.sort((a,b)=>a.p-b.p);}
+function texJob(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,o=[0,0,0];let y=0;
+ return t0=>{while(y<h&&performance.now()-t0<7){const lat=(.5-(y+.5)/h)*Math.PI,cl=Math.cos(lat),sl=Math.sin(lat);
+   for(let x=0;x<w;x++){const lon=((x+.5)/w-.5)*TAU;fn(cl*Math.cos(lon),sl,-cl*Math.sin(lon),lat,lon,o);const i=(y*w+x)*4;d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2];d[i+3]=255;}y++;}
+  if(y<h)return null;g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t;};}
+function texStep(){const t0=performance.now();
+ while(performance.now()-t0<7){if(!TJ){const q=TQ.shift();if(!q)return;if(!STY[q.k])continue;TJ={q,job:texJob(q.big?512:256,q.big?256:128,STY[q.k])};}
+  const tex=TJ.job(t0);if(tex){const m=TJ.q.mat;m.map=tex;m.color.set(0xffffff);m.needsUpdate=true;TJ=null;}else return;}}
+function fades(){const s=DS.sun,g=DS.gc,wSS=1-lstep(4e-5,4e-4,s),orb=SHOW_ORB?1:0;
+ for(const o of SSO.planets)o.node.visible=wSS>.002;
+ for(const l of SSO.orbitLines){l.material.opacity=l.userData.op*wSS*orb;l.visible=l.material.opacity>.004;}
+ for(const o of SSO.planets){if(!o.moons.length)continue;const d=camera.position.distanceTo(wpos(o,_lv))/S_SS,f=(1-lstep(o.fitR*5,o.fitR*14,d))*orb;for(const m of o.moons){m.line.material.opacity=m.line.userData.op*f;m.line.visible=f>.004;}}
+ SSO.belts.ab.material.uniforms.uFade.value=SSO.belts.kb.material.uniforms.uFade.value=wSS;
+ SSO.belts.oc.material.uniforms.uFade.value=lstep(1500*S_SS,6000*S_SS,s)*(1-lstep(.03,.08,s));
+ const sp=GAL.sunSpr;sp.position.copy(ANCH);const sc=s*40*2*Math.tan(camera.fov*DEG/2)/innerHeight;sp.scale.set(sc,sc,1);sp.material.opacity=lstep(1.5e-4,1.5e-3,s)*(1-lstep(3e3,2e4,s));sp.visible=sp.material.opacity>.003;
+ const gr=lstep(5,60,s)*(1-lstep(8e3,2e4,g));for(const r of GAL.rings){r.material.opacity=r.userData.op*orb*gr*(r===GAL.sunOrbit?lstep(2,30,s)/Math.max(lstep(5,60,s),1e-3):1);r.visible=r.material.opacity>.004;}
+ GAL.trP.material.uniforms.uFade.value=gr;GAL.locP.material.uniforms.uFade.value=1-lstep(80,200,s);
+ // Quyosh yonidan (galaktika ichidan) qaraganda: Somon yo'li xira, HII hududlari deyarli ko'rinmaydi,
+ // markaz chang ortida yashiringan; uzoq galaktikalar (superklaster) — faqat galaktikadan tashqarida
+ const kG=lstep(.5,50,s),gF=lerp(.15,1,kG);for(const m of GAL.mwMats)m.uniforms.uFade.value=gF;
+ const hF=lerp(.03,1,kG);for(const m of GAL.hii)m.uniforms.uFade.value=hF;
+ GAL.gcMat.uniforms.uFade.value=gF;GAL.core.material.opacity=lerp(.05,1,lstep(1,80,s));
+ for(const m of GAL.lgMats)m.uniforms.uFade.value=gF;     // yo'ldosh galaktikalar ham galaktika ichidan xira (Magellan bulutlari — xira dog'lar)
+ GAL.sc.material.uniforms.uFade.value=lstep(1.5e3,6e4,s);
+ // to'da gazi: uzoqdan to'dani belgilaydi, yaqinlashganda (to'da ichida) deyarli so'nadi
+ const hz=lstep(5e4,2.5e5,DS.lg);for(const h of GAL.scGlow){const s=h.scale.x,o=h.userData.op*hz*lerp(.25,1,lstep(s*.5,s*3,camera.position.distanceTo(h.position)));h.material.opacity=o;h.visible=o>.004;}
+ if(FMAT)FMAT.uniforms.uExp.value=1+.4*lstep(5e4,5e5,DS.lg);}
+function measure(){DS.sun=camera.position.distanceTo(ANCH);DS.gc=camera.position.length();DS.lg=camera.position.distanceTo(OBJ.lg.pos);DS.f=FOCUS?camera.position.distanceTo(wpos(FOCUS,_lv)):1;}
+// QS kamerasi dunyo kamerasidan hosil qilinadi: o'rni (Quyoshga nisbatan, QS birliklarida) va yo'nalishi (ekliptika sistemasida)
+function deriveSS(){camSS.position.copy(camera.position).sub(ANCH).applyQuaternion(QSSi).divideScalar(S_SS);camSS.quaternion.copy(QSSi).multiply(camera.quaternion);camSS.updateMatrixWorld();}
+function render(){const ss=DS.sun<.08;
+ renderer.setRenderTarget(RT||null);renderer.clear();renderer.render(sceneFar,camera);if(ss){renderer.clearDepth();renderer.render(sceneSS,camSS);}
+ if(RT){BLOOM.render(renderer,null,RT,.016,false);renderer.setRenderTarget(null);FMAT.uniforms.tDiffuse.value=RT.texture;FQ.render(renderer);}}
+let last=performance.now()/1000,TS=0,paused=false,SPD=0,hudT=0;
+let viewShift=0,viewCur=0,viewShiftY=0,viewCurY=0;
+function calcShift(){const sd=$('#side');if(!sd)return;const R=sd.getBoundingClientRect().left,below=soloPanelBelow();viewShift=!below&&R>120?Math.round(innerWidth/2-R/2):0;viewShiftY=below?Math.round(innerHeight/2-below.top/2):0;}
+setInterval(()=>{if(typeof camera!=='undefined'&&camera)calcShift();},1000);
+let onScreen=true;
+if(EMBED&&INFRAME&&'IntersectionObserver' in window)new IntersectionObserver(es=>{onScreen=es[es.length-1].isIntersecting;}).observe($('#stage'));
+let soloOn=!INFRAME,soloHintT=0,drag=null;
+function animate(){
+ requestAnimationFrame(animate);
+ const now=performance.now()/1000,dt=Math.min(now-last,.05);last=now;
+ if(!onScreen&&!document.fullscreenElement)return;
+ texStep();TS+=dt;measure();
+ const R=INTRO.on?introRates(INTRO.t):paused?{ss:0,cos:0}:rates();DSS+=R.ss*dt;TMY+=R.cos*dt;
+ updateGal(TMY);updateSS(DSS,TS);
+ if(INTRO.on)updateIntro(dt);
+ if(FLY)stepFly(dt);else if(!INTRO.on&&FOCUS){follow();controls.enabled=soloOn;controls.update();}
+ const free=!document.body.classList.contains('intro');viewCur+=((free?viewShift:0)-viewCur)*Math.min(1,dt*5);viewCurY+=((free?viewShiftY:0)-viewCurY)*Math.min(1,dt*5);
+ if(Math.abs(viewCur)>.5||Math.abs(viewCurY)>.5){camera.setViewOffset(innerWidth,innerHeight,viewCur,viewCurY,innerWidth,innerHeight);camSS.setViewOffset(innerWidth,innerHeight,viewCur,viewCurY,innerWidth,innerHeight);}
+ else if(camera.view&&camera.view.enabled){camera.clearViewOffset();camSS.clearViewOffset();}
+ camera.updateMatrixWorld();deriveSS();updateSSView();measure();fades();render();updateLabels();
+ if(now-hudT>.2){hudT=now;updateHUD();updateDyn();}}
+
+// =====================================================================
+//  9. BOSHQARUV VA ISHGA TUSHIRISH
+// =====================================================================
+function bindUI(){
+ $('#skipIntro').onclick=()=>endIntro();
+ const side=$('#sideInner');
+ side.addEventListener('click',e=>{const b=e.target.closest('button,tr[data-obj]');if(!b)return;const D=b.dataset;
+  if(D.lang)setLang(D.lang);else if(D.lv)goLevel(D.lv,D.lv==='planets'?{pk:PKEY}:{});else if(D.pk)goLevel('planets',{pk:D.pk});else if(D.sub)goLevel('cluster',{sub:D.sub});
+  else if(D.geo)setGeo(D.geo==='1');else if(D.obj){const o=OBJ[D.obj];if(o){SEL=o;flyToObj(o);}}
+  else if(b.id==='bIntro')startIntro();else if(b.id==='bPause'){paused=!paused;renderPanel();toast(t(paused?'paused':'resumed'));}
+  else if(b.id==='bFly'&&SEL)flyToObj(SEL);else if(b.id==='bUnsel'){SEL=null;renderPanel();}});
+ side.addEventListener('change',e=>{if(e.target.id==='cOrb')SHOW_ORB=e.target.checked;else if(e.target.id==='cLab'){SHOW_LAB=e.target.checked;}});
+ side.addEventListener('input',e=>{if(e.target.id==='spd'){SPD=+e.target.value;updateDyn();}});
+ const cv=renderer.domElement;
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,t:performance.now()};showTip(null);});
+ cv.addEventListener('pointerup',e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.x,e.clientY-drag.y),quick=performance.now()-drag.t<450;drag=null;if(moved>6||!quick||INTRO.on)return;const o=pickAt(e.clientX,e.clientY);if(o)select(o);});
+ cv.addEventListener('dblclick',e=>{if(INTRO.on)return;const o=pickAt(e.clientX,e.clientY);if(o){SEL=o;flyToObj(o);}});
+ cv.addEventListener('pointermove',e=>{if(e.buttons||INTRO.on){showTip(null);return;}const o=pickAt(e.clientX,e.clientY);showTip(o,e.clientX,e.clientY);cv.style.cursor=o?'pointer':'';});
+ cv.addEventListener('pointerleave',()=>showTip(null));
+ cv.addEventListener('wheel',onWheel,{passive:true});
+ window.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toUpperCase();if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(INTRO.on){if(e.key===' '||e.key==='Enter'||e.key==='Escape'||e.key==='ArrowRight'){e.preventDefault();endIntro();}return;}
+  const k=e.key.toLowerCase();
+  if(k==='escape'){if(SEL){SEL=null;renderPanel();}}else if(k==='f')toggleFull();else if(k==='p'||k===' '){e.preventDefault();paused=!paused;renderPanel();toast(t(paused?'paused':'resumed'));}
+  else if(k>='1'&&k<='4')goLevel(['planets','ss','galaxy','cluster'][+k-1],k==='1'?{pk:PKEY}:{});else if(k==='i')startIntro();});
+ document.addEventListener('fullscreenchange',()=>{const fs=!!document.fullscreenElement;$('#soloFull').classList.toggle('on',fs);$('#soloFull').title=t(fs?'fsExit':'fs');});
+ $('#soloFull').onclick=toggleFull;$('#soloFull').title=t('fs');
+ window.addEventListener('resize',()=>{calcShift();});
+}
+function toggleFull(){if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||function(){}).call(document.documentElement);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}
+// Darslik ichida: sahna bosilmaguncha g'ildirak sahifani aylantiradi
+function bindSolo(){
+ const on=()=>{soloOn=true;},off=()=>{if(INFRAME)soloOn=false;};
+ window.addEventListener('pointerdown',on,true);document.documentElement.addEventListener('mouseleave',off);window.addEventListener('blur',off);
+ try{if(INFRAME)window.parent.document.addEventListener('pointermove',off,{passive:true});}catch(e){}
+ renderer.domElement.addEventListener('wheel',e=>{if(soloOn||e.ctrlKey||INTRO.on)return;const n=performance.now();if(n-soloHintT>9000){soloHintT=n;toast(t('clickFirst'),2000);}},{passive:true});}
+async function init(){
+ $('#loaderT').textContent=t('loader');$('#skipIntro').textContent=t('skip');
+ if(typeof THREE==='undefined'||!THREE.OrbitControls){$('#loader').innerHTML='<div class="err">'+t('loadErr')+'</div>';return;}
+ try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);}catch(e){}
+ await new Promise(r=>setTimeout(r,20));
+ try{
+  initThree();buildSS();buildGalaxy();buildLocal();buildLG();buildSC();
+  GAL.mwMats=[GAL.disk,...GAL.pat.children,...GAL.ori.children].filter(o=>o.material&&o.material.uniforms&&o.material.uniforms.uFade&&o.material.blending===THREE.AdditiveBlending).map(o=>o.material);
+  UPE=V3(0,1,0).applyQuaternion(QSS);ALL=Object.values(OBJ);
+  updateGal(0);updateSS(DSS,0);FOCUS=OBJ.sun;
+  buildLabels();bindUI();bindSolo();
+  const want={sayyoralar:'planets',quyosh:'ss',galaktika:'galaxy',turkum:'cluster'}[decodeURIComponent((location.hash||'').slice(1))];
+  if(want){document.body.classList.remove('intro');LEVEL=want;setView(levelView(want));renderPanel();calcShift();viewCur=viewShift;viewCurY=viewShiftY;}
+  else startIntro();
+  renderer.compile(sceneFar,camera);renderer.compile(sceneSS,camSS);
+ }catch(err){console.error(err);$('#loader').innerHTML='<div class="err">'+String(err&&err.message||err)+'</div>';return;}
+ $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},1000);
+ last=performance.now()/1000;animate();}
+init();
+</script>
+<script>
+// Yangi o'zbek alifbosi: DOM matnlari (faqat UZ rejimida; RU/EN da html.alif-old — o'zgartirmaydi)
+(function(){const AL=window.YAF_ALIF;if(!AL)return;const bad=/^(SCRIPT|STYLE|TEXTAREA)$/;
+ const fix=n=>{if(n.nodeType===3){const p=n.parentNode;if(!p||bad.test(p.nodeName))return;const v=n.nodeValue,w=AL.A(v);if(w!==v)n.nodeValue=w;}
+  else if(n.nodeType===1&&!bad.test(n.nodeName)){if(n.title){const t=AL.A(n.title);if(t!==n.title)n.title=t;}const al=n.getAttribute('aria-label');if(al){const t=AL.A(al);if(t!==al)n.setAttribute('aria-label',t);}n.childNodes.forEach(fix);}};
+ document.title=AL.A(document.title);fix(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</body></html>

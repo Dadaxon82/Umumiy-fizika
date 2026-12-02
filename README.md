@@ -19,6 +19,7 @@ Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizik
 | O‘qituvchi uchun qo‘llanma, 2 × 15 haftalik taqvim | `oqituvchi.html` |
 | Atamalar lug‘ati (141 atama, UZ–RU–EN), dasturiy vositalar va onlayn resurslar | `glossariy.html`, `vositalar.html` |
 | 36 ta interaktiv model (brauzerda, ovozli namoyish bilan) | `simulyatorlar.html`, `js/sims.js` |
+| 3D ilmiy model «Koinot tuzilishi va masshtablari» (Three.js): kirish parvozi (43 s) — sayyoralar va yo‘ldoshlar → Quyosh sistemasi → Somon yo‘li → Mahalliy guruh va Virgo superklasteri → qaytish; to‘rt masshtab, Quyosh/Yer sanoq sistemalari, UZ/RU/EN; M1 ma’ruzasining 5-bo‘limiga joylangan | `koinot-modellari.html` |
 | 3D ilmiy sayohat «Atom yadrosining modellari» (Three.js): 11 sahna, yadro laboratoriyasi, «Nuclear Detective» o‘yini; M25–M27 ma’ruzalarining 5-bo‘limiga joylangan | `yadro-modellari.html` |
 | 3D ilmiy sayohat «Geometrik optika» (Three.js): kirish parvozi (kamalak), 7 sahna — kamalak, yupqa linza, linza formulasi, optik skam’ya, ko‘z va ko‘zoynak, to‘la ichki qaytish, qutblanish; yakuniy parvoz (suv 45°, ko‘zgu 45°, suv 15° → kosmos); M22 ma’ruzasining 5-bo‘limiga joylangan | `optika-modellari.html` |
 
@@ -41,6 +42,8 @@ Sahifalar `gen/` papkasidagi Python fayllaridan yaratiladi (HTML fayllarni qo‘
 - `gen/other.py` — mustaqil ta’lim mavzulari, keys-stadilar, lug‘at, vositalar;
 - `gen/tours.py` — modellarning ovozli namoyish bosqichlari;
 - `gen/common.py` — sarlavha, menyu, adabiyotlar, xalqaro manbalar; `gen/build.py` — sahifa shablonlari va TN matritsasi.
+
+`koinot-modellari.html` — alohida (generatorsiz) fayl: ikki sahna — galaktik masshtab (1 birlik = 100 yorug‘lik yili) va siqilgan Quyosh sistemasi; ikkinchi sahna kamerasi asosiy kameradan hosil qilinadi, logarifmik chuqurlik buferi va bloom ishlatiladi. Sayyoralar — JPL orbital elementlari va Kepler tenglamasi bo‘yicha bugungi sanadan; yo‘ldoshlar — sayyora ekvatori tekisligida; galaktika differensial aylanadi (Quyosh R₀ = 8,2 kpk, v ≈ 230 km/s). Teksturalar: Yer va Oy — threejs.org dan yuklanadi, qolganlari protsedural. Boshlang‘ich masshtab: `#sayyoralar`, `#quyosh`, `#galaktika`, `#turkum` (kirish parvozisiz); `?embed=1` — ma’ruza ichidagi ko‘rinish. Ma’ruzaga ulash: `gen/lec_mex.py` dagi `sim3d` maydoni (`"app": "koinot-modellari.html"`, `note` — iframe ostidagi izoh).
 
 `optika-modellari.html` — alohida (generatorsiz) fayl, xuddi shu dvigatel asosida: sahnalar `kamalak, linza, formula, skamya, koz, tola, qutb`; `optika-modellari.html#linza` — kirish parvozisiz shu sahnadan; `?embed=1` — ma’ruza ichidagi ko‘rinish; `?solo=linza,skamya` — faqat shu sahnalar (kirish va yakuniy parvozsiz). Ma’ruzaga ulash: `gen/lec_opt.py` dagi `sim3d` maydoni, `app` kaliti bilan (`"app": "optika-modellari.html"`).
 

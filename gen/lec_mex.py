@@ -7,6 +7,18 @@ L = []
 L.append(dict(
  n=1, short="Moddiy nuqta kinematikasi", sim="kinem", refs=[1, 2, 3], intl=["halliday", "openstax1", "si"], tn=["TN1", "TN3", "TN7"],
  phet=[("The Moving Man", "moving-man"), ("Vector Addition", "vector-addition")],
+ sim3d={"app": "koinot-modellari.html", "tour": "koinot", "title": "Interaktiv model: Koinot tuzilishi va masshtablari (3D)",
+        "text": "Three.js asosidagi 3D ilmiy model: sayyoralar va ularning tabiiy yo‘ldoshlaridan Quyosh sistemasi, Somon yo‘li galaktikasi va galaktikalar to‘dalarigacha — "
+                "fazoviy masshtablar 10⁴ km dan 10⁸ yorug‘lik yiligacha. Kirish parvozi (43 s): 0–12 s — Yer va Oy, Yupiter va Saturn o‘z yo‘ldoshlari bilan; "
+                "12–24 s — Quyosh sistemasidan galaktikaga uzoqlashish (Quyosh boshqa yulduz sistemalari bilan birga galaktika markazi atrofida ≈ 230 km/s tezlikda aylanadi); "
+                "24–35 s — Mahalliy guruh (Somon yo‘li, Andromeda, Uchburchak va mitti galaktikalar) hamda Virgo superklasteri; 35–43 s — Quyosh sistemasiga qaytish. "
+                "So‘ng o‘ng paneldagi tugmalar bilan masshtabni tanlang. Sayyoralar holati bugungi sana uchun JPL orbital elementlari bo‘yicha Kepler tenglamasidan hisoblanadi; "
+                "«Sanoq sistemasi» bo‘limida Yerga bog‘langan sistemaga (Ptolemey, Tixo Brage) o‘tsangiz, sayyoralar sirtmoqsimon yo‘l chizadi — harakatning nisbiyligiga yaqqol misol.",
+        "note": "Kirish parvozini o‘ng pastdagi «Introni o‘tkazish» tugmasi bilan o‘tkazib yuborish, o‘ng paneldagi «Intro (43 s) qayta ko‘rish» tugmasi bilan qayta ko‘rish mumkin. "
+                "Ob’ekt ustiga kursorni olib boring — qisqa ma’lumot chiqadi; bosing — to‘liq ma’lumot o‘ng panelda ko‘rinadi. Sahnani sichqoncha bilan aylantiring; "
+                "yaqinlashtirish uchun avval sahnani bosing, so‘ng g‘ildirakdan foydalaning (chegarada yana 3 marta aylantirsangiz, keyingi masshtabga o‘tiladi). "
+                "Klaviatura: 1–4 — masshtablar, I — intro, P yoki probel — pauza, F — to‘liq ekran. Quyosh sistemasida masofalar siqilgan va jismlar kattalashtirilgan; "
+                "model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi."},
  title="Moddiy nuqta kinematikasi. Fazo, vaqt va sanoq sistemasi. Fizik kattaliklar va o‘lchov birliklari",
  goal="Mexanik harakatni tavsiflash usullarini — sanoq sistemasi, trayektoriya, yo‘l va ko‘chish, tezlik va tezlanish tushunchalarini — hamda fizik kattaliklar va SI birliklar tizimini o‘rganish; to‘g‘ri chiziqli tekis o‘zgaruvchan harakat tenglamalarini qo‘llash ko‘nikmasini shakllantirish.",
  outcomes=["sanoq sistemasini tanlaydi va harakatning nisbiyligini misollar bilan izohlaydi;",
@@ -35,7 +47,11 @@ $$v=v_0+at,\qquad x=x_0+v_0t+\frac{at^2}{2},\qquad v^2-v_0^2=2a(x-x_0)$$
            r"\(v=8-2t\); \(t=4\) s da \(v=0\) — burilish nuqtasi, \(x(4)=16\) m. \(x(6)=48-36=12\) m. Ko‘chish \(\Delta x=12\) m, yo‘l \(s=16+(16-12)=20\) m, ya’ni \(s>|\Delta x|\).")],
  simtask=["\\(v_0=8\\) m/s, \\(a=-2\\) m/s² o‘rnating. To‘xtash vaqtini avval hisoblang, keyin modelda tekshiring.",
           "\\(t\\) ni 0 dan 10 s gacha o‘zgartirib, ko‘chish va yo‘l qachon farq qila boshlashini aniqlang va izohlang.",
-          "\\(v(t)\\) grafigi ostidagi yashil yuza ko‘chishga tengligini 2-misol qiymatlari bilan tekshiring."],
+          "\\(v(t)\\) grafigi ostidagi yashil yuza ko‘chishga tengligini 2-misol qiymatlari bilan tekshiring.",
+          "<b>3D model.</b> «Sayyoralar va yo‘ldoshlar» masshtabida Oyni bosing: Yergacha masofa va aylanish davrini o‘qing, Oyning o‘rtacha orbital tezligini \\(v=2\\pi r/T\\) formula bilan hisoblang (javob: ≈ 1,02 km/s).",
+          "<b>3D model.</b> «Quyosh sistemasi» masshtabida «Sanoq sistemasi» bo‘limidagi Quyosh (Kopernik) va Yer (Ptolemey, Tixo Brage) rejimlarini almashtiring. Mars va Yupiterning sirtmoqsimon (retrograd) harakati qaysi sanoq sistemasida ko‘rinadi? Harakatning nisbiyligi bilan izohlang.",
+          "<b>3D model.</b> «Spiral galaktika» masshtabida Quyoshning orbital tezligi (≈ 230 km/s) va galaktika markazigacha masofa (≈ 26 700 yorug‘lik yili) bo‘yicha Quyoshning markaz atrofida bir marta aylanish davrini — galaktik yilni hisoblang (javob: ≈ 220 mln yil).",
+          "<b>3D model.</b> Andromeda galaktikasigacha masofani (2,54 mln yorug‘lik yili) kilometr va metrda ifodalang; 1 a.b., 1 yorug‘lik yili va 1 parsekni SI birligida yozing."],
  mistakes=[("“Tezlik nol bo‘lsa, tezlanish ham nol.”", "Burilish nuqtasida \\(v=0\\), lekin \\(a\\ne0\\) bo‘lishi mumkin: yuqoriga otilgan jismda eng yuqori nuqtada ham \\(a=g\\)."),
            ("“Yo‘l va ko‘chish — bitta narsa.”", "Yo‘l — skalyar, trayektoriya uzunligi; ko‘chish — vektor. Yopiq trayektoriyada ko‘chish nol, yo‘l esa noldan katta."),
            ("“Manfiy tezlanish har doim sekinlashishni bildiradi.”", "Ishora o‘q yo‘nalishiga bog‘liq: \\(v<0\\) va \\(a<0\\) bo‘lsa, jism tezlashadi.")],

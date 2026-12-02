@@ -114,7 +114,7 @@ SIM3D_TXT = ("Atom yadrosi bo‘yicha 11 sahnali interaktiv 3D sayohat: har bir 
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -124,14 +124,15 @@ def sim3d_block(L):
 
 def sim3d_one(L, c):
     app = c.get("app", "yadro-modellari.html")
-    if c.get("tour"):  # M22, M25: kirish parvozi → modellar → yakuniy parvoz; sahifa o'sha joyga yetganda yuklanadi
+    if c.get("tour"):  # M1, M22, M25: kirish parvozi → modellar (→ yakuniy parvoz); sahifa o'sha joyga yetganda yuklanadi
         tr = c["tour"]
+        note = c.get("note") or ('Kirish parvozini o‘ng pastdagi «Introni o‘tkazish» tugmasi bilan o‘tkazib yuborish mumkin. '
+                                 'Modellarni chap yuqoridagi ro‘yxat yoki ◀ ▶ tugmalari (klaviaturada ← →) bilan almashtiring; oxirgi modelda ▶ yakuniy parvozni boshlaydi. '
+                                 'Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; ⛶ tugmasi modelni to‘liq ekranda ochadi. '
+                                 'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.')
         return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
                 f'<div class="sim3d-stage"><iframe src="{app}?embed=1&amp;tour={tr}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
-                '<p class="muted" style="font-size:.85rem">Kirish parvozini o‘ng pastdagi «Introni o‘tkazish» tugmasi bilan o‘tkazib yuborish mumkin. '
-                'Modellarni chap yuqoridagi ro‘yxat yoki ◀ ▶ tugmalari (klaviaturada ← →) bilan almashtiring; oxirgi modelda ▶ yakuniy parvozni boshlaydi. '
-                'Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; ⛶ tugmasi modelni to‘liq ekranda ochadi. '
-                'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.</p></div>')
+                f'<p class="muted" style="font-size:.85rem">{note}</p></div>')
     if c.get("solo"):  # M25, M27: faqat 3D sahna va o'ng panel (M27 da chap yuqorida sahna almashtirgich); sahifa o'sha joyga yetganda o'zi yuklanadi
         multi = not isinstance(c["solo"], str)
         s = ",".join(c["solo"]) if multi else c["solo"]
@@ -367,7 +368,13 @@ def sims_page():
         cards = "".join(f'<div class="card"><span class="badge">model</span><h3>{SIMNAME[s]}</h3><p class="sim-links">{"".join(f'<a class="sim-link {c}" href="{h}" title="{tip} — modelni ochish" aria-label="{tip} — modelni ochish"><span>{t}</span><i aria-hidden="true">→</i></a>' for h, t, tip, c in used.get(s, []))}</p></div>' for s in keys)
         S.append(sec(f"g{k}", k, g, f'<div class="grid grid-3">{cards}</div>'))
         toc.append((f"g{k}", g))
-    y3 = ('<div class="card"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
+    y3 = ('<div class="card"><span class="badge">3D · WebGL</span><h3>Koinot tuzilishi va masshtablari — 3D ilmiy model</h3>'
+          '<p class="muted">Kirish parvozi (43 s): Yer va Oy, Yupiter va Saturn yo‘ldoshlari bilan → Quyosh sistemasi → Somon yo‘li galaktikasi (Quyosh boshqa yulduz sistemalari bilan birga markaz atrofida aylanadi) '
+          '→ Mahalliy guruh va Virgo superklasteri → yana Quyosh sistemasiga. So‘ng to‘rt masshtab: sayyoralar va yo‘ldoshlar, Quyosh sistemasi (Kepler orbitalari, bugungi sana bo‘yicha), '
+          'spiral galaktika, galaktikalar turkumi; Quyoshga va Yerga bog‘langan sanoq sistemalari (Kopernik — Ptolemey, Tixo Brage).</p>'
+          '<div class="actions"><a class="primary" href="koinot-modellari.html" target="_blank" rel="noopener">▶ Koinot modelini ochish</a>'
+          '<a class="secondary" href="lecture1.html#model">M1 · Moddiy nuqta kinematikasi</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
           'to‘la ichki qaytish (suv oqimi va optik tola), yorug‘likning qutblanishi; oxirida suv sirti va ko‘zgudan qaytgan nur bilan kosmosga yakuniy parvoz.</p>'
@@ -382,7 +389,7 @@ def sims_page():
            'Zommerfeld (1916) va Shryodinger (1926) modellari — α-zarralar tajribasi, spektral o‘tishlar, elliptik orbitalar, orbitallar jadvali (1s … 7p) va elektron bulutlari bilan; oxirida yadrodan kosmosga yakuniy parvoz.</p>'
            '<div class="actions"><a class="primary" href="yadro-modellari.html?tour=atom" target="_blank" rel="noopener">▶ Atom modellarini ochish</a>'
            '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
-    S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohatlar: geometrik optika, atom va atom yadrosi", y3))
+    S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohatlar: koinot tuzilishi, geometrik optika, atom va atom yadrosi", y3))
     toc.append(("yadro3d", "3D ilmiy sayohatlar"))
     S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
     toc.append(("demo", "Namoyish modellari"))
