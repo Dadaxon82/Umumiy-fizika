@@ -20,6 +20,7 @@ Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizik
 | Atamalar lug‘ati (141 atama, UZ–RU–EN), dasturiy vositalar va onlayn resurslar | `glossariy.html`, `vositalar.html` |
 | 36 ta interaktiv model (brauzerda, ovozli namoyish bilan) | `simulyatorlar.html`, `js/sims.js` |
 | 3D ilmiy sayohat «Atom yadrosining modellari» (Three.js): 11 sahna, yadro laboratoriyasi, «Nuclear Detective» o‘yini; M25–M27 ma’ruzalarining 5-bo‘limiga joylangan | `yadro-modellari.html` |
+| 3D ilmiy sayohat «Geometrik optika» (Three.js): kirish parvozi (kamalak), 7 sahna — kamalak, yupqa linza, linza formulasi, optik skam’ya, ko‘z va ko‘zoynak, to‘la ichki qaytish, qutblanish; yakuniy parvoz (suv 45°, ko‘zgu 45°, suv 15° → kosmos); M22 ma’ruzasining 5-bo‘limiga joylangan | `optika-modellari.html` |
 
 Ko‘p mashg‘ulotli ishlarning ikkinchi sahifalari (`lab7`, `lab14`, `lab16`, `lab32`) va eski manzillar (`lectures/`, `labs/`, `yoriqnomalar/`) yangi sahifalarga avtomatik yo‘naltiriladi.
 
@@ -40,6 +41,8 @@ Sahifalar `gen/` papkasidagi Python fayllaridan yaratiladi (HTML fayllarni qo‘
 - `gen/other.py` — mustaqil ta’lim mavzulari, keys-stadilar, lug‘at, vositalar;
 - `gen/tours.py` — modellarning ovozli namoyish bosqichlari;
 - `gen/common.py` — sarlavha, menyu, adabiyotlar, xalqaro manbalar; `gen/build.py` — sahifa shablonlari va TN matritsasi.
+
+`optika-modellari.html` — alohida (generatorsiz) fayl, xuddi shu dvigatel asosida: sahnalar `kamalak, linza, formula, skamya, koz, tola, qutb`; `optika-modellari.html#linza` — kirish parvozisiz shu sahnadan; `?embed=1` — ma’ruza ichidagi ko‘rinish; `?solo=linza,skamya` — faqat shu sahnalar (kirish va yakuniy parvozsiz). Ma’ruzaga ulash: `gen/lec_opt.py` dagi `sim3d` maydoni, `app` kaliti bilan (`"app": "optika-modellari.html"`).
 
 `yadro-modellari.html` — alohida (generatorsiz) fayl: to‘g‘ridan-to‘g‘ri tahrirlanadi. Sahnaga havola `yadro-modellari.html#tomchi` ko‘rinishida (sahnalar: atom, tarkib, kuchlar, tomchi, qobiq, sehrli, kollektiv, spin, gamma, taqqos, yakun, lab, detektiv); `?embed=1` — ma’ruza ichidagi ko‘rinish; `?embed=1&solo=atom` — faqat bitta sahna va uning o‘ng paneli; `?embed=1&solo=tarkib,kuchlar,…` — faqat shu sahnalar, chap yuqorida ◀ ro‘yxat ▶ almashtirgichi bilan (M26: `gamma,lab,sehrli`; M27). `?tour=atom` — 25-ma’ruza uchun «Atom modellari» sayohati: kirish parvozi, Tomson, Rezerford, Bor, Zommerfeld va kvant-mexanik model sahnalari (`tour:'atom'`, yadro sayohatiga kirmaydi), oxirida yakuniy parvoz. Ma’ruzaga ulash: `gen/lec_atom.py` dagi `sim3d` maydoni (`tour` — sayohat nomi, `solo` — bitta sahna nomi yoki sahnalar ro‘yxati, aks holda `default` + `scenes` + `poster` tugmalari — hozir hech bir ma’ruzada ishlatilmaydi).
 

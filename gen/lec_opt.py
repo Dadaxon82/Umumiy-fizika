@@ -131,6 +131,12 @@ $$I=I_0\cos^2\varphi$$
 L.append(dict(
  n=22, short="Geometrik optika", sim=["lens", "snell"], refs=[1, 2, 3, 4, 5], intl=["hecht", "openstax3", "halliday"], tn=["TN6", "TN9"],
  phet=[("Geometric Optics", "geometric-optics"), ("Bending Light", "bending-light")],
+ sim3d={"app": "optika-modellari.html", "tour": "optika", "title": "Interaktiv model: Yupqa linzada tasvir yasash (3D)",
+        "text": "Three.js asosidagi 3D ilmiy sahna. Kirish parvozi (~43 s): kamera tabiat bo‘ylab uchadi, Quyosh nuri yomg‘ir tomchisiga tushib sinadi, ichki qaytadi va kamalak hosil qiladi. "
+                "So‘ng 7 ta sahna: kamalak (tomchida sinish va dispersiya), yupqa linzada tasvir yasash (PhET «Geometric Optics: Basics» g‘oyasida — buyumni sichqoncha bilan suring), "
+                "linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’ya (aniq tasvirni topib fokus masofasini o‘lchash), ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), "
+                "to‘la ichki qaytish (suv oqimi va optik tola) va qutblanish. Oxirgi sahnadan so‘ng yakuniy parvoz: nur suv sirtiga 45° da tushadi (Frenel formulasi bo‘yicha ≈ 2,8 % i qaytadi, qolgani sinib ko‘l tubiga ketadi), "
+                "ko‘zguga 45° da tushib to‘liq qaytadi, so‘ng suv sirtiga 15° da tushib, qaytgan nur bilan kosmosga chiqadi."},
  title="Geometrik optika. Yorug‘likning qaytish va sinish qonunlari. To‘la ichki qaytish. Linzalar va ularda tasvir yasash",
  goal="Yorug‘likning to‘g‘ri chiziq bo‘ylab tarqalishi, qaytish va sinish qonunlari, to‘la ichki qaytish, yupqa linzalar, linza formulasi va linzalarda tasvir yasash qoidalarini o‘rganish; lupa va mikroskop ishlashini tushunish.",
  outcomes=["qaytish va sinish qonunlarini qo‘llab nur yo‘lini quradi;", "to‘la ichki qaytishning kritik burchagini hisoblaydi va qo‘llanilishini (optik tola) tushuntiradi;", "yupqa linza formulasi bo‘yicha tasvir o‘rni, kattalashtirish va optik kuchni hisoblaydi;", "yig‘uvchi va sochuvchi linzalarda tasvir yasaydi, lupa va mikroskop kattalashtirishini baholaydi."],
@@ -154,7 +160,11 @@ $$\frac1d+\frac1{d'}=\frac1F,\qquad D=\frac1F=(n-1)\left(\frac1{R_1}+\frac1{R_2}
            r"\(\frac1{d'}=\frac1{15}-\frac1{40}=\frac{8-3}{120}\Rightarrow d'=24\) sm. \(\Gamma=-24/40=-0{,}6\), \(h'=-1{,}8\) sm: tasvir haqiqiy, teskari, kichraygan. Optik kuch \(D=1/0{,}15=6{,}7\) dptr."),
           ("Optik tola", r"Optik tola o‘zagining sindirish ko‘rsatkichi 1,48, qobig‘iniki 1,46. Kritik burchakni toping.",
            r"\(\sin\alpha_\text{kr}=1{,}46/1{,}48=0{,}9865\Rightarrow\alpha_\text{kr}=80{,}6^\circ\). Tola o‘qiga \(9{,}4^\circ\) dan kichik burchak ostida tarqalayotgan nurlar tola ichida qoladi.")],
- simtask=["Linza modelida 1-misol qiymatlarini kiriting va d′, Γ ni tekshiring.", "Buyumni 80 sm dan 5 sm gacha yaqinlashtirib, tasvir turi qaysi nuqtalarda (2F, F) o‘zgarishini kuzating.", "Sinish modelida n₁ = 1,5, n₂ = 1 o‘rnatib, to‘la ichki qaytish boshlanadigan burchakni toping va arcsin(n₂/n₁) bilan solishtiring."],
+ simtask=["Linza modelida 1-misol qiymatlarini kiriting va d′, Γ ni tekshiring.", "Buyumni 80 sm dan 5 sm gacha yaqinlashtirib, tasvir turi qaysi nuqtalarda (2F, F) o‘zgarishini kuzating.", "Sinish modelida n₁ = 1,5, n₂ = 1 o‘rnatib, to‘la ichki qaytish boshlanadigan burchakni toping va arcsin(n₂/n₁) bilan solishtiring.",
+          "3D modelning 01-sahnasida buyumni sichqoncha bilan 2F va F nuqtalardan o‘tkazing: tasvir turi qayerda o‘zgaradi? Natijani paneldagi jadval bilan solishtiring.",
+          "3D optik skam’yada (03-sahna) «Noma’lum linza» tugmasini bosing, ekranni surib aniq tasvirni toping va F = d·d′/(d + d′) bo‘yicha fokus masofasini hisoblang.",
+          "3D ko‘z modelida (04-sahna) miopiya uchun uzoq nuqta masofasini o‘qing, D ≈ −1/d<sub>u</sub> ni hisoblang va «Kerakli ko‘zoynakni tanlash» natijasi bilan solishtiring (farq — ko‘zoynak va ko‘z orasidagi 11,4 mm).",
+          "3D modelning 05-sahnasida optik tolani keskinroq egib (R ni kamaytirib), yorug‘lik qaysi radiusda tashqariga chiqa boshlashini toping; eng kichik tushish burchagini α<sub>kr</sub> ≈ 80,6° bilan solishtiring."],
  mistakes=[("“Linzaning yarmini to‘sib qo‘ysak, tasvirning yarmi yo‘qoladi.”", "Tasvir to‘liq qoladi, faqat xiraroq bo‘ladi: har bir nuqta tasviri linzaning butun yuzasidan o‘tgan nurlar bilan hosil bo‘ladi."),
            ("“Mavhum tasvirni ko‘rib bo‘lmaydi.”", "Mavhum tasvirni ko‘z ko‘radi (lupa, ko‘zgu), faqat uni ekranda olib bo‘lmaydi."),
            ("“Suvdan havoga chiqayotgan nur doim siniladi.”", "Kritik burchakdan katta burchaklarda nur to‘liq qaytadi.")],
