@@ -114,6 +114,18 @@ select{background:rgba(0,0,0,.35);color:var(--text);border:1px solid var(--line)
 .chip{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);font-size:12.5px;background:rgba(255,255,255,.04);cursor:pointer;transition:.2s;font-family:var(--serif)}
 .chip:hover,.chip.on{border-color:var(--gold);color:#ffe7b0;background:rgba(245,196,94,.1)}
 canvas.plot{width:100%;display:block;border-radius:10px;background:rgba(0,0,0,.32);border:1px solid var(--line)}
+/* 1926 · orbitallar jadvali: qator — n, ustun — l; l sarlavhalari zinapoya bo'ylab */
+.otab{display:grid;grid-template-columns:26px repeat(8,minmax(0,1fr));grid-auto-rows:26px;gap:2px;margin:8px 0 4px}
+.otab>b{align-self:center;color:#9fb0d0;font-size:10.5px;font-weight:600;white-space:nowrap}
+.otab .oc,.otab .ox{display:flex;align-items:center;justify-content:center;border-radius:6px;font:600 11.5px/1 var(--serif)}
+.otab .oc{border:1px solid rgba(255,255,255,.12);color:#eaf2ff;cursor:pointer;padding:0;transition:.15s}
+.otab .oc.l0{background:rgba(95,180,255,.17)}.otab .oc.l1{background:rgba(255,138,106,.17)}.otab .oc.l2{background:rgba(125,255,200,.14)}.otab .oc.l3{background:rgba(201,179,255,.18)}
+.otab .oc:hover{border-color:var(--gold)}
+.otab .oc.on{background:var(--gold);color:#1a1206;border-color:var(--gold)}
+.otab .ox{color:#5d6a87;background:rgba(255,255,255,.03)}
+.otab .lh{display:flex;flex-direction:column;justify-content:center;justify-self:start;min-width:0;max-width:100%;padding:0 6px;border-radius:6px;background:rgba(255,255,255,.06);color:#cfe0ff;font-size:10.5px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden}
+.otab .lh i{font-style:normal;font-weight:500;font-size:9px;color:#8fa0c4;overflow:hidden;text-overflow:ellipsis}
+#qM .btn,#qView .btn{padding:6px 9px;font-size:12px}
 .note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
 .qbtn{margin-top:8px}
 .stages{display:flex;gap:4px;margin:8px 0}
@@ -1770,48 +1782,99 @@ defStation({id:'zommerfeld',num:'1916',name:'Zommerfeld modeli',tour:'atom',pos:
 });
 
 // ---------------- 1926 SHRYODINGER (kvant-mexanik model) ----------------
-// Vodorod orbitallari (a₀ birligida): ψ = R(r)·A(yo'nalish); fizik z o'qi — sahnada yuqoriga
-const ORB={
- '1s':{n:1,l:0,m:'0',R:r=>Math.exp(-r),A:()=>1,L:8,lab:'1s'},
- '2s':{n:2,l:0,m:'0',R:r=>(2-r)*Math.exp(-r/2),A:()=>1,L:18,lab:'2s'},
- '2p':{n:2,l:1,m:'0',R:r=>r*Math.exp(-r/2),A:(x,y,z)=>z,L:16,lab:'2p_{z}'},
- '3s':{n:3,l:0,m:'0',R:r=>(27-18*r+2*r*r)*Math.exp(-r/3),A:()=>1,L:32,lab:'3s'},
- '3p':{n:3,l:1,m:'0',R:r=>(6-r)*r*Math.exp(-r/3),A:(x,y,z)=>z,L:30,lab:'3p_{z}'},
- '3d':{n:3,l:2,m:'0',R:r=>r*r*Math.exp(-r/3),A:(x,y,z)=>(3*z*z-1)/2,L:28,lab:'3d_{z²}'},
- '3dxy':{n:3,l:2,m:'±2',R:r=>r*r*Math.exp(-r/3),A:(x,y,z)=>2*x*y,L:28,lab:'3d_{xy}'}};
-function orbPrep(o){if(o.cdf)return;const N=2000,cdf=new Float64Array(N+1);let acc=0,best=0;o.rmax=0;
+// Vodorod orbitallari (a₀ birligida): ψ = R_nl(r)·A_lm(yo'nalish); R_nl ∝ ρ^l·e^(−ρ/2)·L_(n−l−1)^(2l+1)(ρ), ρ = 2r/n (Lagerr ko'phadi).
+// A — haqiqiy sferik garmonikalar (l ≤ 3). Fizik (x, y, z) → sahna (x, z, −y): z yuqoriga, y ekran ichiga.
+const ORB_L='spdfghi';
+const ORB_A=[
+ [[0,'',()=>1]],
+ [[1,'x',(x,y,z)=>x],[-1,'y',(x,y,z)=>y],[0,'z',(x,y,z)=>z]],
+ [[0,'z²',(x,y,z)=>3*z*z-1],[1,'xz',(x,y,z)=>x*z],[-1,'yz',(x,y,z)=>y*z],[2,'x²−y²',(x,y,z)=>x*x-y*y],[-2,'xy',(x,y,z)=>x*y]],
+ [[0,'z³',(x,y,z)=>z*(5*z*z-3)],[1,'xz²',(x,y,z)=>x*(5*z*z-1)],[-1,'yz²',(x,y,z)=>y*(5*z*z-1)],[2,'z(x²−y²)',(x,y,z)=>z*(x*x-y*y)],[-2,'xyz',(x,y,z)=>x*y*z],[3,'x(x²−3y²)',(x,y,z)=>x*(x*x-3*y*y)],[-3,'y(3x²−y²)',(x,y,z)=>y*(3*x*x-y*y)]]];
+// Asosiy holatdagi atomlarda band bo'ladigan qobiqchalar (1s … 7p) — jadvalda faqat shular bosiladi
+const ORB_OK=['1s','2s','2p','3s','3p','3d','4s','4p','4d','4f','5s','5p','5d','5f','6s','6p','6d','7s','7p'];
+function lagL(k,a,x){if(!k)return 1;let p0=1,p1=1+a-x;for(let j=1;j<k;j++){const p2=((2*j+1+a-x)*p1-(j+a)*p0)/(j+1);p0=p1;p1=p2;}return p1;}
+const ORBC={};
+function orbGet(n,l,mi){const key=n+'-'+l+'-'+mi;if(ORBC[key])return ORBC[key];const e=ORB_A[l][mi],A0=e[2],k=n-l-1,a=2*l+1;
+ let mx=0;for(let i=0;i<4000;i++){const u=1-2*(i+.5)/4000,f=i*2.39996323,s=Math.sqrt(1-u*u);mx=Math.max(mx,Math.abs(A0(Math.cos(f)*s,Math.sin(f)*s,u)));}
+ return ORBC[key]={n,l,mi,m:e[0],A:(x,y,z)=>A0(x,y,z)/mx,R:r=>{const p=2*r/n;return Math.pow(p,l)*Math.exp(-p/2)*lagL(k,a,p);},L:4*n*n+12,
+  lab:n+ORB_L[l]+(e[1]?'_{'+e[1]+'}':''),html:n+ORB_L[l]+(e[1]?'<sub>'+e[1]+'</sub>':'')};}
+function orbPrep(o){if(o.cdf)return;const N=4000,cdf=new Float64Array(N+1);let acc=0,best=0;o.rmax=0;
  for(let i=1;i<=N;i++){const r=i*o.L/N,v=r*r*Math.pow(o.R(r),2);acc+=v;cdf[i]=acc;if(v>best){best=v;o.rmax=r;}}
  for(let i=1;i<=N;i++)cdf[i]/=acc;let i95=0;while(cdf[i95]<.95)i95++;o.r95=i95*o.L/N;o.cdf=cdf;}
 function orbSample(o,r,q){const N=o.cdf.length-1,u=r();let lo=0,hi=N;while(hi-lo>1){const m=(lo+hi)>>1;if(o.cdf[m]<u)lo=m;else hi=m;}
- const rr=(lo+r())*o.L/N;let d,a=1;for(let k=0;k<200;k++){d=randDir(r);a=o.A(d.x,d.y,d.z);if(r()<a*a)break;}
+ const rr=(lo+r())*o.L/N;let d,a=1;for(let k=0;k<400;k++){d=randDir(r);a=o.A(d.x,d.y,d.z);if(r()<a*a)break;}
  q.x=d.x*rr;q.y=d.y*rr;q.z=d.z*rr;q.s=Math.sign(o.R(rr)*a)||1;return q;}
-defStation({id:'kvant',num:'1926',name:'Kvant-mexanik model',tour:'atom',pos:AP(4),view:{pos:V3(13,10,33),target:V3(0,0,0)},
+// Orbital «shakli» — 90 % chegara sirti: |ψ| = const, uning ichida elektronni topish ehtimolligi 90 %.
+// Panjarada ψ hisoblanadi; ψ > 0 (qizil) va ψ < 0 (ko'k) sohalar alohida «naive surface nets» bilan uchburchaklanadi
+// (turli ishorali bo'laklar yadro yonida bir-biriga yopishib qolmasin), so'ng har bir bog'langan bo'lak alohida jism bo'ladi.
+function orbSurface(o,sc){const N=Math.min(100,48+8*o.n),E=o.r95*1.3,h=2*E/(N-1),N2=N*N,F=new Float32Array(N*N2),P=new Float32Array(N*N2);
+ const psi=(X,Y,Z)=>{const r=Math.sqrt(X*X+Y*Y+Z*Z)||1e-9;return o.R(r)*o.A(X/r,-Z/r,Y/r);};
+ for(let k=0,q=0;k<N;k++)for(let j=0;j<N;j++)for(let i=0;i<N;i++,q++){const v=psi(-E+i*h,-E+j*h,-E+k*h);F[q]=v;P[q]=v*v;}
+ const S=P.slice().sort();let tot=0;for(let q=0;q<S.length;q++)tot+=S[q];let acc=0,iso2=0;for(let q=S.length-1;q>=0;q--){acc+=S[q];if(acc>=.9*tot){iso2=S[q];break;}}
+ const iso=Math.sqrt(iso2),M=N-1,cell=new Int32Array(M*M*M),d=new Float32Array(8),e=h*.3,out=[];
+ const CO=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]],ED=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+ for(const sg of [1,-1]){for(let q=0;q<F.length;q++)P[q]=sg*F[q]-iso;cell.fill(-1);const pos=[],nor=[],idx=[];
+  for(let k=0;k<M;k++)for(let j=0;j<M;j++)for(let i=0;i<M;i++){let m=0;
+   for(let c=0;c<8;c++){const v=P[i+CO[c][0]+(j+CO[c][1])*N+(k+CO[c][2])*N2];d[c]=v;if(v>0)m|=1<<c;}
+   if(!m||m===255)continue;let sx=0,sy=0,sz=0,ne=0;
+   for(const [a,b] of ED){if((d[a]>0)===(d[b]>0))continue;const t=d[a]/(d[a]-d[b]);sx+=CO[a][0]+t*(CO[b][0]-CO[a][0]);sy+=CO[a][1]+t*(CO[b][1]-CO[a][1]);sz+=CO[a][2]+t*(CO[b][2]-CO[a][2]);ne++;}
+   const X=-E+(i+sx/ne)*h,Y=-E+(j+sy/ne)*h,Z=-E+(k+sz/ne)*h;cell[i+j*M+k*M*M]=pos.length/3;pos.push(X*sc,Y*sc,Z*sc);
+   // normal — sg·ψ gradiyentiga teskari (tashqariga): panjara qo'pol bo'lsa ham yorug'lik silliq tushadi
+   const gx=psi(X+e,Y,Z)-psi(X-e,Y,Z),gy=psi(X,Y+e,Z)-psi(X,Y-e,Z),gz=psi(X,Y,Z+e)-psi(X,Y,Z-e),gl=-sg/(Math.hypot(gx,gy,gz)||1);nor.push(gx*gl,gy*gl,gz*gl);}
+  // har bir ishora almashgan panjara qirrasi atrofidagi 4 katak — bitta to'rtburchak (tashqariga qaragan)
+  const C=(i,j,k)=>cell[i+j*M+k*M*M],quad=(a,b,c,f,w)=>{if(a<0||b<0||c<0||f<0)return;if(w)idx.push(a,f,c,a,c,b);else idx.push(a,b,c,a,c,f);};
+  for(let k=1;k<M;k++)for(let j=1;j<M;j++)for(let i=0;i<M;i++){const p=P[i+j*N+k*N2]>0;if(p!==(P[i+1+j*N+k*N2]>0))quad(C(i,j-1,k-1),C(i,j,k-1),C(i,j,k),C(i,j-1,k),!p);}
+  for(let k=1;k<M;k++)for(let j=0;j<M;j++)for(let i=1;i<M;i++){const p=P[i+j*N+k*N2]>0;if(p!==(P[i+(j+1)*N+k*N2]>0))quad(C(i-1,j,k-1),C(i-1,j,k),C(i,j,k),C(i,j,k-1),!p);}
+  for(let k=0;k<M;k++)for(let j=1;j<M;j++)for(let i=1;i<M;i++){const p=P[i+j*N+k*N2]>0;if(p!==(P[i+j*N+(k+1)*N2]>0))quad(C(i-1,j-1,k),C(i,j-1,k),C(i,j,k),C(i-1,j,k),!p);}
+  // bog'langan bo'laklarga ajratamiz: har biri alohida jism — shaffof bo'laklar kameradan uzoqligi bo'yicha to'g'ri tartibda chiziladi
+  const nv=pos.length/3,par=new Int32Array(nv);for(let i=0;i<nv;i++)par[i]=i;const fd=x=>{while(par[x]!==x){par[x]=par[par[x]];x=par[x];}return x;};
+  for(let t=0;t<idx.length;t+=3){const a=fd(idx[t]);par[fd(idx[t+1])]=a;par[fd(idx[t+2])]=a;}
+  const parts=new Map();for(let t=0;t<idx.length;t+=3){const r=fd(idx[t]);let q=parts.get(r);if(!q)parts.set(r,q=[]);q.push(idx[t],idx[t+1],idx[t+2]);}
+  for(const tri of parts.values()){if(tri.length<36)continue;const map=new Map(),P2=[],Q2=[],I2=[];let cx=0,cy=0,cz=0;
+   for(const v of tri){let k=map.get(v);if(k===undefined){k=map.size;map.set(v,k);P2.push(pos[v*3],pos[v*3+1],pos[v*3+2]);Q2.push(nor[v*3],nor[v*3+1],nor[v*3+2]);cx+=pos[v*3];cy+=pos[v*3+1];cz+=pos[v*3+2];}I2.push(k);}
+   const nn=map.size;cx/=nn;cy/=nn;cz/=nn;for(let i=0;i<P2.length;i+=3){P2[i]-=cx;P2[i+1]-=cy;P2[i+2]-=cz;}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P2,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q2,3));g.setIndex(I2);out.push({g,c:V3(cx,cy,cz),sg});}}
+ return out;}
+defStation({id:'kvant',num:'1926',name:'Kvant-mexanik model',tour:'atom',pos:AP(4),view:{pos:V3(16,11,31),target:V3(0,0,0)},
  build(g){const s=this;s.N=9000;s.cp=new Float32Array(s.N*3);s.cc=new Float32Array(s.N*3);
+  s.og=new THREE.Group();g.add(s.og);// orbital va o'qlar birga sekin aylanadi
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(s.cp,3));geo.setAttribute('color',new THREE.BufferAttribute(s.cc,3));
-  s.cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:.3,map:TEX_DOT,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));s.cloud.frustumCulled=false;g.add(s.cloud);
+  s.cloud=new THREE.Points(geo,new THREE.PointsMaterial({size:.3,map:TEX_DOT,vertexColors:true,transparent:true,opacity:.8,depthWrite:false,blending:THREE.AdditiveBlending}));s.cloud.frustumCulled=false;s.og.add(s.cloud);
   s.mMax=600;s.mPos=new Float32Array(s.mMax*3);const mg=new THREE.BufferGeometry();mg.setAttribute('position',new THREE.BufferAttribute(s.mPos,3));mg.setDrawRange(0,0);
-  s.meas=new THREE.Points(mg,new THREE.PointsMaterial({size:.8,map:TEX_DOT,color:0xfff3b0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.meas.frustumCulled=false;g.add(s.meas);s.mN=0;
-  const axis=(v,lab)=>{g.add(lineBetween(v.clone().multiplyScalar(-13),v.clone().multiplyScalar(13),0x7fa7ff,.3));const t=textSprite(lab,{size:56,font:FONT_SERIF,color:'#cfe0ff',worldH:.9});t.position.copy(v).multiplyScalar(14.2);g.add(t);};
-  axis(V3(1,0,0),'x');axis(V3(0,0,1),'y');axis(V3(0,1,0),'z');
+  s.meas=new THREE.Points(mg,new THREE.PointsMaterial({size:.8,map:TEX_DOT,color:0xfff3b0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));s.meas.frustumCulled=false;s.og.add(s.meas);s.mN=0;
+  // 90 % sirt: avval orqa, so'ng old tomonlar — shaffof bo'laklar bir-birining orqasidan ko'rinadi
+  const sm=(side,op,color)=>new THREE.MeshPhongMaterial({color,transparent:true,opacity:op,side,shininess:60,specular:0x333333,depthWrite:false});
+  s.mat={'1':[sm(THREE.BackSide,.5,0xeb1f1a),sm(THREE.FrontSide,.86,0xeb1f1a)],'-1':[sm(THREE.BackSide,.5,0x1f45f5),sm(THREE.FrontSide,.86,0x1f45f5)]};s.sg=new THREE.Group();s.og.add(s.sg);// qizil: ψ > 0, ko'k: ψ < 0
+  const axis=(v,lab)=>{s.og.add(lineBetween(v.clone().multiplyScalar(-13),v.clone().multiplyScalar(13),0x9fb4d8,.5));
+   const c=new THREE.Mesh(new THREE.ConeGeometry(.26,.9,18),new THREE.MeshBasicMaterial({color:0x9fb4d8,transparent:true,opacity:.85}));c.position.copy(v).multiplyScalar(13.3);c.quaternion.setFromUnitVectors(V3(0,1,0),v);s.og.add(c);
+   const t=textSprite(lab,{size:64,font:FONT_SERIF,color:'#cfe0ff',worldH:1.1});t.position.copy(v).multiplyScalar(14.8);s.og.add(t);};
+  axis(V3(1,0,0),'x');axis(V3(0,0,-1),'y');axis(V3(0,1,0),'z');
   s.core=glow(0xff8a6a,1.4,.9);g.add(s.core);
   s.ttl=textSprite(' ',{size:60,font:FONT_SERIF,color:'#fff4d6',glow:'rgba(245,196,94,.8)',worldH:1.1});s.ttl.position.set(0,15.6,0);g.add(s.ttl);
   addFormula(s,'Ĥψ = Eψ',V3(-10,10,-6),'schr',{worldH:1.2});
   addFormula(s,'Δx · Δp ≥ ħ/2',V3(10,-10,6),'heis',{worldH:1.15});
-  s.setOrb('2p');},
- setOrb(id){const s=this,o=ORB[id];s.orb=id;orbPrep(o);s.sc=11/o.r95;const r=rng(id.length*977+o.n*31+o.l*7),q={};
-  for(let i=0;i<s.N;i++){orbSample(o,r,q);s.cp[i*3]=q.x*s.sc;s.cp[i*3+1]=q.z*s.sc;s.cp[i*3+2]=q.y*s.sc;const b=.55+.45*r(),pl=q.s>0;
+  s.vw='surf';s.setOrb(4,3,4);},
+ setOrb(n,l,mi){const s=this,o=orbGet(n,l,mi);s.o=o;orbPrep(o);s.sc=9.5/o.r95;const r=rng(n*977+l*131+mi*17+7),q={};
+  for(let i=0;i<s.N;i++){orbSample(o,r,q);s.cp[i*3]=q.x*s.sc;s.cp[i*3+1]=q.z*s.sc;s.cp[i*3+2]=-q.y*s.sc;const b=.55+.45*r(),pl=q.s>0;
    s.cc[i*3]=(pl?1:.35)*b;s.cc[i*3+1]=(pl?.42:.62)*b;s.cc[i*3+2]=(pl?.32:1)*b;}
   s.cloud.geometry.attributes.position.needsUpdate=true;s.cloud.geometry.attributes.color.needsUpdate=true;s.mN=0;s.meas.geometry.setDrawRange(0,0);
-  setSpriteText(s.ttl,o.lab+' orbital',{size:60,font:FONT_SERIF,color:'#fff4d6',glow:'rgba(245,196,94,.8)',worldH:1.1});s.readout();},
- measure(k){const s=this,o=ORB[s.orb],r=rng((performance.now()*31|0)%99991),q={};
-  for(let i=0;i<k&&s.mN<s.mMax;i++){orbSample(o,r,q);s.mPos[s.mN*3]=q.x*s.sc;s.mPos[s.mN*3+1]=q.z*s.sc;s.mPos[s.mN*3+2]=q.y*s.sc;s.mN++;}
+  s.sg.children.slice().forEach(m=>{s.sg.remove(m);if(m.userData.front)m.geometry.dispose();});
+  for(const p of orbSurface(o,s.sc)){const [mb,mf]=s.mat[p.sg],b=new THREE.Mesh(p.g,mb),f=new THREE.Mesh(p.g,mf);f.userData.front=true;b.position.copy(p.c);f.position.copy(p.c);s.sg.add(b,f);}// orqa tomon avval (id kichik)
+  setSpriteText(s.ttl,o.lab+' orbital',{size:60,font:FONT_SERIF,color:'#fff4d6',glow:'rgba(245,196,94,.8)',worldH:1.1});s.setView(s.vw);s.readout();},
+ setView(v){const s=this;s.vw=v;s.cloud.visible=v!=='surf';s.sg.visible=v!=='cloud';document.querySelectorAll('#qView .btn').forEach(b=>b.classList.toggle('on',b.dataset.v===v));},
+ measure(k){const s=this,o=s.o,r=rng((performance.now()*31|0)%99991),q={};if(s.vw==='surf')s.setView('both');
+  for(let i=0;i<k&&s.mN<s.mMax;i++){orbSample(o,r,q);s.mPos[s.mN*3]=q.x*s.sc;s.mPos[s.mN*3+1]=q.z*s.sc;s.mPos[s.mN*3+2]=-q.y*s.sc;s.mN++;}
   s.meas.geometry.setDrawRange(0,s.mN);s.meas.geometry.attributes.position.needsUpdate=true;const m=$('#qMN');if(m)m.textContent=s.mN;
   if(k===1)toast('O‘lchash natijasi — tasodifiy nuqta: qayerda chiqishini oldindan aytib bo‘lmaydi, faqat ehtimolligini.',3200);},
- readout(){const s=this,o=ORB[s.orb];const qn=$('#qQN');if(!qn)return;qn.textContent='n = '+o.n+', l = '+o.l+', m = '+o.m;$('#qE').textContent=AL('−'+fmt(13.6/(o.n*o.n),2)+' eV');
-  document.querySelectorAll('#qOrb .chip').forEach(c=>c.classList.toggle('on',c.dataset.o===s.orb));$('#qMN').textContent=s.mN;
-  $('#qNote').textContent=AL('Eng ehtimolli masofa r ≈ '+fmt(o.rmax,1)+' a₀ ≈ '+fmt(o.rmax*.0529,3)+' nm; elektron 95 % ehtimollik bilan r < '+fmt(o.r95,1)+' a₀ sohada. Tugun sirtlari: radial — '+(o.n-o.l-1)+', burchak — '+o.l+'.');
+ readout(){const s=this,o=s.o;const qn=$('#qQN');if(!qn)return;
+  qn.textContent='n = '+o.n+', l = '+o.l+', '+(o.m?'|m| = '+Math.abs(o.m):'m = 0');$('#qE').textContent=AL('−'+fmt(13.6/(o.n*o.n),2)+' eV');
+  $('#qName').innerHTML=o.html;$('#qNd').textContent=AL('radial — '+(o.n-o.l-1)+', burchak — '+o.l);
+  document.querySelectorAll('.otab .oc').forEach(c=>c.classList.toggle('on',+c.dataset.n===o.n&&+c.dataset.l===o.l));
+  const mb=$('#qM');mb.innerHTML=o.l?ORB_A[o.l].map((e,i)=>'<button class="btn'+(i===o.mi?' on':'')+'" data-mi="'+i+'">'+ORB_L[o.l]+'<sub>'+e[1]+'</sub></button>').join(''):'<span class="note" style="margin:0">'+AL('s orbital — sferik simmetrik, m = 0')+'</span>';
+  mb.querySelectorAll('.btn').forEach(b=>b.onclick=()=>s.setOrb(o.n,o.l,+b.dataset.mi));$('#qMN').textContent=s.mN;
+  $('#qNote').textContent=AL('Eng ehtimolli masofa r ≈ '+fmt(o.rmax,1)+' a₀ ≈ '+fmt(o.rmax*.0529,3)+' nm; elektron 95 % ehtimollik bilan r < '+fmt(o.r95,1)+' a₀ sohada.');
   s.plot();},
- plot(){const s=this,o=ORB[s.orb],cv=$('#qPlot');if(!cv)return;const {g,w,h}=setupCanvas(cv,110),L=o.r95*1.35,N=220;let mx=0;const v=[];
+ plot(){const s=this,o=s.o,cv=$('#qPlot');if(!cv)return;const {g,w,h}=setupCanvas(cv,110),L=o.r95*1.35,N=320;let mx=0;const v=[];
   for(let i=0;i<=N;i++){const r=i*L/N,p=r*r*Math.pow(o.R(r),2);v.push(p);mx=Math.max(mx,p);}
   const X=r=>16+(w-24)*r/L,Y=p=>h-18-(h-30)*p/mx;
   g.strokeStyle='rgba(120,170,255,.3)';g.beginPath();g.moveTo(16,h-18);g.lineTo(w-6,h-18);g.stroke();
@@ -1820,17 +1883,25 @@ defStation({id:'kvant',num:'1926',name:'Kvant-mexanik model',tour:'atom',pos:AP(
   g.strokeStyle='rgba(95,180,255,.8)';g.setLineDash([4,3]);g.beginPath();g.moveTo(X(1),h-18);g.lineTo(X(1),12);g.stroke();g.setLineDash([]);
   g.fillStyle='#9fc8ff';g.font='600 10px Inter,sans-serif';g.textAlign='center';g.fillText('a₀',X(1),10);
   g.fillStyle='#90a0c2';g.textAlign='right';g.fillText('r / a₀ → '+fmt(L,0),w-6,h-4);g.textAlign='left';g.fillText('P(r) = r²R²',18,12);},
- update(t,dt){const s=this;s.cloud.rotation.y=s.meas.rotation.y=t*.06;s.cloud.material.opacity=.72+.08*Math.sin(t*1.7);s.core.material.opacity=.8+.15*Math.sin(t*3);},
- panel(){return `<div class="kicker">1926 · E. Shryodinger</div><h2>Kvant-mexanik model</h2>
-  <p>De Broyl (1924) elektronga to‘lqin xossasini berdi, Shryodinger (1926) uning tenglamasini yozdi. Elektron aniq orbita bo‘ylab harakatlanmaydi: holati <b>to‘lqin funksiyasi ψ</b> bilan beriladi, |ψ|² esa elektronni shu nuqtada topish ehtimolligi zichligi. Bulutdagi har bir nuqta — elektron o‘rnini bitta o‘lchash natijasi.</p>
-  <div class="card"><h4>Orbitalni tanlang</h4><div class="row" id="qOrb"><button class="chip" data-o="1s">1s</button><button class="chip" data-o="2s">2s</button><button class="chip" data-o="2p">2p<sub>z</sub></button><button class="chip" data-o="3s">3s</button><button class="chip" data-o="3p">3p<sub>z</sub></button><button class="chip" data-o="3d">3d<sub>z²</sub></button><button class="chip" data-o="3dxy">3d<sub>xy</sub></button></div>
-   <div class="readout" style="margin-top:8px"><div class="ro"><span>Kvant sonlari</span><b id="qQN"></b></div><div class="ro"><span>Energiya</span><b id="qE"></b></div></div>
+ update(t,dt){const s=this;s.og.rotation.y=t*.05;s.cloud.material.opacity=.72+.08*Math.sin(t*1.7);s.core.material.opacity=.8+.15*Math.sin(t*3);},
+ panel(){let t='';for(let n=0;n<=7;n++){const R='grid-row:'+(n+1)+';grid-column:';if(n)t+='<b style="'+R+'1">n='+n+'</b>';
+   for(let l=0;l<n;l++){const id=n+ORB_L[l];t+=ORB_OK.includes(id)?'<button class="oc l'+l+'" data-n="'+n+'" data-l="'+l+'" style="'+R+(l+2)+'">'+id+'</button>':'<span class="ox" style="'+R+(l+2)+'">'+id+'</span>';}
+   if(n<7)t+='<span class="lh" style="'+R+(n+2)+' / -1">l='+n+'<i>m='+(n<2?['0','0, ±1'][n]:'0…±'+n)+'</i></span>';}
+  return `<div class="kicker">1926 · E. Shryodinger</div><h2>Kvant-mexanik model</h2>
+  <p>De Broyl (1924) elektronga to‘lqin xossasini berdi, Shryodinger (1926) uning tenglamasini yozdi. Elektron aniq orbita bo‘ylab harakatlanmaydi: holati <b>to‘lqin funksiyasi ψ</b> bilan beriladi, |ψ|² esa elektronni shu nuqtada topish ehtimolligi zichligi.</p>
+  <div class="card"><h4>Orbitallar jadvali</h4><p class="note" style="margin-top:0">Qator — bosh kvant soni n, ustun — orbital kvant soni l (s, p, d, f, g, h, i). Orbitalni bosing. Kulrang kataklar — asosiy holatdagi birorta atomda ham band bo‘lmagan qobiqchalar.</p>
+   <div class="otab">${t}</div>
+   <div class="row" id="qM" style="margin-top:6px"></div>
+   <div class="row" id="qView" style="margin-top:8px"><button class="btn" data-v="surf">◉ Sirt (90 %)</button><button class="btn" data-v="cloud">☁ Bulut</button><button class="btn" data-v="both">Ikkalasi</button></div>
+   <div class="readout" style="margin-top:8px"><div class="ro"><span>Orbital</span><b id="qName"></b></div><div class="ro"><span>Kvant sonlari</span><b id="qQN"></b></div><div class="ro"><span>Energiya</span><b id="qE"></b></div><div class="ro"><span>Tugun sirtlari</span><b id="qNd"></b></div></div>
    <canvas class="plot" id="qPlot" style="margin-top:8px"></canvas><p class="note" id="qNote"></p>
    <div class="grid2" style="margin-top:6px"><button class="btn gold" id="qM1">📍 1 marta o‘lchash</button><button class="btn" id="qM100">📍 100 marta</button></div>
-   <p class="note">O‘lchashlar soni: <b id="qMN">0</b>. Qizil va ko‘k — ψ ning ishorasi (fazasi); ular orasidagi bo‘shliq — tugun sirti, u yerda |ψ|² = 0.</p></div>
+   <p class="note">O‘lchashlar soni: <b id="qMN">0</b>. Sirt ichida elektronni topish ehtimolligi 90 %. Qizil va ko‘k — ψ ning ishorasi (fazasi); ular orasida tugun sirti, u yerda |ψ|² = 0. Bulutdagi har bir nuqta — elektron o‘rnini bitta o‘lchash natijasi.</p></div>
   <div class="card"><h4>Kvant sonlari</h4><table class="sci"><tr><th>Son</th><th>Qiymatlari</th><th>Ma’nosi</th></tr><tr><td>n</td><td>1, 2, 3, …</td><td>energiya, o‘lcham</td></tr><tr><td>l</td><td>0 … n − 1 (s, p, d, f)</td><td>orbital shakli</td></tr><tr><td>m<sub>l</sub></td><td>−l … +l</td><td>fazodagi yo‘nalishi</td></tr><tr><td>m<sub>s</sub></td><td>±½</td><td>spin</td></tr></table></div>
   <div class="card"><h4>✔ Tushuntirdi</h4><ul><li>vodorod energiyalarini (E<sub>n</sub> = −13,6 eV/n² — Bor bilan bir xil) va chiziqlar intensivligini;</li><li>Pauli prinsipi bilan birga ko‘p elektronli atomlarni va Mendeleyev davriy sistemasini;</li><li>kimyoviy bog‘lanish va molekulalar shaklini (s, p, d orbitallar).</li></ul><p class="note">Bugungi atom fizikasi va kimyoning asosiy nazariyasi.</p></div>`;},
- bind(){const s=this;document.querySelectorAll('#qOrb .chip').forEach(c=>c.onclick=()=>s.setOrb(c.dataset.o));$('#qM1').onclick=()=>s.measure(1);$('#qM100').onclick=()=>s.measure(100);s.readout();}
+ bind(){const s=this;document.querySelectorAll('.otab .oc').forEach(c=>c.onclick=()=>{const n=+c.dataset.n,l=+c.dataset.l;s.setOrb(n,l,l===s.o.l?s.o.mi:ORB_A[l].findIndex(e=>e[0]===0));});
+  document.querySelectorAll('#qView .btn').forEach(b=>b.onclick=()=>s.setView(b.dataset.v));
+  $('#qM1').onclick=()=>s.measure(1);$('#qM100').onclick=()=>s.measure(100);s.setView(s.vw);s.readout();}
 });
 
 Object.assign(EXPLAIN,{

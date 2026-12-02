@@ -114,10 +114,14 @@ SIM3D_TXT = ("Atom yadrosi bo‘yicha 11 sahnali interaktiv 3D sayohat: har bir 
 
 
 def sim3d_block(L):
-    """M25–M27: yadro-modellari.html 3D simulyatsiyasi (poster bosilganda shu yerda yuklanadi, js/app.js)."""
+    """M25–M27: yadro-modellari.html 3D simulyatsiyasi; `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
         return ""
+    return "".join(sim3d_one(L, b) for b in (c if isinstance(c, list) else [c]))
+
+
+def sim3d_one(L, c):
     if c.get("tour"):  # M25: kirish parvozi → atom modellari (Tomson … Shryodinger) → yakuniy parvoz; sahifa o'sha joyga yetganda yuklanadi
         tr = c["tour"]
         return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
@@ -367,9 +371,9 @@ def sims_page():
           '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture26.html#model">M26 · Radioaktivlik</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Atom modellari — 3D ilmiy sayohat</h3>'
            '<p class="muted">Kosmosdan atomga va yadro ichiga kirish parvozi, so‘ng atom haqidagi tasavvurlar tarixi: Tomson (1897), Rezerford (1911), Bor (1913), '
-           'Zommerfeld (1916) va Shryodinger (1926) modellari — α-zarralar tajribasi, spektral o‘tishlar, elliptik orbitalar va elektron bulutlari bilan; oxirida yadrodan kosmosga yakuniy parvoz.</p>'
+           'Zommerfeld (1916) va Shryodinger (1926) modellari — α-zarralar tajribasi, spektral o‘tishlar, elliptik orbitalar, orbitallar jadvali (1s … 7p) va elektron bulutlari bilan; oxirida yadrodan kosmosga yakuniy parvoz.</p>'
            '<div class="actions"><a class="primary" href="yadro-modellari.html?tour=atom" target="_blank" rel="noopener">▶ Atom modellarini ochish</a>'
-           '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a></div></div>')
+           '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
     S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohatlar: atom va atom yadrosi modellari", y3))
     toc.append(("yadro3d", "3D: atom va yadro"))
     S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
