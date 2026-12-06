@@ -46,7 +46,7 @@ def main():
         txt = page.read_text(encoding="utf-8", errors="replace")
         for attr, url in re.findall(r'\b(href|src)="([^"]+)"', txt):
             url = html.unescape(url)
-            if re.match(r"^(https?:|mailto:|tel:|data:|javascript:)", url):
+            if re.match(r"^(https?:|//|/|mailto:|tel:|data:|javascript:)", url):  # "/..." — sayt ildizidan (404 dagi <base>)
                 continue
             path_part, _, anchor = url.partition("#")
             path_part = path_part.split("?")[0]

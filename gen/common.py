@@ -2,8 +2,8 @@
 import html as _h
 
 SITE = "Umumiy fizika"
-AUTHOR = "D.J. Meliqo‘ziyev"
-AUTHOR_FULL = "Meliqo‘ziyev Dadaqo‘zi Jo‘raqo‘ziyevich"
+AUTHOR = "Meliqo‘ziyev D.J."
+AUTHOR_FULL = "Meliqo‘ziyev D.J."
 CODE = "UMF11210"
 
 NAV = [
@@ -71,7 +71,7 @@ INTL = {k: f'<span lang="en">{v}</span>' for k, v in INTL.items()}
 
 HEAD_JS = r"""<script>(function(){var d=document.documentElement;try{d.dataset.theme=localStorage.getItem('yaf-theme')||'light';}catch(e){d.dataset.theme='light';}var m=document.cookie.match(/googtrans=\/uz\/(ru|en)/);if(m){d.classList.add('alif-old');d.dataset.tl=m[1];}})();</script>"""
 esc = _h.escape
-V = "21"  # kesh versiyasi
+V = "22"  # kesh versiyasi
 
 
 def head(title, desc, katex=True, extra_css=True, body_cls=""):
@@ -90,7 +90,8 @@ def head(title, desc, katex=True, extra_css=True, body_cls=""):
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:type" content="website">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 {HEAD_JS}
-<script src="js/alifbo.js"></script>
+<script src="js/alifbo.js?v={V}"></script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="css/styles.css?v={V}">
 {f'<link rel="stylesheet" href="css/darslik.css?v={V}">' if extra_css else ''}
 {k}</head>

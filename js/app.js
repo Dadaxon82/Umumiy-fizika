@@ -9,6 +9,8 @@
   const A = AL.A;
   const html = document.documentElement;
   const LANG = html.dataset.tl || 'uz';
+  // «Harakatni kamaytirish» (prefers-reduced-motion) yoqilgan bo'lsa, sahifa sakramasdan aylantiriladi
+  const SMOOTH = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
   /* ---------- Menyu (mobil) ---------- */
   const btn = $('.menu-toggle'), nav = $('.nav-links');
@@ -182,7 +184,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       });
     }
   }
-  function stopAll() { session++; synth?.cancel(); if (typeof audioStop === 'function') audioStop(); if (typeof RD !== 'undefined' && RD.state && RD.state !== 'idle') { RD.state = 'idle'; RD.bi = 0; RD.ci = 0; RD.bar && (RD.bar.hidden = true); document.body.classList.remove('has-player'); } $$('.reading').forEach(e => e.classList.remove('reading')); $$('.voice-btn.on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; }); $$('.sim-box.touring').forEach(b => b.classList.remove('touring')); }
+  function stopAll() { session++; synth?.cancel(); if (typeof audioStop === 'function') audioStop(); if (typeof RD !== 'undefined' && RD.state && RD.state !== 'idle') { RD.state = 'idle'; RD.bi = 0; RD.ci = 0; RD.bar && (RD.bar.hidden = true); document.body.classList.remove('has-player'); } $$('.reading').forEach(e => e.classList.remove('reading')); $$('.voice-btn.on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; }); $$('.sim-box.touring,.sim3d.touring').forEach(b => b.classList.remove('touring')); }
 
   /* ---- Formulani so'z bilan aytish (TeX → so'zlar) ---- */
   const DICT = {
@@ -251,7 +253,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
         if (nb) { const e0 = tex2words(g, lang), e = e0.replace(/\s+/g, ''); out.push(lang === 'uz' && /^\d+m?$/.test(e) ? `^{${e}}` : e0); continue; }
         // ishora: β⁻ → beta-minus, 4⁺ → 4-plyus
         if (/^[+\-−]$/.test(g)) { const b = out.pop() || ''; out.push(`${b}-${g === '+' ? W.plus : W.minus}`); continue; }
-        if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube); else if (g === '\circ') out.push(W.circ); else if (g === '\prime' || g === "'") { /* shtrix */ }
+        if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube); else if (g === '\\circ') out.push(W.circ); else if (g === '\\prime' || g === "'") { /* shtrix */ }
         else if (lang === 'uz') { const e = tex2words(g, lang); const simple = /^(minus )?[A-Za-z0-9]{1,3}$/.test(e); const b = out.pop() || ''; out.push(`${b} ning ${e}${simple ? '-darajasi' : ' darajasi'},`); }
         else out.push(`${W.pow} ${tex2words(g, lang)}`);
         continue;
@@ -422,7 +424,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     document.body.classList.toggle('has-player', RD.state !== 'idle');
     heroLabel();
   }
-  function mark(el) { $$('.reading').forEach(e => e.classList.remove('reading')); if (el) { el.classList.add('reading'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+  function mark(el) { $$('.reading').forEach(e => e.classList.remove('reading')); if (el) { el.classList.add('reading'); el.scrollIntoView({ behavior: SMOOTH(), block: 'center' }); } }
   async function sayChunk(text, v, mode, sid) {
     if (sid !== session) return;
     if (!synth) { await sleepR(Math.min(text.length * 60, 12000), sid); return; }
@@ -543,7 +545,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       const wrap = b.closest('.sim-wrap'), box = $('.sim-box', wrap), cap = $('.tour-cap', wrap), list = document.getElementById(b.dataset.tour);
       if (!box || !list) return;
       b.classList.add('on'); box.classList.add('touring'); const sp = $('span', b); if (sp) sp.textContent = A('To‘xtatish');
-      box.scrollIntoView({ behavior: 'smooth', block: 'center' }); await sleep(500);
+      box.scrollIntoView({ behavior: SMOOTH(), block: 'center' }); await sleep(500);
       for (const li of $$('li', list)) {
         if (sid !== session) return;
         let set = {}; try { set = JSON.parse(li.dataset.set || '{}'); } catch (e) { /* noto'g'ri qadam */ }
@@ -553,6 +555,51 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
         const t0 = performance.now(); const how = await speak(t, sid);
         const need = t.length * 55 - (performance.now() - t0); if (how !== 'mp3' && need > 0 && sid === session && !synth?.speaking) await sleep(Math.min(need, 9000));
         ro?.classList.remove('reading'); await sleep(450);
+      }
+      if (sid === session) { const fin = A('Namoyish tugadi. Endi parametrlarni o‘zingiz o‘zgartirib ko‘ring — natijalar darhol yangilanadi.'); cap.textContent = fin; await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; } }
+    });
+  });
+  /* ---- 3D modellarning ovozli namoyishi (M1: koinot-modellari.html) ----
+     Har bir qadam (li[data-cmd]) iframe ichidagi modelga buyruq yuboradi (masshtab, ob'ekt, sanoq sistemasi),
+     so'ng izoh ovoz bilan o'qiladi. Model faqat shu sayt sahifasidan buyruq qabul qiladi. */
+  const ORIGIN = location.origin === 'null' ? '*' : location.origin;
+  function ready3d(frame, sid) {
+    return new Promise(res => {
+      let fin = false; const t0 = Date.now();
+      const done = v => { if (fin) return; fin = true; clearInterval(h); window.removeEventListener('message', on); res(v); };
+      const on = e => { if (e.source === frame.contentWindow && e.data && e.data.k3d === 'ready') done(true); };
+      window.addEventListener('message', on);
+      const h = setInterval(() => {
+        if (sid !== session) return done(false);
+        if (Date.now() - t0 > 25000) return done(false);
+        try { frame.contentWindow?.postMessage({ k3d: 'ping' }, ORIGIN); } catch (e) { /* hali yuklanmagan */ }
+      }, 400);
+    });
+  }
+  $$('[data-tour3d]').forEach(b => {
+    b.dataset.label = $('span', b)?.textContent || '';
+    b.addEventListener('click', async () => {
+      if (b.classList.contains('on')) { stopAll(); return; }
+      stopAll(); const sid = session;
+      const box = b.closest('.sim3d'), frame = box && $('iframe', box), cap = box && $('.tour-cap', box), list = document.getElementById(b.dataset.tour3d);
+      if (!frame || !cap || !list) return;
+      b.classList.add('on'); box.classList.add('touring'); const sp = $('span', b); if (sp) sp.textContent = A('To‘xtatish');
+      frame.loading = 'eager';
+      (box.querySelector('.sim3d-stage') || frame).scrollIntoView({ behavior: SMOOTH(), block: 'center' });
+      cap.textContent = A('3D model yuklanmoqda…');
+      const ok = await ready3d(frame, sid);
+      if (sid !== session) return;
+      if (!ok) { stopAll(); cap.textContent = A('3D model yuklanmadi. Sahifani yangilang yoki brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.'); return; }
+      for (const li of $$('li', list)) {
+        if (sid !== session) return;
+        let cmd = {}; try { cmd = JSON.parse(li.dataset.cmd || '{}'); } catch (e) { /* noto'g'ri qadam */ }
+        try { frame.contentWindow.postMessage(Object.assign({ k3d: 1 }, cmd), ORIGIN); } catch (e) { /* iframe yopilgan */ }
+        cap.textContent = li.textContent.trim();
+        await sleep(1800); // kamera yangi masshtabga uchib boradi
+        if (sid !== session) return;
+        const t = textOf(li), t0 = performance.now(), how = await speak(t, sid);
+        const need = t.length * 55 - (performance.now() - t0); if (how !== 'mp3' && need > 0 && sid === session && !synth?.speaking) await sleep(Math.min(need, 9000));
+        await sleep(600);
       }
       if (sid === session) { const fin = A('Namoyish tugadi. Endi parametrlarni o‘zingiz o‘zgartirib ko‘ring — natijalar darhol yangilanadi.'); cap.textContent = fin; await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; } }
     });

@@ -2,7 +2,7 @@
 
 Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · 60530100 — Kimyo (bakalavriat) · fan kodi **UMF11210** · 10 ECTS (300 soat: ma’ruza 54, laboratoriya 66, mustaqil ta’lim 180) · 2026/2027 o‘quv yili, 1–2-semestr.
 
-Muallif: **Ergashev Dadaxon**. Sayt: https://dadaxon82.github.io/Umumiy-fizika/
+Muallif: **Meliqo‘ziyev D.J.**. Sayt: https://dadaxon82.github.io/Umumiy-fizika/
 
 Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi.
 
@@ -43,7 +43,7 @@ Sahifalar `gen/` papkasidagi Python fayllaridan yaratiladi (HTML fayllarni qo‘
 - `gen/tours.py` — modellarning ovozli namoyish bosqichlari;
 - `gen/common.py` — sarlavha, menyu, adabiyotlar, xalqaro manbalar; `gen/build.py` — sahifa shablonlari va TN matritsasi.
 
-`koinot-modellari.html` — alohida (generatorsiz) fayl: ikki sahna — galaktik masshtab (1 birlik = 100 yorug‘lik yili) va siqilgan Quyosh sistemasi; ikkinchi sahna kamerasi asosiy kameradan hosil qilinadi, logarifmik chuqurlik buferi va bloom ishlatiladi. Sayyoralar — JPL orbital elementlari va Kepler tenglamasi bo‘yicha bugungi sanadan; yo‘ldoshlar — sayyora ekvatori tekisligida; galaktika differensial aylanadi (Quyosh R₀ = 8,2 kpk, v ≈ 230 km/s). Teksturalar: Yer va Oy — threejs.org dan yuklanadi, qolganlari protsedural. Boshlang‘ich masshtab: `#sayyoralar`, `#quyosh`, `#galaktika`, `#turkum` (kirish parvozisiz); `?embed=1` — ma’ruza ichidagi ko‘rinish. Ma’ruzaga ulash: `gen/lec_mex.py` dagi `sim3d` maydoni (`"app": "koinot-modellari.html"`, `note` — iframe ostidagi izoh).
+`koinot-modellari.html` — alohida (generatorsiz) fayl: ikki sahna — galaktik masshtab (1 birlik = 100 yorug‘lik yili) va siqilgan Quyosh sistemasi; ikkinchi sahna kamerasi asosiy kameradan hosil qilinadi, logarifmik chuqurlik buferi va bloom ishlatiladi. Sayyoralar — JPL orbital elementlari va Kepler tenglamasi bo‘yicha bugungi sanadan; yo‘ldoshlar — sayyora ekvatori tekisligida; galaktika differensial aylanadi (Quyosh R₀ = 8,2 kpk, v ≈ 230 km/s). Teksturalar: Yer va Oy — `img/textures/` (three.js r128 namunalari), qolganlari protsedural. Boshlang‘ich masshtab: `#sayyoralar`, `#quyosh`, `#galaktika`, `#turkum` (kirish parvozisiz); `?embed=1` — ma’ruza ichidagi ko‘rinish. Ma’ruzaga ulash: `gen/lec_mex.py` dagi `sim3d` maydoni (`"app": "koinot-modellari.html"`, `note` — iframe ostidagi izoh). `steps` — «Ovozli namoyish» qadamlari: har biri (buyruq, izoh) juftligi; buyruqlar: `{"cmd": "level", "lv": "planets|ss|galaxy|cluster", "pk": …, "sub": "lg|sc"}`, `{"cmd": "obj", "obj": "moon"}`, `{"cmd": "geo", "on": true}`, ixtiyoriy `"spd"` (−1…1). Model buyruqlarni faqat shu saytdagi ota sahifadan `postMessage` orqali qabul qiladi.
 
 `optika-modellari.html` — alohida (generatorsiz) fayl, xuddi shu dvigatel asosida: sahnalar `kamalak, linza, formula, skamya, koz, tola, qutb`; `optika-modellari.html#linza` — kirish parvozisiz shu sahnadan; `?embed=1` — ma’ruza ichidagi ko‘rinish; `?solo=linza,skamya` — faqat shu sahnalar (kirish va yakuniy parvozsiz). Ma’ruzaga ulash: `gen/lec_opt.py` dagi `sim3d` maydoni, `app` kaliti bilan (`"app": "optika-modellari.html"`).
 
@@ -71,6 +71,6 @@ Playwright brauzeri o‘rnatilmagan bo‘lsa, kompyuterdagi Edge yoki Chrome ish
 
 ## GitHub Pages
 
-Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folder: **/ (root)** → Save. Sayt statik (HTML/CSS/JS); formulalar uchun KaTeX `vendor/` papkasida — internetsiz ham ishlaydi.
+Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folder: **/ (root)** → Save. Sayt statik (HTML/CSS/JS); barcha kutubxonalar saytning o‘zida: KaTeX (`vendor/katex/`), Three.js r128 (`vendor/three/`), shriftlar Inter, Figtree, JetBrains Mono, STIX Two Text (`vendor/fonts/`) — sayt va 3D modellar internetsiz ham ishlaydi (tarjima va PhET havolalaridan tashqari).
 
-KaTeX — MIT litsenziyasi (`vendor/katex/LICENSE`). PhET simulyatorlari Kolorado universiteti saytida ochiladi.
+KaTeX va Three.js — MIT litsenziyasi (`vendor/katex/LICENSE`, `vendor/three/LICENSE`), shriftlar — SIL Open Font License 1.1 (`vendor/fonts/LICENSE-*.txt`). PhET simulyatorlari Kolorado universiteti saytida ochiladi.

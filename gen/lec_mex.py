@@ -18,7 +18,27 @@ L.append(dict(
                 "Ob’ekt ustiga kursorni olib boring — qisqa ma’lumot chiqadi; bosing — to‘liq ma’lumot o‘ng panelda ko‘rinadi. Sahnani sichqoncha bilan aylantiring; "
                 "yaqinlashtirish uchun avval sahnani bosing, so‘ng g‘ildirakdan foydalaning (chegarada yana 3 marta aylantirsangiz, keyingi masshtabga o‘tiladi). "
                 "Klaviatura: 1–4 — masshtablar, I — intro, P yoki probel — pauza, F — to‘liq ekran. Quyosh sistemasida masofalar siqilgan va jismlar kattalashtirilgan; "
-                "model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi."},
+                "model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.",
+        # «Ovozli namoyish»: (iframe ichidagi modelga buyruq, izoh matni) — app.js dagi [data-tour3d] bajaradi
+        "steps": [
+                  ({"cmd": "level", "lv": "planets", "pk": "earth", "spd": 0},
+                   "Namoyishni Yer va uning tabiiy yo‘ldoshi Oydan boshlaymiz. Oy Yer atrofida taxminan 27,3 sutkada bir marta aylanadi, Yer esa Oy bilan birga Quyosh atrofida harakatlanadi."),
+                  ({"cmd": "obj", "obj": "moon"},
+                   "Oyni tanladik: o‘ng panelda uning radiusi, Yergacha masofasi va aylanish davri ko‘rsatilgan. Haqiqatda Oy Yerdan taxminan 384 ming kilometr, ya’ni o‘ttizga yaqin Yer diametri uzoqlikda joylashgan; modelda bu masofa siqilgan."),
+                  ({"cmd": "level", "lv": "ss"},
+                   "Endi Quyosh sistemasiga uzoqlashamiz. Sakkiz sayyora Quyosh atrofida Kepler qonunlari bo‘yicha elliptik orbitalarda harakatlanadi. Bunday masofalarni astronomik birlikda o‘lchash qulay: bir astronomik birlik Yerdan Quyoshgacha bo‘lgan o‘rtacha masofa, taxminan 150 million kilometr."),
+                  ({"cmd": "geo", "on": True, "spd": 0.8},
+                   "Sanoq sistemasini almashtiramiz: endi Yer qo‘zg‘almas deb olinadi. Bu sistemada Quyosh Yer atrofida aylanadi, sayyoralar esa sirtmoqsimon trayektoriyalar chizadi. Harakat nisbiy: trayektoriya shakli sanoq sistemasini tanlashga bog‘liq."),
+                  ({"cmd": "geo", "on": False, "spd": 0},
+                   "Quyosh bilan bog‘langan sanoq sistemasiga qaytamiz: unda sayyoralar harakati ancha sodda ko‘rinadi. Shuning uchun Quyosh sistemasini o‘rganishda geliotsentrik sanoq sistemasi qulay."),
+                  ({"cmd": "level", "lv": "galaxy"},
+                   "Galaktika masshtabiga o‘tamiz. Somon yo‘li to‘siqli spiral galaktika bo‘lib, diametri taxminan yuz ming yorug‘lik yili. Quyosh galaktika markazidan taxminan 26 ming 700 yorug‘lik yili uzoqlikda joylashgan va markaz atrofida sekundiga 230 kilometr tezlik bilan aylanadi."),
+                  ({"cmd": "obj", "obj": "m31"},
+                   "Andromeda galaktikasi bizga eng yaqin yirik spiral galaktika bo‘lib, undan taxminan 2,5 million yorug‘lik yili uzoqlikda joylashgan. Demak, biz ko‘rayotgan yorug‘lik Andromedadan 2,5 million yil oldin chiqqan."),
+                  ({"cmd": "level", "lv": "cluster", "sub": "sc"},
+                   "Eng katta masshtab — Virgo superklasteri. U yuzga yaqin galaktikalar guruhi va to‘dasidan iborat, diametri taxminan 110 million yorug‘lik yili. Shunday qilib, model o‘n ming kilometrdan yuz million yorug‘lik yiligacha bo‘lgan masshtablarni qamrab oladi."),
+                  ({"cmd": "level", "lv": "ss"},
+                   "Quyosh sistemasiga qaytdik. Endi o‘ng paneldagi tugmalar bilan masshtabni o‘zingiz tanlang, ob’ektni bosib, uning ma’lumotlarini ko‘ring.")]},
  title="Moddiy nuqta kinematikasi. Fazo, vaqt va sanoq sistemasi. Fizik kattaliklar va o‘lchov birliklari",
  goal="Mexanik harakatni tavsiflash usullarini — sanoq sistemasi, trayektoriya, yo‘l va ko‘chish, tezlik va tezlanish tushunchalarini — hamda fizik kattaliklar va SI birliklar tizimini o‘rganish; to‘g‘ri chiziqli tekis o‘zgaruvchan harakat tenglamalarini qo‘llash ko‘nikmasini shakllantirish.",
  outcomes=["sanoq sistemasini tanlaydi va harakatning nisbiyligini misollar bilan izohlaydi;",

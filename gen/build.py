@@ -113,6 +113,10 @@ SIM3D_TXT = ("Atom yadrosi bo‘yicha 11 sahnali interaktiv 3D sayohat: har bir 
              "oxirida «Yadro laboratoriyasi» va «Nuclear Detective» o‘yini. Pastdagi tugmalar bilan kerakli sahnani tanlang.")
 
 
+# Bosh sahifa uchun schema.org metama’lumotlari (qidiruv tizimlari va elektron kutubxonalar uchun)
+JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "Umumiy fizika: interaktiv ovozli elektron darslik", "bookFormat": "https://schema.org/EBook", "inLanguage": "uz", "author": {"@type": "Person", "name": "Meliqo‘ziyev D.J."}, "publisher": {"@type": "CollegeOrUniversity", "name": "Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi"}, "datePublished": "2026", "educationalLevel": "Bakalavriat", "learningResourceType": "Elektron darslik", "about": "Umumiy fizika (UMF11210)", "isAccessibleForFree": true, "url": "https://dadaxon82.github.io/Umumiy-fizika/", "accessMode": ["textual", "visual", "auditory"], "accessibilityFeature": ["alternativeText", "MathML", "structuralNavigation", "tableOfContents", "readingOrder"], "accessibilityHazard": ["motionSimulation", "noFlashingHazard"], "accessibilitySummary": "Matn, formulalar (MathML) va ovozli o‘qish; interaktiv va 3D modellar uchun ovozli namoyish va klaviatura boshqaruvi."}</script>\n'
+
+
 def sim3d_block(L):
     """3D simulyatsiyalar: M1 — koinot-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
@@ -129,10 +133,17 @@ def sim3d_one(L, c):
         note = c.get("note") or ('Kirish parvozini o‘ng pastdagi «Introni o‘tkazish» tugmasi bilan o‘tkazib yuborish mumkin. '
                                  'Modellarni chap yuqoridagi ro‘yxat yoki ◀ ▶ tugmalari (klaviaturada ← →) bilan almashtiring; oxirgi modelda ▶ yakuniy parvozni boshlaydi. '
                                  'Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; ⛶ tugmasi modelni to‘liq ekranda ochadi. '
-                                 'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.')
+                                 'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.')
+        tb = ""
+        if c.get("steps"):  # M1: «Ovozli namoyish» — model o'zi masshtab va ob'ektlarni almashtiradi, izoh ovoz bilan o'qiladi
+            uid = f'tour3d-m{L["n"]}'
+            lis = "".join(f"<li data-cmd='{json.dumps(p)}'>{t}</li>" for p, t in c["steps"])
+            tb = (f'<div class="tour-bar"><button class="voice-btn" type="button" data-tour3d="{uid}">{SPEAKER}<span>Ovozli namoyish</span></button>'
+                  f'<span class="muted" style="font-size:.82rem">Model o‘zi masshtablarni almashtirib, ob’ektlarni ko‘rsatadi va tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span></div>'
+                  f'<div class="tour-cap" aria-live="polite"></div><ol class="vh tour-steps" id="{uid}">{lis}</ol>')
         return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
                 f'<div class="sim3d-stage"><iframe src="{app}?embed=1&amp;tour={tr}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
-                f'<p class="muted" style="font-size:.85rem">{note}</p></div>')
+                f'{tb}<p class="muted" style="font-size:.85rem">{note}</p></div>')
     if c.get("solo"):  # M25, M27: faqat 3D sahna va o'ng panel (M27 da chap yuqorida sahna almashtirgich); sahifa o'sha joyga yetganda o'zi yuklanadi
         multi = not isinstance(c["solo"], str)
         s = ",".join(c["solo"]) if multi else c["solo"]
@@ -141,7 +152,7 @@ def sim3d_one(L, c):
                 f'<div class="sim3d-stage"><iframe src="{app}?embed=1&amp;solo={s}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
                 f'<p class="muted" style="font-size:.85rem">{nav}Yaqinlashtirish uchun avval sahnani bosing, so‘ng sichqoncha g‘ildiragidan foydalaning; '
                 f'{"⛶ tugmasi" if multi else "chap yuqoridagi tugma"} modelni to‘liq ekranda ochadi. '
-                'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi.</p></div>')
+                'Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.</p></div>')
     n, d = L["n"], c["default"]
     chips = "".join(f'<button type="button" class="chip sim3d-scene{" on" if k == d else ""}" data-scene="{k}">{t}</button>' for k, t in c["scenes"])
     return (f'<div class="sim3d" data-scene="{d}" data-from="lecture{n}.html"><h3>3D ilmiy sayohat: atom yadrosining modellari</h3><p>{SIM3D_TXT}</p>'
@@ -149,7 +160,7 @@ def sim3d_one(L, c):
             '<span class="sim3d-play" aria-hidden="true">▶</span><span class="sim3d-cap">3D simulyatsiyani ishga tushirish</span></button></div>'
             f'<div class="sim3d-scenes" role="group" aria-label="3D sahnalar">{chips}</div>'
             f'<div class="sim3d-actions"><button type="button" class="secondary sim3d-fs">⛶ To‘liq ekranda</button><a class="secondary sim3d-open" href="yadro-modellari.html?from=lecture{n}.html#{d}" target="_blank" rel="noopener">↗ Alohida oynada ochish</a></div>'
-            '<p class="muted" style="font-size:.85rem">Simulyatsiya Three.js (WebGL) kutubxonasi bilan ishlaydi va internet talab qiladi; kompyuter, noutbuk va proyektor uchun mo‘ljallangan. '
+            '<p class="muted" style="font-size:.85rem">Simulyatsiya Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi; kompyuter, noutbuk va proyektor uchun mo‘ljallangan. '
             'Sahna ichida: ← → — sahnalar, L — ma’ruza matni, T — o‘qituvchi rejimi, F — to‘liq ekran.</p></div>')
 
 
@@ -331,7 +342,7 @@ def index_page():
              ("mt", "mustaqil.html", "03", "45 ta mustaqil ish", "180 soat: taqdimot rejalari va keys-stadi banki."),
              ("sim", "simulyatorlar.html", "04", f"{len(SIMNAME)} ta model", "Brauzerda ishlaydigan, ovozli namoyishli interaktiv modellar.")]
     fc = "".join(f'<a class="card feat" href="{h}"><span class="feat-ic">{FEAT_IC[i]}</span><div class="feat-head"><div class="feat-n">{n}</div><h3>{t}</h3></div><p>{d}</p></a>' for i, h, n, t, d in feats)
-    html = head("Bosh sahifa", f"Umumiy fizika — bakalavriat uchun interaktiv ovozli elektron darslik: 27 ma’ruza, 33 laboratoriya mashg‘uloti, 45 mustaqil ta’lim mavzusi, {len(SIMNAME)} interaktiv model.", body_cls="home") + header() + f"""<main id="main">
+    html = head("Bosh sahifa", f"Umumiy fizika — bakalavriat uchun interaktiv ovozli elektron darslik: 27 ma’ruza, 33 laboratoriya mashg‘uloti, 45 mustaqil ta’lim mavzusi, {len(SIMNAME)} interaktiv model.", body_cls="home").replace("</head>", JSONLD_BOOK + "</head>", 1) + header() + f"""<main id="main">
 <section class="hero-lab"><div class="hero-photo" aria-hidden="true"><img src="img/hero-lab.webp" alt="" width="882" height="392" fetchpriority="high"></div><div class="container"><div class="eyebrow">60530100 — Kimyo · Bakalavriat · {CODE} · 1–2-semestr</div><h1>Tabiat qonunlarini tushuning, o‘lchang va modellashtiring.</h1></div></section>
 <section class="intro"><div class="container"><p class="lead">Mexanikadan atom yadrosigacha — fan dasturi asosidagi ochiq interaktiv elektron darslik: har bir ma’ruza ovozli o‘qiladi, formulalar so‘z bilan aytiladi, har bir qonunni brauzerdagi modelda sinab ko‘rish mumkin. Baholash va rasmiy topshirish HEMIS orqali amalga oshiriladi.</p>
 <div class="grid grid-4 feat-cards">{fc}</div></div></section>
@@ -350,7 +361,7 @@ def index_page():
 {sim_block("projectile", "i1")}<div style="margin-top:1.4rem">{sim_block("lens", "i2")}</div></div></section>
 <section id="ai-lab" class="section"><div class="container"><div class="section-head"><div class="eyebrow">SI integratsiyasi</div><h2>Prompt generatori</h2><p class="muted">Mavzu va rolni tanlang — tekshiruv qoidalari kiritilgan tayyor prompt hosil bo‘ladi.</p></div><div class="grid grid-2"><div class="card"><label class="control">Mavzu<select id="p-topic">{''.join(f'<option>{strip_tags(L["short"])}</option>' for L in LECT)}</select></label><label class="control" style="margin-top:.8rem">Daraja<select id="p-level"><option>Boshlang‘ich</option><option selected>O‘rta</option><option>Ilg‘or</option></select></label><label class="control" style="margin-top:.8rem">Rol<select id="p-role"><option value="student">talaba</option><option value="teacher">o‘qituvchi</option></select></label><button class="primary" id="gen-prompt" style="margin-top:1rem" type="button">Prompt yaratish</button></div><div class="card"><div class="prompt-box"><button class="secondary copy" type="button" data-copy="p-out">Nusxalash</button><pre id="p-out">Prompt shu yerda ko‘rinadi…</pre></div></div></div></div></section>
 <section id="hemis" class="section"><div class="container"><div class="card" style="border-left:4px solid #38bdf8"><div class="eyebrow">Rasmiy jarayonlar</div><h2>Baholash va topshiriqlarni topshirish — HEMIS’da</h2><p class="muted">Ushbu sayt ochiq o‘quv materiallari to‘plami bo‘lib, hisob yaratmaydi va baho qo‘ymaydi. Mustaqil ta’lim topshiriqlari (1-MT, 2-MT), oraliq nazorat testi (12-hafta) va yakuniy nazorat natijalari universitetning HEMIS axborot tizimida belgilangan tartibda yuritiladi.</p></div></div></section>
-<section id="muallif" class="section"><div class="container"><div class="card author-card" style="grid-template-columns:260px minmax(0,1fr)"><img class="author-photo" src="https://dadaxon82.github.io/ASTRONOMIYADA-KOMPYUTER-USULLARI/img/muallif.webp" alt="D.J. Meliqo‘ziyev — muallif surati" width="293" height="219" loading="lazy" style="aspect-ratio:auto;object-fit:contain"><div class="author-info"><div class="eyebrow">Muallif</div><h2>D.J. Meliqo‘ziyev</h2><p class="author-role">Fizika va astronomiya kafedrasi v.v.b. dotsenti, PhD</p><p class="muted">Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi. «Umumiy fizika» fani o‘quv dasturi (UMF11210) tuzuvchisi.</p><p class="muted">Taqrizchi: M. Qo‘chqorov — f.-m.f.b.f.d. (PhD), dotsent, Qo‘qon davlat universiteti Fizika va astronomiya kafedrasi mudiri.</p></div></div></div></section>
+<section id="muallif" class="section"><div class="container"><div class="card author-card" style="grid-template-columns:260px minmax(0,1fr)"><img class="author-photo" src="img/muallif.webp" alt="Meliqo‘ziyev D.J. — muallif surati" width="293" height="219" loading="lazy" style="aspect-ratio:auto;object-fit:contain"><div class="author-info"><div class="eyebrow">Muallif</div><h2>Meliqo‘ziyev D.J.</h2><p class="author-role">Fizika va astronomiya kafedrasi v.v.b. dotsenti, PhD</p><p class="muted">Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi. «Umumiy fizika» fani o‘quv dasturi (UMF11210) tuzuvchisi.</p><p class="muted">Taqrizchi: M. Qo‘chqorov — f.-m.f.b.f.d. (PhD), dotsent, Qo‘qon davlat universiteti Fizika va astronomiya kafedrasi mudiri.</p></div></div></div></section>
 </main>""" + footer(sims=True)
     write("index.html", html)
 
@@ -402,7 +413,7 @@ def annot_page():
     toc = [("bib", "Bibliografik ma’lumot"), ("ann", "Annotatsiya (uz/ru/en)"), ("soz", "So‘z boshi"), ("fan", "Fan ma’lumotlari"), ("tn", "Ta’lim natijalari"), ("std", "Xalqaro standartlar"), ("mund", "Mundarija"), ("adab", "Adabiyotlar"), ("foyd", "Foydalanish tavsiyalari")]
     S = []
     S.append(sec("bib", 1, "Bibliografik ma’lumot", f"""<p><b>{AUTHOR}</b> Umumiy fizika: interaktiv ovozli elektron darslik (bakalavriat, 60530100 — Kimyo). — Qo‘qon: Qo‘qon davlat universiteti, 2026.</p>
-<p><b>Fan dasturini tuzuvchilar:</b> Meliqo‘ziyev Dadaqo‘zi Jo‘raqo‘ziyevich — QDU Fizika va astronomiya kafedrasi o‘qituvchisi, PhD; Mirsultonov Ilhomjon Mirzaxakimovich — QDU Fizika va astronomiya kafedrasi o‘qituvchisi, PhD.</p>
+<p><b>Fan dasturini tuzuvchilar:</b> Meliqo‘ziyev D.J. — QDU Fizika va astronomiya kafedrasi o‘qituvchisi, PhD; Mirsultonov Ilhomjon Mirzaxakimovich — QDU Fizika va astronomiya kafedrasi o‘qituvchisi, PhD.</p>
 <p><b>Taqrizchilar:</b> N.X. Yo‘ldoshev — fizika-matematika fanlari doktori, professor (Farg‘ona davlat texnika universiteti, “Fizika” kafedrasi); F.O. Dadaboyeva — pedagogika fanlari bo‘yicha falsafa doktori (PhD), dotsent (Qo‘qon davlat universiteti, “Fizika va astronomiya” kafedrasi).</p>
 <p class="muted">Darslik “Umumiy fizika” fanining 2026/2027 o‘quv yili uchun tasdiqlangan o‘quv dasturi ({CODE}) asosida tayyorlangan. Fan dasturi Tabiiy fanlar va iqtisodiyot fakulteti Kengashida ma’qullangan, elektron imzo bilan tasdiqlangan (cams.kokandsu.uz, ID: 2397).</p>"""))
     S.append(sec("ann", 2, "Annotatsiya", """<h3>O‘zbekcha</h3><p>Elektron darslikda umumiy fizika kursining besh bo‘limi — mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi — fan dasturidagi 27 ta ma’ruza, 33 ta laboratoriya mashg‘uloti va 45 ta mustaqil ta’lim mavzusi asosida bayon etilgan. Har bir ma’ruza maqsad va ta’lim natijalari, nazariy qism, ishlangan misollar, interaktiv model, sun’iy intellekt bilan ishlash topshirig‘i, tipik xato tushunchalar tahlili, 10 savolli test va adabiyotlardan iborat; matn tabiiy o‘zbekcha ovozda tinglanadi. Laboratoriya ishlari o‘lchash xatoliklarini xalqaro GUM tavsiyalari asosida baholash va natijalarni Python bilan qayta ishlashni o‘z ichiga oladi. Darslik kimyo yo‘nalishi talabalari va o‘qituvchilar uchun mo‘ljallangan.</p>
@@ -538,7 +549,8 @@ def tools_page():
 
 
 def notfound():
-    html = head("Sahifa topilmadi", "404") + header() + '<main id="main">' + hero([("index.html", "Bosh sahifa")], "404", "Sahifa topilmadi", "So‘ralgan sahifa mavjud emas yoki ko‘chirilgan. Bosh sahifaga qayting.", []) + "</main>" + footer()
+    # <base>: GitHub Pages 404 ni istalgan chuqurlikdagi manzilda ko'rsatadi, nisbiy yo'llar sayt ildiziga bog'lanadi
+    html = head("Sahifa topilmadi", "404").replace('<meta charset="UTF-8">', '<meta charset="UTF-8"><base href="/Umumiy-fizika/">', 1) + header() + '<main id="main">' + hero([("index.html", "Bosh sahifa")], "404", "Sahifa topilmadi", "So‘ralgan sahifa mavjud emas yoki ko‘chirilgan. Bosh sahifaga qayting.", []) + "</main>" + footer()
     write("404.html", html)
 
 

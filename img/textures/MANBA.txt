@@ -1,0 +1,1 @@
+Yer va Oy teksturalari: three.js r128 (examples/textures/planets), MIT litsenziyasi — vendor/three/LICENSE.
