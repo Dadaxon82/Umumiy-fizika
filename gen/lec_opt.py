@@ -239,7 +239,7 @@ L.append(dict(
   ("Yorug‘lik oqimi va yorug‘lik kuchi", r"""<p>Yorug‘lik oqimi \(\Phi\) — ko‘z sezgirligi bilan baholangan nurlanish quvvati (lyumen, lm). Yorug‘lik kuchi — birlik fazoviy burchakka to‘g‘ri keladigan oqim: \(I=d\Phi/d\Omega\) (kd); 1 lm = 1 kd·sr. Barcha yo‘nalishlarda bir tekis nurlanadigan nuqtaviy manba uchun \(\Phi=4\pi I\). Yorug‘lik samaradorligi: cho‘g‘lanma lampa \(\approx15\) lm/W, lyuminessent \(\approx60\) lm/W, LED \(100\)–\(200\) lm/W.</p>"""),
   ("Yoritilganlik qonunlari", r"""<p>Yoritilganlik — sirtga tushgan oqimning yuzaga nisbati: \(E=d\Phi/dS\) (lyuks, 1 lk = 1 lm/m²). Nuqtaviy manba uchun:</p>
 $$E=\frac{I\cos\alpha}{r^2}$$
-<p>Yoritilganlik masofa kvadratiga teskari proporsional (birinchi qonun) va nurlarning tushish burchagi kosinusiga proporsional (ikkinchi qonun). Taqqoslash uchun: quyoshli kun \(\sim10^5\) lk, xona 300–500 lk, laboratoriya stoli \(\ge500\) lk, to‘lin oy kechasi \(\sim0{,}2\) lk.</p>"""),
+<p>Bu yerda \(\alpha\) — tushish burchagi, ya’ni nur bilan sirt normali orasidagi burchak. Yoritilganlik masofa kvadratiga teskari proporsional (birinchi qonun) va nurlarning tushish burchagi kosinusiga proporsional (ikkinchi qonun). Taqqoslash uchun: quyoshli kun \(\sim10^5\) lk, xona 300–500 lk, laboratoriya stoli \(\ge500\) lk, to‘lin oy kechasi \(\sim0{,}2\) lk.</p>"""),
   ("Ravshanlik va fotometrlar", r"""<p>Ravshanlik — nurlantiruvchi sirtning birlik ko‘rinma yuzasidan berilgan yo‘nalishdagi yorug‘lik kuchi: \(L=\dfrac{I}{S\cos\theta}\) (kd/m²). Ravshanligi yo‘nalishga bog‘liq bo‘lmagan sirtlar Lambert sirtlari deyiladi. <b>Fotometr</b> ikki manbani taqqoslaydi: ekranning ikki tomoni bir xil yoritilganda \(\dfrac{I_1}{r_1^2}=\dfrac{I_2}{r_2^2}\) — bundan noma’lum manba yorug‘lik kuchi aniqlanadi (Bunzen fotometri). Zamonaviy lyuksmetrlarda fotodiod va ko‘z sezgirligiga moslovchi filtr ishlatiladi.</p>""")],
  chem=["Titrlashda rang o‘tishini aniq kuzatish uchun laboratoriya stoli yoritilganligi me’yorlari (≥ 500 lk) muhim.",
        "Kolorimetriyada eritmalar rangining intensivligini taqqoslash fotometrik prinsiplarga asoslangan.",
@@ -259,7 +259,7 @@ $$E=\frac{I\cos\alpha}{r^2}$$
        ("100 kd manbadan 2 m masofada (nurlar perpendikulyar) yoritilganlik:", ["25 lk", "50 lk", "200 lk", "100 lk"], 0, "100/4."),
        ("Nuqtaviy izotrop manbaning to‘la yorug‘lik oqimi:", [r"\(4\pi I\)", r"\(2\pi I\)", r"\(I\)", r"\(\pi I\)"], 0, "To‘liq fazoviy burchak 4π sr."),
        ("Ko‘z eng sezgir bo‘lgan to‘lqin uzunligi:", ["≈555 nm", "≈400 nm", "≈700 nm", "≈1000 nm"], 0, "Yashil."),
-       ("Nurlar 60° burchak ostida tushsa, yoritilganlik perpendikulyar tushishdagiga nisbatan:", ["2 marta kam", "o‘zgarmaydi", "4 marta kam", "√3 marta kam"], 0, "cos 60° = 0,5."),
+       ("Nurlarning tushish burchagi (sirt normaliga nisbatan) 60° bo‘lsa, yoritilganlik perpendikulyar tushishdagiga nisbatan:", ["2 marta kam", "o‘zgarmaydi", "4 marta kam", "√3 marta kam"], 0, "cos 60° = 0,5."),
        ("Qaysi manbaning yorug‘lik samaradorligi eng yuqori?", ["LED", "cho‘g‘lanma lampa", "sham", "galogen lampa"], 0, "100–200 lm/W."),
        ("Fotometrda muvozanat sharti:", [r"\(I_1/r_1^2=I_2/r_2^2\)", r"\(I_1r_1=I_2r_2\)", r"\(I_1=I_2\)", r"\(r_1=r_2\)"], 0, "Yoritilganliklar tengligi."),
        ("1 lk ga teng:", ["1 lm/m²", "1 kd/m²", "1 W/m²", "1 lm·sr"], 0, "Ta’rif bo‘yicha.")],

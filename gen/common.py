@@ -111,7 +111,7 @@ def header(active=""):
 
 
 def footer(sims=False):
-    return f"""<footer class="footer"><div class="container">{SITE} — interaktiv elektron darslik ({CODE}) · Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · 2026 · Muallif: <a href="index.html#muallif">{AUTHOR}</a><br>Rasmiy topshiriqlar va baholash faqat HEMIS axborot tizimida yuritiladi.</div></footer>
+    return f"""<footer class="footer"><div class="container">{SITE} — interaktiv elektron darslik ({CODE}) · Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · © 2026 · Muallif: <a href="index.html#muallif">{AUTHOR}</a> · Litsenziya: <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a><br>Rasmiy topshiriqlar va baholash faqat HEMIS axborot tizimida yuritiladi.</div></footer>
 {'<script src="js/sims.js?v=' + V + '" defer></script>' if sims else ''}
 <script src="js/app.js?v={V}" defer></script>
 </body></html>

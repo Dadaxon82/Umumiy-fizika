@@ -60,6 +60,8 @@ python tools/check_pages.py .    # ichki havolalar, #ankorlar va fayl nomlari re
 
 GitHub’ga (`main`) yuklangach `.github/workflows/ovoz.yml` faqat yangi yoki o‘zgargan xatboshilar uchun MP3 yaratadi. Ovozni almashtirish: Actions → «Ovoz (o‘zbekcha MP3)» → Run workflow → `uz-UZ-SardorNeural` (erkak) yoki `uz-UZ-MadinaNeural` (ayol).
 
+Hajmi: `audio/uz/` da ~1500 ta MP3 (~100 MB, har biri o‘rtacha ~70 KB). Matn o‘zgarganda faqat o‘sha xatboshilar qayta ovozlanadi; eski MP3 lar o‘chiriladi, lekin git tarixida qoladi. Ovozni almashtirish barcha MP3 larni qayta yaratadi va tarixga yana ~100 MB qo‘shadi (GitHub Pages uchun tavsiya etilgan chegara — 1 GB), shuning uchun ovozni zarurat bo‘lmasa almashtirmang.
+
 Lokal (Python 3.10+, `pip install edge-tts playwright` va `python -m playwright install chromium`):
 
 ```bash
@@ -73,4 +75,14 @@ Playwright brauzeri o‘rnatilmagan bo‘lsa, kompyuterdagi Edge yoki Chrome ish
 
 Settings → Pages → Source: **Deploy from a branch**, Branch: **main**, Folder: **/ (root)** → Save. Sayt statik (HTML/CSS/JS); barcha kutubxonalar saytning o‘zida: KaTeX (`vendor/katex/`), Three.js r128 (`vendor/three/`), shriftlar Inter, Figtree, JetBrains Mono, STIX Two Text (`vendor/fonts/`) — sayt va 3D modellar internetsiz ham ishlaydi (tarjima va PhET havolalaridan tashqari).
 
-KaTeX va Three.js — MIT litsenziyasi (`vendor/katex/LICENSE`, `vendor/three/LICENSE`), shriftlar — SIL Open Font License 1.1 (`vendor/fonts/LICENSE-*.txt`). PhET simulyatorlari Kolorado universiteti saytida ochiladi.
+KaTeX va Three.js — MIT litsenziyasi (`vendor/katex/LICENSE`, `vendor/three/LICENSE`), shriftlar — SIL Open Font License 1.1 (`vendor/fonts/LICENSE-*.txt`). PhET simulyatorlari Kolorado universiteti saytida ochiladi; ulardan 9 tasi hali Java’da (CheerpJ emulyatsiyasi) ishlaydi va ro‘yxatlarda «Java, kompyuterda oching» deb belgilangan (`gen/build.py` dagi `PHET_JAVA`).
+
+## Litsenziya
+
+© 2026 Meliqo‘ziyev D.J.
+
+- **Darslik mazmuni** — matnlar (jumladan `gen/lec_*.py`, `gen/labs_*.py`, `gen/lab_intro.py`, `gen/other.py`, `gen/tours.py` dagilari), barcha HTML sahifalar, `img/hero-lab.webp`, `img/favicon.svg` va ovoz fayllari (`audio/`) — [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): muallifni ko‘rsatib, notijorat maqsadda erkin foydalanish va o‘zgartirish mumkin; o‘zgartirilgan nusxa shu litsenziyada tarqatiladi.
+- **Dastur kodi** — `gen/build.py`, `gen/common.py`, `gen/alifbo.py`, `js/`, `css/`, `tools/`, `.github/` — MIT (`LICENSE-CODE`).
+- **Uchinchi tomon fayllari** (`vendor/`, `img/textures/`) o‘z litsenziyalarida qoladi (yuqoriga qarang). Muallif surati (`img/muallif.webp`) litsenziyaga kirmaydi.
+
+Batafsil: `LICENSE`.
