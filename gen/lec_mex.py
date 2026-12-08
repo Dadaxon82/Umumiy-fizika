@@ -34,7 +34,7 @@ L.append(dict(
                   ({"cmd": "level", "lv": "galaxy"},
                    "Galaktika masshtabiga o‘tamiz. Somon yo‘li to‘siqli spiral galaktika bo‘lib, diametri taxminan yuz ming yorug‘lik yili. Quyosh galaktika markazidan taxminan 26 ming 700 yorug‘lik yili uzoqlikda joylashgan va markaz atrofida sekundiga 230 kilometr tezlik bilan aylanadi."),
                   ({"cmd": "obj", "obj": "m31"},
-                   "Andromeda galaktikasi bizga eng yaqin yirik spiral galaktika bo‘lib, undan taxminan 2,5 million yorug‘lik yili uzoqlikda joylashgan. Demak, biz ko‘rayotgan yorug‘lik Andromedadan 2,5 million yil oldin chiqqan."),
+                   "Andromeda galaktikasi bizga eng yaqin yirik spiral galaktika bo‘lib, bizdan taxminan 2,5 million yorug‘lik yili uzoqlikda joylashgan. Demak, biz ko‘rayotgan yorug‘lik Andromedadan 2,5 million yil oldin chiqqan."),
                   ({"cmd": "level", "lv": "cluster", "sub": "sc"},
                    "Eng katta masshtab — Virgo superklasteri. U yuzga yaqin galaktikalar guruhi va to‘dasidan iborat, diametri taxminan 110 million yorug‘lik yili. Shunday qilib, model o‘n ming kilometrdan yuz million yorug‘lik yiligacha bo‘lgan masshtablarni qamrab oladi."),
                   ({"cmd": "level", "lv": "ss"},

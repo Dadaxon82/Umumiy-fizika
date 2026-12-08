@@ -91,7 +91,7 @@ def head(title, desc, katex=True, extra_css=True, body_cls=""):
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 {HEAD_JS}
 <script src="js/alifbo.js?v={V}"></script>
-<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v={V}">
 <link rel="stylesheet" href="css/styles.css?v={V}">
 {f'<link rel="stylesheet" href="css/darslik.css?v={V}">' if extra_css else ''}
 {k}</head>

@@ -44,9 +44,12 @@ def main():
     bad, checked = [], 0
     for page in pages:
         txt = page.read_text(encoding="utf-8", errors="replace")
-        for attr, url in re.findall(r'\b(href|src)="([^"]+)"', txt):
+        # <base href="/Umumiy-fizika/"> (404.html) havola emas; 404.html sayt ildizida turgani uchun nisbiy yo'llar
+        # baribir shu papkaga bog'lanadi. Boshqa "/..." havolalar GitHub Pages loyiha saytida buziladi — ular xato sifatida chiqadi.
+        links = re.sub(r"<base\b[^>]*>", "", txt)
+        for attr, url in re.findall(r'\b(href|src)="([^"]+)"', links):
             url = html.unescape(url)
-            if re.match(r"^(https?:|//|/|mailto:|tel:|data:|javascript:)", url):  # "/..." — sayt ildizidan (404 dagi <base>)
+            if re.match(r"^(https?:|//|mailto:|tel:|data:|javascript:)", url):
                 continue
             path_part, _, anchor = url.partition("#")
             path_part = path_part.split("?")[0]

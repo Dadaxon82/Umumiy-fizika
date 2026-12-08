@@ -2,7 +2,7 @@
 
 Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · 60530100 — Kimyo (bakalavriat) · fan kodi **UMF11210** · 10 ECTS (300 soat: ma’ruza 54, laboratoriya 66, mustaqil ta’lim 180) · 2026/2027 o‘quv yili, 1–2-semestr.
 
-Muallif: **Meliqo‘ziyev D.J.**. Sayt: https://dadaxon82.github.io/Umumiy-fizika/
+Muallif: **Meliqo‘ziyev D.J.** Sayt: https://dadaxon82.github.io/Umumiy-fizika/
 
 Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi.
 

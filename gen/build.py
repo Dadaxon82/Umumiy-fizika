@@ -550,7 +550,9 @@ def tools_page():
 
 def notfound():
     # <base>: GitHub Pages 404 ni istalgan chuqurlikdagi manzilda ko'rsatadi, nisbiy yo'llar sayt ildiziga bog'lanadi
-    html = head("Sahifa topilmadi", "404").replace('<meta charset="UTF-8">', '<meta charset="UTF-8"><base href="/Umumiy-fizika/">', 1) + header() + '<main id="main">' + hero([("index.html", "Bosh sahifa")], "404", "Sahifa topilmadi", "So‘ralgan sahifa mavjud emas yoki ko‘chirilgan. Bosh sahifaga qayting.", []) + "</main>" + footer()
+    # <base> tufayli "#main" kabi havolalar bosh sahifaga olib ketardi — ularni joriy manzilga qaytaramiz
+    hash_fix = '''<script>document.querySelectorAll('a[href^="#"]').forEach(function(a){a.href=location.href.split('#')[0]+a.getAttribute('href');});</script>'''
+    html = head("Sahifa topilmadi", "404").replace('<meta charset="UTF-8">', '<meta charset="UTF-8"><base href="/Umumiy-fizika/">', 1) + header() + '<main id="main">' + hero([("index.html", "Bosh sahifa")], "404", "Sahifa topilmadi", "So‘ralgan sahifa mavjud emas yoki ko‘chirilgan. Bosh sahifaga qayting.", []) + "</main>" + hash_fix + footer()
     write("404.html", html)
 
 

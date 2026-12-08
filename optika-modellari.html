@@ -8,7 +8,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <script>(function(c,q){c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');})(document.documentElement.classList,location.search);</script>
 <script src="js/alifbo.js?v=22"></script>
-<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=22">
 <style>
 :root{
   --bg:#02040b; --panel:rgba(7,13,30,.8); --line:rgba(120,170,255,.17);
@@ -133,6 +133,8 @@ body.intro #soloNav,body.cinema #soloNav{display:none!important}
 @keyframes pop{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 @media (max-width:640px){.intro-hint{display:none}#skipIntro{right:12px;bottom:12px;padding:8px 12px;font-size:12px}}
 @media (max-aspect-ratio:1/1),(max-width:520px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:46%}#side h2{font-size:20px}#sideInner{padding:12px 12px 14px}#toast{max-width:calc(100% - 70px)}html.solo-multi #soloNav{max-width:calc(100% - 66px)}}
+/* «Harakatni kamaytirish» (prefers-reduced-motion): o'tish va animatsiyalar o'chiriladi */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}#loader .ring{animation:none}}
 </style>
 </head>
 <body class="intro">
@@ -1446,7 +1448,7 @@ function bindUI(){
 function toggleFull(){if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen||function(){}).call(document.documentElement);}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document);}}
 
 async function init(){
- if(typeof THREE==='undefined'||!THREE.OrbitControls){$('#loader').innerHTML='<div class="err">Three.js kutubxonasi yuklanmadi.<br>Faylni internetga ulangan holda oching (Three.js CDN orqali ulanadi).</div>';return;}
+ if(typeof THREE==='undefined'||!THREE.OrbitControls){$('#loader').innerHTML='<div class="err">3D grafika kutubxonasi (Three.js) yuklanmadi.<br>Sahifani yangilang; muammo takrorlansa, brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring yoki boshqa brauzerda oching.</div>';return;}
  try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]);}catch(e){}
  if(TOUR)SOLO=TOUR_IDS.slice();
  SOLO=SOLO.filter((id,i)=>sceneIdx(id)>=0&&SOLO.indexOf(id)===i);if(!SOLO.length)SOLO=TOUR_IDS.slice();
@@ -1458,7 +1460,9 @@ async function init(){
  $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),1000);
  // havolada sahna bo'lsa (optika-modellari.html#linza) — kirish parvozisiz shu sahnadan
  const hid=decodeURIComponent((location.hash||'').slice(1));
- const want=SOLO.includes(hid)?sceneIdx(hid):(TOUR?-1:sceneIdx(SOLO[0]));
+ let want=SOLO.includes(hid)?sceneIdx(hid):(TOUR?-1:sceneIdx(SOLO[0]));
+ // «Harakatni kamaytirish» (prefers-reduced-motion) yoqilgan bo'lsa — kirish parvozisiz birinchi sahnadan
+ if(want<0&&window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)want=sceneIdx(SOLO[0]);
  if(want>=0){document.body.classList.remove('intro');goTo(want,{instant:true,force:true});calcShift();viewCur=viewShift;viewCurY=viewShiftY;}
  else startIntro();
  window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(!SOLO.includes(id))return;const i=sceneIdx(id);if(intro.active){endIntro(i);return;}if(cine&&cine.lock)return;cine=null;controls.enabled=true;goTo(i,{force:true});});
