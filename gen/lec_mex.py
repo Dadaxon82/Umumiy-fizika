@@ -92,6 +92,46 @@ $$v=v_0+at,\qquad x=x_0+v_0t+\frac{at^2}{2},\qquad v^2-v_0^2=2a(x-x_0)$$
 L.append(dict(
  n=2, short="Egri chiziqli harakat", sim="projectile", refs=[1, 2, 3], intl=["halliday", "openstax1", "young"], tn=["TN6", "TN7"],
  phet=[("Projectile Motion", "projectile-motion"), ("Ladybug Revolution", "rotation")],
+ sim3d={"app": "kinematika-modellari.html", "tour": "kinematika",
+        "hint": "Model o‘zi parametrlarni o‘zgartirib, otishlarni bajaradi va natijani tushuntiradi; so‘ng boshqaruv sizga o‘tadi.", "title": "Interaktiv model: otilgan jism harakati va aylanma kinematika (3D)",
+        "text": "Three.js asosidagi 3D model, ikki sahna. «Otilgan jism»: jismni turli tezlik, burchak va balandlikdan Yer, Oy, Mars yoki Yupiterda oting "
+                "(havo qarshiligini ham yoqish mumkin); tezlik va uning tashkil etuvchilari, tezlanishning urinma (a<sub>τ</sub>) va normal (a<sub>n</sub>) tashkil etuvchilari, "
+                "egrilik doirasi va stroboskopik holatlar 3D sahnada ko‘rinadi, uchish vaqti T, balandlik H va uzoqlik L o‘lchovlar jadvaliga yoziladi. "
+                "«Aylanma harakat»: aylanayotgan diskdagi ikki nuqta misolida burilish burchagi φ, burchak tezlik ω va burchak tezlanish ε (o‘q bo‘ylab yo‘nalgan vektorlar) "
+                "hamda chiziqli tezlik v = ωr, normal a<sub>n</sub> = ω²r va urinma a<sub>τ</sub> = εr tezlanishlar; φ(t) va ω(t) grafiklari.",
+        "note": "Sahnalarni chap yuqoridagi tugmalar (klaviaturada 1, 2) bilan almashtiring; parametrlar va o‘lchovlar o‘ng panelda. «Otish» tugmasi yoki probel — yangi otish, "
+                "C — jadval va oldingi traektoriyalarni tozalash, F — to‘liq ekran. Sahnani sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashtiring. "
+                "Vaqt oqimini 0,25× gacha sekinlashtirish mumkin. Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.",
+        # «Ovozli namoyish»: (iframe ichidagi modelga buyruq, izoh matni) — app.js dagi [data-tour3d]; buyruqlar kinematika-modellari.html dagi command() da
+        "steps": [
+                  ({"s": "otish", "v0": 20, "al": 45, "h0": 0, "pl": "yer", "drag": False, "vec": "comp", "slow": 0.5, "clear": True, "shoot": True},
+                   "Jism yigirma metr sekund tezlik bilan qirq besh gradus burchak ostida otildi. Qizil strelka — tezlikning gorizontal tashkil etuvchisi, yashil — vertikal tashkil etuvchisi. "
+                   "Gorizontal tezlik butun parvoz davomida o‘zgarmaydi, vertikal tezlik esa har sekundda g ga, ya’ni taxminan o‘n metr sekundga kamayadi."),
+                  ({"al": 60, "slow": 1, "shoot": True},
+                   "Endi oltmish gradusda otamiz. Jism balandroq ko‘tarildi va havoda uzoqroq bo‘ldi, ammo uchish uzoqligi qisqardi. O‘ng paneldagi jadvalda har bir otishning T, H va L qiymatlari yozilmoqda."),
+                  ({"al": 30, "shoot": True},
+                   "O‘ttiz gradusda otilgan jism oltmish gradusdagi bilan bir nuqtaga tushdi: uchish uzoqligi ikkilangan burchak sinusiga proporsional, sin 60° esa sin 120° ga teng. "
+                   "Eng katta uzoqlik qirq besh gradusda bo‘ladi."),
+                  ({"al": 45, "vec": "tn", "slow": 0.25, "clear": True, "shoot": True},
+                   "Tezlanishni urinma va normal tashkil etuvchilarga ajratamiz. Ko‘tarilishda urinma tezlanish tezlikka qarshi yo‘nalgan — jism sekinlashadi, tushishda esa tezlik bo‘ylab yo‘naladi. "
+                   "Binafsha punktir — egrilik doirasi: uning radiusi tezlik kvadratining normal tezlanishga nisbatiga teng. Eng yuqori nuqtada urinma tezlanish nolga teng, "
+                   "butun g normal tezlanish bo‘ladi va egrilik radiusi taxminan yigirma metr."),
+                  ({"h0": 20, "al": 0, "v0": 15, "vec": "comp", "slow": 1, "clear": True, "shoot": True},
+                   "Yigirma metr balandlikdan gorizontal otish. Uchish vaqti faqat balandlikka bog‘liq: ikki h ning g ga nisbatidan olingan kvadrat ildiz, taxminan ikki sekund. "
+                   "Boshlang‘ich tezlikni o‘zgartirsangiz, tushish nuqtasi siljiydi, uchish vaqti esa o‘zgarmaydi."),
+                  ({"h0": 0, "al": 45, "v0": 20, "pl": "oy", "shoot": True},
+                   "Xuddi shu otishni Oyda bajaramiz. Erkin tushish tezlanishi olti marta kichik, shuning uchun uchish vaqti olti marta, balandlik va uzoqlik ham taxminan olti marta ortadi."),
+                  ({"pl": "yer", "drag": True, "k": 0.02, "shoot": True},
+                   "Yerga qaytib, havo qarshiligini yoqamiz. Traektoriya nosimmetrik bo‘lib qoldi: tushish qismi tikroq, uzoqlik va balandlik kamaydi. "
+                   "Havo qarshiligi bo‘lganda eng uzoqqa otish burchagi qirq besh gradusdan kichik."),
+                  ({"s": "aylana", "w": 1, "eps": 0, "r1": 1.5, "r2": 3.5, "slow": 1, "reset": True},
+                   "Endi aylanma harakat. Disk bir radian sekund burchak tezlik bilan tekis aylanmoqda. Ikkala nuqtaning burilish burchagi va burchak tezligi bir xil, "
+                   "chiziqli tezligi esa aylanish o‘qigacha masofaga proporsional: v teng omega r. Markazga intilma tezlanish omega kvadrat r ga teng."),
+                  ({"eps": 0.3},
+                   "Burchak tezlanish beramiz: epsilon nol butun o‘ndan uch radian sekund kvadrat. Burchak tezlik vektori o‘q bo‘ylab o‘smoqda, burchak tezlanish vektori unga parallel. "
+                   "Nuqtalarda urinma tezlanish epsilon r paydo bo‘ldi, grafikda burilish burchagi parabola bo‘ylab, burchak tezlik esa chiziqli ortmoqda."),
+                  ],
+        },
  title="Egri chiziqli harakat. Tangensial va normal tezlanish. Qattiq jism aylanma harakatining kinematikasi",
  goal="Egri chiziqli harakatda tezlik va tezlanishni tashkil etuvchilarga ajratish, gorizontga burchak ostida otilgan jism harakatini tahlil qilish hamda qattiq jism aylanma harakatining burchak kattaliklarini (burilish burchagi, burchak tezlik, burchak tezlanish) chiziqli kattaliklar bilan bog‘lashni o‘rganish.",
  outcomes=["egri chiziqli harakatda tezlanishni tangensial va normal tashkil etuvchilarga ajratadi;", "otilgan jism uchun uchish vaqti, maksimal balandlik va uchish uzoqligini hisoblaydi;", "burchak tezlik va burchak tezlanishni chiziqli tezlik va tezlanish bilan bog‘laydi;", "tekis aylanma harakatda davr, chastota va markazga intilma tezlanishni hisoblaydi."],
@@ -117,7 +157,12 @@ $$v=\omega r,\qquad a_\tau=\varepsilon r,\qquad a_n=\omega^2r=\frac{v^2}{r}$$
            r"\(v_y=20\sin30^\circ=10\) m/s, \(v_x=17{,}3\) m/s. \(T=2v_y/g=2{,}04\) s; \(H=v_y^2/(2g)=5{,}1\) m; \(L=v_xT=35{,}3\) m. Tekshiruv: \(L=v_0^2\sin60^\circ/g=400\cdot0{,}866/9{,}8=35{,}3\) m."),
           ("Laboratoriya sentrifugasi", r"Rotor radiusi 10 sm, aylanish chastotasi 6000 ayl/min. Probirka tubining chiziqli tezligi va markazga intilma tezlanishini (g birligida) toping.",
            r"\(\nu=100\) s⁻¹, \(\omega=2\pi\nu=628\) rad/s. \(v=\omega r=62{,}8\) m/s. \(a_n=\omega^2r=628^2\cdot0{,}1\approx3{,}95\cdot10^4\) m/s² \(\approx4000g\).")],
- simtask=["1-misol qiymatlarini modelga kiriting va T, H, L ni qo‘lda hisoblangan qiymatlar bilan solishtiring.", "Burchakni 15° dan 75° gacha o‘zgartirib, qaysi burchaklar juftligi bir xil uzoqlik berishini aniqlang va formuladan isbotlang.", "Oyda va Marsda otishni sinab ko‘ring: uchish uzoqligi g ga qanday bog‘liq?"],
+ simtask=["1-misol qiymatlarini modelga kiriting va T, H, L ni qo‘lda hisoblangan qiymatlar bilan solishtiring.", "Burchakni 15° dan 75° gacha o‘zgartirib, qaysi burchaklar juftligi bir xil uzoqlik berishini aniqlang va formuladan isbotlang.", "Oyda va Marsda otishni sinab ko‘ring: uchish uzoqligi g ga qanday bog‘liq?",
+         r"<b>3D model.</b> «Otilgan jism» sahnasida \(h=0\), \(v_0=20\) m/s da \(\alpha=15^\circ, 30^\circ, 45^\circ, 60^\circ, 75^\circ\) uchun otib, jadvaldagi \(L\) ni \(L=v_0^2\sin2\alpha/g\) bilan solishtiring. Qaysi burchaklar juftligi bir xil uzoqlik beradi va nima uchun?",
+         r"<b>3D model.</b> «a<sub>τ</sub> va a<sub>n</sub>» vektorlarini yoqib, vaqt oqimini 0,25× ga sekinlashtiring. Eng yuqori nuqtada egrilik radiusi \(R=(v_0\cos\alpha)^2/g\) ni hisoblang va modeldagi qiymat bilan solishtiring. Otish nuqtasida \(R\) nimaga teng?",
+         r"<b>3D model.</b> \(h=10\) m, \(v_0=15\) m/s da burchakni 2–3° qadam bilan o‘zgartirib, eng katta uzoqlik beradigan burchakni toping. Natijani \(\tan\alpha_{\text{opt}}=v_0/\sqrt{v_0^2+2gh}\) (≈ 36°) bilan tekshiring.",
+         r"<b>3D model.</b> Havo qarshiligini yoqib (\(k=0{,}02\) 1/m), \(v_0=25\) m/s da 30° dan 50° gacha eng katta uzoqlik burchagini toping. Nima uchun u 45° dan kichik?",
+         r"<b>3D model.</b> «Aylanma harakat» sahnasida \(\omega_0=2\) rad/s, \(\varepsilon=0\) da jadvaldagi \(v\) va \(a_n\) ni \(v=\omega r\), \(a_n=\omega^2r\) bilan tekshiring; so‘ng \(\varepsilon=0{,}2\) rad/s² da 5 s dan keyingi \(\omega\) va \(\varphi\) ni oldindan hisoblab, model bilan solishtiring."],
  mistakes=[("“Tekis aylanma harakatda tezlanish yo‘q.”", "Tezlik moduli o‘zgarmasa ham yo‘nalishi o‘zgaradi: \\(a_n=v^2/R\\neq0\\)."),
            ("“Trayektoriyaning eng yuqori nuqtasida tezlanish nolga teng.”", "Butun parvoz davomida \\(\\vec a=\\vec g\\); yuqori nuqtada faqat \\(v_y=0\\)."),
            ("“Gorizontal otilgan jism tezroq otilsa, yerga kechroq tushadi.”", "Tushish vaqti faqat balandlikka bog‘liq: \\(t=\\sqrt{2h/g}\\).")],

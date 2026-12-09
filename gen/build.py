@@ -124,7 +124,7 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -145,7 +145,7 @@ def sim3d_one(L, c):
             uid = f'tour3d-m{L["n"]}'
             lis = "".join(f"<li data-cmd='{json.dumps(p)}'>{t}</li>" for p, t in c["steps"])
             tb = (f'<div class="tour-bar"><button class="voice-btn" type="button" data-tour3d="{uid}">{SPEAKER}<span>Ovozli namoyish</span></button>'
-                  f'<span class="muted" style="font-size:.82rem">Model o‘zi masshtablarni almashtirib, ob’ektlarni ko‘rsatadi va tushuntiradi; so‘ng boshqaruv sizga o‘tadi.</span></div>'
+                  f'<span class="muted" style="font-size:.82rem">{c.get("hint", "Model o‘zi masshtablarni almashtirib, ob’ektlarni ko‘rsatadi va tushuntiradi; so‘ng boshqaruv sizga o‘tadi.")}</span></div>'
                   f'<div class="tour-cap" aria-live="polite"></div><ol class="vh tour-steps" id="{uid}">{lis}</ol>')
         return (f'<div class="sim3d sim3d-solo"><h3>{c["title"]}</h3><p>{c["text"]}</p>'
                 f'<div class="sim3d-stage"><iframe src="{app}?embed=1&amp;tour={tr}" loading="lazy" title="{c["title"]} — interaktiv 3D simulyatsiya" allow="fullscreen" allowfullscreen></iframe></div>'
@@ -453,6 +453,11 @@ def sims_page():
           'spiral galaktika, galaktikalar turkumi; Quyoshga va Yerga bog‘langan sanoq sistemalari (Kopernik — Ptolemey, Tixo Brage).</p>'
           '<div class="actions"><a class="primary" href="koinot-modellari.html" target="_blank" rel="noopener">▶ Koinot modelini ochish</a>'
           '<a class="secondary" href="lecture1.html#model">M1 · Moddiy nuqta kinematikasi</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Otilgan jism harakati va aylanma kinematika — 3D model</h3>'
+           '<p class="muted">Ikki sahna: gorizontga burchak ostida otilgan jism (Yer, Oy, Mars, Yupiter; havo qarshiligi; tezlik tashkil etuvchilari, urinma va normal tezlanish, egrilik doirasi, '
+           'o‘lchovlar jadvali) va aylanayotgan disk (φ, ω, ε vektorlari, v = ωr, a<sub>n</sub> = ω²r, a<sub>τ</sub> = εr, φ(t) va ω(t) grafiklari).</p>'
+           '<div class="actions"><a class="primary" href="kinematika-modellari.html" target="_blank" rel="noopener">▶ Kinematika modelini ochish</a>'
+           '<a class="secondary" href="lecture2.html#model">M2 · Egri chiziqli harakat</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -640,7 +645,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    assert sorted(SIMX) == list(range(2, 28)), f"simulyatsiya bloklari 2..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert sorted(SIMX) == list(range(3, 28)), f"simulyatsiya bloklari 3..27 ma'ruzalar uchun: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"
