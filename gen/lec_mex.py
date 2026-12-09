@@ -183,6 +183,55 @@ $$v=\omega r,\qquad a_\tau=\varepsilon r,\qquad a_n=\omega^2r=\frac{v^2}{r}$$
 L.append(dict(
  n=3, short="Moddiy nuqta dinamikasi", sim="newton", refs=[1, 2, 3], intl=["halliday", "kleppner", "openstax1"], tn=["TN3", "TN6", "TN7"],
  phet=[("Forces and Motion: Basics", "forces-and-motion-basics")],
+ sim3d={"app": "nyuton-modellari.html", "tour": "nyuton",
+        "hint": "Model o‘zi parametrlarni o‘zgartirib, uchala qonunni namoyish qiladi va tushuntiradi; so‘ng boshqaruv sizga o‘tadi.", "title": "Interaktiv model: Nyuton qonunlari (3D)",
+        "text": "Three.js asosidagi 3D model, uch sahna. «Kuch va tezlanish»: odam yashikni gorizontal yo‘l bo‘ylab itaradi; itaruvchi kuch, massa, tinchlik va sirpanish ishqalanish koeffitsiyentlarini o‘zgartirib, "
+                "kuchlar, ularning yig‘indisi, tezlik va tezlanishni kuzating, o‘lchovlarni jadvalga yozing. Shu sahnada yashikning odamga aks ta’siri (uchinchi qonun) va yashik bilan birga harakatlanuvchi "
+                "sanoq sistemasi (Galiley almashtirishlari) ko‘rsatiladi. «Qiya tekislik»: og‘irlik kuchini tashkil etuvchilarga ajratish, sirpanish sharti tg α &gt; μ va tezlanish a = g(sin α − μ cos α). "
+                "«Ta’sir va aks ta’sir»: muz ustidagi ikki konkichi bir-birini itaradi — kuchlar teng va qarama-qarshi, impulslar yig‘indisi nolga teng qoladi.",
+        "note": "Sahnalarni chap yuqoridagi tugmalar (klaviaturada 1, 2, 3) bilan almashtiring; parametrlar, kuchlar jadvali va grafiklar o‘ng panelda. Probel — pauza (1-sahna), jismni qayta tushirish (2-sahna) "
+                "yoki itarish (3-sahna); R — boshidan; F — to‘liq ekran. Sahnani sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashtiring. Odam 8 m/s dan tez yugura olmaydi: yashik shu tezlikka yetganda itarish to‘xtaydi. "
+                "Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.",
+        # «Ovozli namoyish»: (iframe ichidagi modelga buyruq, izoh matni) — app.js dagi [data-tour3d]; buyruqlar nyuton-modellari.html dagi command() da
+        "steps": [
+                  ({"s": "kuch", "F": 0, "m": 100, "mus": 0, "muk": 0, "react": True, "gal": False, "slow": 0.25, "reset": True},
+                   "Ishqalanishsiz yo‘lda yuz kilogrammli yashik tinch turibdi. Unga ikki kuch ta’sir qiladi: pastga yo‘nalgan og‘irlik kuchi mg va yuqoriga yo‘nalgan tayanchning reaksiya kuchi N. "
+                   "Ular o‘zaro muvozanatlashgan, kuchlar yig‘indisi nolga teng, shuning uchun yashik tinch holatini saqlaydi. Kuzatish qulay bo‘lishi uchun vaqt oqimini to‘rt marta sekinlashtirdik."),
+                  ({"F": 100, "reset": True},
+                   "Odam yashikni yuz nyuton kuch bilan itarmoqda. Kuchlar yig‘indisi yuz nyuton, tezlanish esa kuchning massaga nisbatiga teng: bir metr sekund kvadrat. "
+                   "Tezlik grafigi to‘g‘ri chiziq: harakat tekis tezlanuvchan."),
+                  ({"F": 200, "reset": True},
+                   "Kuchni ikki yuz nyutonga oshirdik. Tezlanish ham ikki marta ortib, ikki metr sekund kvadrat bo‘ldi: tezlanish kuchga to‘g‘ri proporsional. Bu Nyutonning ikkinchi qonuni."),
+                  ({"m": 200, "F": 200, "reset": True},
+                   "Massani ikki marta oshirib, ikki yuz kilogramm qildik. Xuddi shu ikki yuz nyuton kuchda tezlanish ikki marta kamayib, yana bir metr sekund kvadrat bo‘ldi: tezlanish massaga teskari proporsional."),
+                  ({"F": 0},
+                   "Odam itarishni to‘xtatdi. Kuchlar yig‘indisi nolga teng bo‘ldi, ammo yashik to‘xtamaydi: o‘zgarmas tezlik bilan harakatini davom ettiradi, tezlik grafigi gorizontal chiziqqa aylandi. "
+                   "Bu Nyutonning birinchi qonuni — inersiya qonuni."),
+                  ({"gal": True},
+                   "Endi yashik bilan birga xuddi shunday tezlikda harakatlanayotgan sanoq sistemasiga o‘tamiz. Bu sistemada yashik tinch turibdi, yo‘l esa orqaga siljimoqda. "
+                   "Ikkala sistema ham inersial: Galiley almashtirishlariga ko‘ra ularda tezliklar farq qiladi, tezlanish esa bir xil."),
+                  ({"gal": False, "m": 100, "mus": 0.4, "muk": 0.3, "F": 300, "reset": True},
+                   "Yashikni boshlang‘ich joyiga qaytarib, ishqalanishni yoqamiz: tinchlik ishqalanish koeffitsiyenti nol butun o‘ndan to‘rt, sirpanish koeffitsiyenti nol butun o‘ndan uch. "
+                   "Uch yuz nyuton kuch bilan itarsak ham, yashik qo‘zg‘almaydi: tinchlik ishqalanish kuchi itaruvchi kuchga teng va qarama-qarshi yo‘nalgan."),
+                  ({"F": 450},
+                   "Kuchni to‘rt yuz ellik nyutonga oshirdik. U tinchlik ishqalanishining eng katta qiymatidan, taxminan uch yuz to‘qson ikki nyutondan oshdi va yashik sirpana boshladi. "
+                   "Endi unga sirpanish ishqalanish kuchi ta’sir qiladi, taxminan ikki yuz to‘qson to‘rt nyuton. Tezlanish taxminan bir butun o‘ndan olti metr sekund kvadrat."),
+                  ({"react": True, "reset": True},
+                   "To‘q sariq strelka — yashikning odamga ta’sir kuchi. Nyutonning uchinchi qonuniga ko‘ra u odamning yashikka ta’sir kuchiga moduli bo‘yicha teng va qarama-qarshi yo‘nalgan. "
+                   "Bu ikki kuch bir-birini muvozanatlamaydi, chunki ular turli jismlarga qo‘yilgan."),
+                  ({"s": "tasir", "m1": 60, "m2": 90, "Ft": 300, "tau": 0.5, "push": True},
+                   "Uchinchi qonunni muz ustidagi ikki konkichi misolida ko‘ramiz. Ular bir-birini yarim sekund davomida uch yuz nyuton kuch bilan itaradi. Ikkala kuchning moduli teng, yo‘nalishi qarama-qarshi. "
+                   "Oltmish kilogrammli konkichi orqaga sekundiga ikki yarim metr, to‘qson kilogrammlisi esa taxminan bir butun o‘ndan yetti metr tezlik oldi. "
+                   "Tezliklar massalarga teskari proporsional, impulslar yig‘indisi esa nolga teng bo‘lib qoldi."),
+                  ({"s": "qiya", "al": 15, "mu": 0.3, "qm": 5, "comp": True, "slow": 1, "reset": True},
+                   "Qiya tekislik. Burchak o‘n besh gradus, ishqalanish koeffitsiyenti nol butun o‘ndan uch. Och ko‘k strelkalar — og‘irlik kuchining tashkil etuvchilari. "
+                   "Qiyalik bo‘ylab tashkil etuvchini tinchlik ishqalanish kuchi muvozanatlaydi: o‘n besh gradus tangensi koeffitsiyentdan kichik, jism tinch turibdi."),
+                  ({"al": 30},
+                   "Burchakni o‘ttiz gradusga oshiramiz. Endi burchak tangensi ishqalanish koeffitsiyentidan katta va jism sirpana boshladi. "
+                   "Tezlanish g ni sinus alfa va mu kosinus alfa ayirmasiga ko‘paytirganga teng: taxminan ikki butun o‘ndan to‘rt metr sekund kvadrat."),
+                  ({"qm": 20},
+                   "Massani to‘rt marta oshirdik, lekin tezlanish o‘zgarmadi: og‘irlik kuchi ham, ishqalanish kuchi ham massaga proporsional, ularning ayirmasini massaga bo‘lsak, massa qisqarib ketadi."),
+                  ]},
  title="Moddiy nuqta dinamikasi. Nyuton qonunlari. Galileyning nisbiylik prinsipi",
  goal="Nyutonning uchta qonunini, inersial sanoq sistemasi, massa, kuch va impuls tushunchalarini hamda Galileyning nisbiylik prinsipini o‘rganish; ilgarilanma harakat dinamikasining asosiy tenglamasini masalalar yechishda qo‘llash ko‘nikmasini shakllantirish.",
  outcomes=["inersial va noinersial sanoq sistemalarini farqlaydi;", "jismga ta’sir etuvchi kuchlarni chizmada ko‘rsatib, Nyutonning ikkinchi qonunini proyeksiyalarda yozadi;", "impuls va kuch impulsi orqali dinamika tenglamasini ifodalaydi;", "Galiley almashtirishlari va nisbiylik prinsipining mazmunini tushuntiradi."],
@@ -205,7 +254,13 @@ $$x=x'+ut,\qquad y=y',\qquad z=z',\qquad t=t'$$
            r"Yuklar uchun: \(m_1a=m_1g-T\), \(m_2a=T-m_2g\). Qo‘shsak: \(a=\frac{m_1-m_2}{m_1+m_2}g=1{,}96\) m/s². \(T=m_2(g+a)=23{,}5\) N. Tekshiruv: \(m_1g=29{,}4\) N \(>T>m_2g=19{,}6\) N — mantiqiy."),
           ("Kuch impulsi", r"Massasi 0,15 kg bo‘lgan to‘p 20 m/s tezlik bilan devorga perpendikulyar urilib, 15 m/s tezlik bilan qaytdi. Zarba 0,01 s davom etdi. Devorning to‘pga o‘rtacha ta’sir kuchini toping.",
            r"O‘qni qaytish yo‘nalishida olamiz: \(\Delta p=0{,}15\,(15-(-20))=5{,}25\) kg·m/s. \(F=\Delta p/\Delta t=525\) N. Uchinchi qonunga ko‘ra to‘p ham devorga 525 N kuch bilan ta’sir qiladi.")],
- simtask=["α = 30°, μ = 0 o‘rnating: tezlanish \\(g\\sin\\alpha\\) ga tengligini tekshiring.", "μ = 0,3 da burchakni oshirib, jism qaysi burchakda harakatga kelishini toping va natijani \\(\\tan\\alpha=\\mu\\) bilan solishtiring.", "Massani o‘zgartiring: nima uchun tezlanish massaga bog‘liq emas? Ikkinchi qonun orqali tushuntiring."],
+ simtask=["α = 30°, μ = 0 o‘rnating: tezlanish \\(g\\sin\\alpha\\) ga tengligini tekshiring.", "μ = 0,3 da burchakni oshirib, jism qaysi burchakda harakatga kelishini toping va natijani \\(\\tan\\alpha=\\mu\\) bilan solishtiring.", "Massani o‘zgartiring: nima uchun tezlanish massaga bog‘liq emas? Ikkinchi qonun orqali tushuntiring.",
+          r"<b>3D model.</b> «Kuch va tezlanish» sahnasida ishqalanishsiz holatda m = 50 kg yashikka 50, 100, 150, 200 N kuch qo‘yib, tezlanishni «Yozib olish» tugmasi bilan jadvalga yozing. \(a(F)\) grafigini chizing va uning qiyaligidan massani toping: \(m=F/a\).",
+          r"<b>3D model.</b> \(F=200\) N da massani 50, 100, 150 va 200 kg qilib, tezlanishni o‘lchang va \(a(1/m)\) grafigini chizing. Grafik qiyaligi nimaga teng?",
+          r"<b>3D model.</b> μ<sub>t</sub> = 0,4, μ<sub>s</sub> = 0,3, m = 100 kg da yashikni joyidan qo‘zg‘atuvchi eng kichik kuchni toping va \(\mu_t mg\) bilan solishtiring. Yashik sirpana boshlagach tezlanishni o‘lchab, \(\mu_s=(F-ma)/(mg)\) ni hisoblang.",
+          "<b>3D model.</b> Yashikni tezlatib, F = 0 qiling: ishqalanish bor va yo‘q bo‘lganda harakat qanday davom etadi? Natijani Nyutonning birinchi qonuni bilan izohlang.",
+          r"<b>3D model.</b> Yashik tekis harakatlanayotganda «Harakatlanuvchi sanoq sistemasi» ni yoqing, so‘ng F ≠ 0 bering. Ikki sistemada tezlik va tezlanish qanday o‘zgaradi? Natijani Galiley almashtirishlari \(x'=x-ut\), \(v'=v-u\), \(a'=a\) bilan tushuntiring.",
+          r"<b>3D model.</b> «Ta’sir va aks ta’sir» sahnasida m₁ = 60 kg, m₂ = 90 kg, F = 300 N, τ = 0,5 s uchun konkichilarning tezliklarini avval hisoblang (javob: 2,5 va 1,67 m/s), keyin modelda tekshiring. Nima uchun \(p_1+p_2=0\)?"],
  mistakes=[("“Harakatni saqlab turish uchun kuch kerak.”", "Kuch tezlikni o‘zgartirish uchun kerak; ishqalanish bo‘lmasa, jism kuchsiz ham tekis harakatlanadi (1-qonun)."),
            ("“Ta’sir va aks ta’sir kuchlari bir-birini muvozanatlaydi.”", "Ular turli jismlarga qo‘yilgan, shuning uchun qo‘shilmaydi."),
            ("“Og‘ir jism kattaroq kuch bilan tortiladi, shuning uchun tezroq tushadi.”", "Og‘irlik kuchi massaga proporsional, tezlanish \\(a=F/m=g\\) esa bir xil.")],
