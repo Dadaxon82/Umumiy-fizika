@@ -35,50 +35,7 @@ def V(vid, name, desc):
 SIMX = {}
 
 # ============================ I. MEXANIKA ============================
-SIMX[2] = dict(
-    title="Virtual laboratoriya: otilgan jism harakati va aylanma kinematika",
-    text="Jismni turli burchak, tezlik va balandlikdan otib, traektoriya, uchish vaqti, uzoqligi va ko‘tarilish balandligini o‘lchang; "
-         "tezlik va tezlanish vektorlarini kuzatib, egri chiziqli harakatda normal va tangensial tezlanishlarning o‘rnini aniqlang. "
-         "Ikkinchi simulyatsiyada aylanayotgan diskdagi nuqtalarning burchak va chiziqli kattaliklarini taqqoslang.",
-    sims=[
-        P("projectile-motion", "Otilgan jism harakati", "Projectile Motion", q="initialScreen=1", desc=
-          "Qovoq, to‘p, beysbol to‘pi va boshqa jismlarni turli burchak, tezlik va balandlikdan oting; o‘lchov asbobi traektoriyaning istalgan nuqtasida "
-          "vaqt, gorizontal ko‘chish va balandlikni ko‘rsatadi. To‘rt ekran: «Kirish», «Vektorlar», «Qarshilik» (havo qarshiligi), «Laboratoriya» (g va jism parametrlari)."),
-        J("rotation", "rotation", "Aylanma harakat kinematikasi", "Ladybug Revolution",
-          "Aylanayotgan disk ustidagi xonqizi va qo‘ng‘iz misolida burilish burchagi, burchak tezlik va burchak tezlanish hamda nuqtaning chiziqli tezligi "
-          "va markazga intilma tezlanishi vektorlar va grafiklar bilan ko‘rsatiladi."),
-    ],
-    steps=[
-        "«Kirish» ekranida qovoq o‘n metr balandlikdagi minora ustidan nol gradus burchak bilan, ya’ni gorizontal otiladi. "
-        "Pastdagi qizil tugmani bosib oting, so‘ng yuqoridagi asboblar qutisidan o‘lchov asbobini sudrab chiqarib, uni qovoq yerga tushgan nuqtaga qo‘ying.",
-        "Asbob uchish vaqtini taxminan bir butun o‘ndan to‘rt sekund deb ko‘rsatadi: bu ikki h ning g ga nisbatidan olingan kvadrat ildizga teng. "
-        "Endi «Boshlang‘ich tezlik» ni o‘ttiz metr sekundga oshirib, yana oting. Uchish vaqti o‘zgarmaydi, gorizontal ko‘chish esa ikki marta ortadi: "
-        "gorizontal va vertikal harakatlar bir-biridan mustaqil.",
-        "Minorani nol balandlikka tushiring, stvolni qirq besh gradusga burang va tezlikni yigirma metr sekundga o‘rnatib oting. "
-        "So‘ng o‘ttiz va oltmish gradusda oting: ikkala traektoriya bir nuqtaga tushadi, chunki uchish uzoqligi ikkilangan burchak sinusiga proporsional.",
-        "O‘ng panelda tezlik vektori uchun «Komponentlar» ni, tezlanish vektori uchun «Natijasi» ni belgilang va «Sekinlashtirilgan rejim» ni tanlab, qirq besh gradusda yana oting. "
-        "Tezlikning gorizontal tashkil etuvchisi o‘zgarmaydi, vertikal tashkil etuvchisi esa har sekundda taxminan o‘n metr sekundga kamayadi; tezlanish doimo pastga yo‘nalgan.",
-        "Traektoriyaning eng yuqori nuqtasiga e’tibor bering: bu yerda tezlik gorizontal, tezlanish esa unga perpendikulyar. "
-        "Demak, shu nuqtada butun g normal tezlanish bo‘ladi va egrilik radiusi gorizontal tezlik kvadratining g ga nisbatiga teng: qirq besh gradusda taxminan yigirma metr. "
-        "Boshqa nuqtalarda g ning urinma bo‘ylab tashkil etuvchisi tezlik kattaligini o‘zgartiradi.",
-        "Endi «Havo qarshiligi» belgisini yoqing va xuddi shu otishni takrorlang. Traektoriya nosimmetrik bo‘lib qoladi: tushish qismi tikroq, "
-        "uzoqlik va balandlik kamayadi. Havo qarshiligi bo‘lganda eng uzoqqa otish burchagi qirq besh gradusdan kichik.",
-    ],
-    tasks=[
-        r"«Kirish» ekranida \(h=0\), \(v_0=20\) m/s da \(\alpha=15^\circ, 30^\circ, 45^\circ, 60^\circ, 75^\circ\) uchun uchish uzoqligi \(L\) ni o‘lchang va \(L=v_0^2\sin2\alpha/g\) bilan solishtiring; nisbiy xatolikni hisoblang. Qaysi burchaklar juftligi bir xil uzoqlik beradi va nima uchun?",
-        r"Eng yuqori nuqtadagi balandlik \(H\) va unga yetish vaqti \(t_H\) ni o‘lchab, \(H=v_0^2\sin^2\alpha/(2g)\) va \(t_H=v_0\sin\alpha/g\) bilan solishtiring. Shu nuqtada traektoriyaning egrilik radiusi \(R=(v_0\cos\alpha)^2/g\) ni hisoblang.",
-        r"Minorani \(h=10\) m ga ko‘tarib, \(v_0=15\) m/s da eng katta uzoqlik beradigan burchakni tajribada toping (burchakni 2–3° qadam bilan o‘zgartiring). Natijani \(\tan\alpha_{\text{opt}}=v_0/\sqrt{v_0^2+2gh}\) (≈ 36°) bilan tekshiring: nima uchun optimal burchak 45° dan kichik?",
-        r"«Laboratoriya» ekranida erkin tushish tezlanishini Oydagidek 1,62 m/s² ga o‘rnating. Bir xil \(v_0\) va \(\alpha\) da uchish vaqti va uzoqlik Yerdagiga nisbatan necha marta ortadi? Javobni \(g_{\text{Yer}}/g_{\text{Oy}}\approx6{,}05\) nisbati bilan izohlang.",
-        r"«Qarshilik» ekranida (havo qarshiligi doimo yoqilgan) \(v_0=25\) m/s da burchakni 30° dan 50° gacha o‘zgartirib, eng katta uzoqlik burchagini toping. Massa va diametr o‘zgarganda bu burchak qanday o‘zgaradi? Natijani qarshilik kuchi \(F=\tfrac12 C\rho Sv^2\) bilan tushuntiring.",
-        r"«Aylanma harakat kinematikasi» simulyatsiyasida diskni o‘zgarmas burchak tezlik bilan aylantiring. Markazdan turli masofadagi xonqizi va qo‘ng‘izning burchak tezligi bir xil, chiziqli tezligi esa \(v=\omega r\) bo‘yicha farq qilishini va markazga intilma tezlanish \(a_n=\omega^2r\) ekanini vektorlar va grafiklar bo‘yicha tekshiring.",
-    ],
-    links=[
-        V("gp_vrh_sikmy", "Gorizontga burchak ostida otish", "Burchak va tezlikni o‘zgartirib, traektoriya, uchish uzoqligi va balandlikni kuzating."),
-        V("gp_vrh_vodorovny", "Gorizontal otish", "Turli balandlik va tezlikda gorizontal otilgan jism qayerga tushishini oldindan hisoblab, tekshiring."),
-        V("gp_vrh_svisly", "Vertikal yuqoriga otish", "Ko‘tarilish va tushish vaqtlari, tezlikning vaqtga bog‘liqligi."),
-        V("mech_kruznice", "Aylana bo‘ylab tekis harakat", "Chiziqli va burchak tezlik, davr va markazga intilma tezlanish vektorlari."),
-    ],
-)
+# SIMX[2] yo‘q: M2 da PhET o‘rniga o‘z 3D modeli — kinematika-modellari.html (gen/lec_mex.py dagi sim3d)
 
 SIMX[3] = dict(
     title="Virtual laboratoriya: Nyuton qonunlari",
