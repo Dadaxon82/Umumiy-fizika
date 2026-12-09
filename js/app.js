@@ -184,7 +184,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       });
     }
   }
-  function stopAll() { session++; synth?.cancel(); if (typeof audioStop === 'function') audioStop(); if (typeof RD !== 'undefined' && RD.state && RD.state !== 'idle') { RD.state = 'idle'; RD.bi = 0; RD.ci = 0; RD.bar && (RD.bar.hidden = true); document.body.classList.remove('has-player'); } $$('.reading').forEach(e => e.classList.remove('reading')); $$('.voice-btn.on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; }); $$('.sim-box.touring,.sim3d.touring').forEach(b => b.classList.remove('touring')); }
+  function stopAll() { session++; synth?.cancel(); if (typeof audioStop === 'function') audioStop(); if (typeof RD !== 'undefined' && RD.state && RD.state !== 'idle') { RD.state = 'idle'; RD.bi = 0; RD.ci = 0; RD.bar && (RD.bar.hidden = true); document.body.classList.remove('has-player'); } $$('.reading').forEach(e => e.classList.remove('reading')); $$('.voice-btn.on').forEach(b => { b.classList.remove('on'); const s = $('span', b); if (s && b.dataset.label) s.textContent = b.dataset.label; }); $$('.sim-box.touring,.sim3d.touring').forEach(b => b.classList.remove('touring')); $$('.simx-nav').forEach(n => { n.hidden = true; }); }
 
   /* ---- Formulani so'z bilan aytish (TeX → so'zlar) ---- */
   const DICT = {
@@ -360,6 +360,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     });
   }
   function audioStop() { if (TTS.el) { TTS.el.pause(); } TTS.bi = -1; }
+  const SIMX_FIN = 'Yo‘riqnoma tugadi. Endi simulyatsiyada o‘zingiz tajriba o‘tkazing va quyidagi tadqiqot topshiriqlarini bajaring.';
   // Ovoz matnlarini yig'ish (GitHub Actions dagi generator uchun)
   window.YAF_TTS = {
     h32, normUz,
@@ -369,6 +370,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       if (RD.btn) collectBlocks().forEach(el => add(textOf(el)));
       $$('.tour-steps li').forEach(li => add(textOf(li)));
       add(A('Namoyish tugadi. Endi parametrlarni o‘zingiz o‘zgartirib ko‘ring — natijalar darhol yangilanadi.'));
+      if ($('.simx')) add(A(SIMX_FIN));
       return out;
     }
   };
@@ -604,6 +606,45 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       if (sid === session) { const fin = A('Namoyish tugadi. Endi parametrlarni o‘zingiz o‘zgartirib ko‘ring — natijalar darhol yangilanadi.'); cap.textContent = fin; await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; } }
     });
   });
+  /* ---- Virtual laboratoriya (PhET, M2–M27): qadamma-qadam ovozli yo'riqnoma ----
+     Simulyatsiya boshqa saytdan yuklanadi va uni sahifadan boshqarib bo'lmaydi, shuning uchun ovoz talabaga nima qilishni aytadi:
+     talaba amalni bajaradi va «Keyingi qadam» ni bosadi (◀ — oldingi, ↻ — qayta tinglash, ro'yxatdagi qadamni bosish — shu qadamdan). */
+  $$('.simx').forEach(box => {
+    const b = $('[data-tourx]', box), list = b && document.getElementById(b.dataset.tourx), cap = $('.tour-cap', box);
+    if (!b || !list || !cap) return;
+    const lis = $$('li', list), nav = $('.simx-nav', box), cnt = $('.simx-count', box);
+    b.dataset.label = $('span', b)?.textContent || '';
+    let i = -1;
+    const mark = () => { lis.forEach((li, k) => li.classList.toggle('reading', k === i)); if (cnt) cnt.textContent = i >= 0 ? `${i + 1} / ${lis.length}` : ''; };
+    async function say(k) {
+      session++; synth?.cancel(); audioStop(); const sid = session; // faqat ovoz to'xtaydi, yo'riqnoma davom etadi
+      if (k >= lis.length) {
+        i = -1; mark(); const fin = A(SIMX_FIN); cap.textContent = fin;
+        await speak(fin, sid); if (sid === session) { stopAll(); cap.textContent = fin; }
+        return;
+      }
+      i = Math.max(0, k); mark(); cap.textContent = lis[i].textContent.trim();
+      await speak(textOf(lis[i]), sid);
+    }
+    const go = k => {
+      if (!b.classList.contains('on')) {
+        stopAll(); b.classList.add('on'); box.classList.add('touring');
+        const sp = $('span', b); if (sp) sp.textContent = A('To‘xtatish');
+        if (nav) nav.hidden = false;
+        box.dispatchEvent(new CustomEvent('simx:load')); // birinchi simulyatsiya hali ochilmagan bo'lsa, yuklanadi
+        if (!document.fullscreenElement) ($('.sim3d-stage', box) || box).scrollIntoView({ behavior: SMOOTH(), block: 'start' }); // ostidagi boshqaruv ham ko'rinadi
+      }
+      say(k);
+    };
+    b.addEventListener('click', () => { if (b.classList.contains('on')) { stopAll(); return; } go(0); });
+    $('.simx-next', box)?.addEventListener('click', () => go(i + 1));
+    $('.simx-prev', box)?.addEventListener('click', () => go(Math.max(0, i - 1)));
+    $('.simx-again', box)?.addEventListener('click', () => go(Math.max(0, i)));
+    lis.forEach((li, k) => {
+      li.addEventListener('click', () => go(k));
+      li.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(k); } });
+    });
+  });
   window.addEventListener('pagehide', () => { synth?.cancel(); TTS.el?.pause(); });
   if (synth) getVoices();
 })();
@@ -631,7 +672,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
 /* 3D simulyatsiya (yadro-modellari.html, M25–M27): poster bosilganda shu yerda yuklanadi;
    sahna tugmalari iframe ichidagi #sahna ni almashtiradi; tor ekranda alohida oynada ochiladi. */
 (() => {
-  document.querySelectorAll('.sim3d').forEach(box => {
+  document.querySelectorAll('.sim3d:not(.simx)').forEach(box => {
     const stage = box.querySelector('.sim3d-stage'), open = box.querySelector('.sim3d-open'), from = box.dataset.from || '';
     let scene = box.dataset.scene, frame = null;
     const url = (s, embed) => 'yadro-modellari.html?' + (embed ? 'embed=1' : 'from=' + encodeURIComponent(from)) + '#' + s;
@@ -662,5 +703,80 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
       load();
       fs.call(stage);
     });
+  });
+})();
+
+/* Virtual laboratoriya (M2–M27): PhET simulyatsiyasi poster bosilganda phet.colorado.edu dan shu yerga (iframe) yuklanadi;
+   yuqoridagi tugmalar simulyatsiyani almashtiradi; ⛶ butun blokni (simulyatsiya + ovozli yo'riqnoma) to'liq ekranda ochadi.
+   V. Vaščák animatsiyalari oddiy havola: muallif saytida yangi oynada ochiladi. */
+(() => {
+  const A = (window.YAF_ALIF || { A: s => s }).A;
+  document.querySelectorAll('.simx').forEach(box => {
+    const stage = box.querySelector('.simx-stage'), poster = box.querySelector('.simx-poster'), open = box.querySelector('.simx-open');
+    const tabs = [...box.querySelectorAll('.simx-tab')], descs = [...box.querySelectorAll('.simx-desc')];
+    if (!stage || !descs.length) return;
+    let cur = 0, frame = null, warnT = 0;
+    const src = () => descs[cur].dataset.src;
+    const name = () => (descs[cur].querySelector('b')?.textContent || '').trim();
+    const offline = () => {
+      if (navigator.onLine !== false) return false;
+      let w = stage.querySelector('.simx-off');
+      if (!w) { w = document.createElement('div'); w.className = 'simx-off'; w.setAttribute('role', 'alert'); stage.appendChild(w); }
+      w.textContent = A('Internet aloqasi yo‘q: simulyatsiya phet.colorado.edu saytidan yuklanadi. Aloqani tekshirib, qayta urinib ko‘ring.');
+      clearTimeout(warnT); warnT = setTimeout(() => w.remove(), 6000);
+      return true;
+    };
+    // Java (CheerpJ) simulyatsiyasi o'z oynasini o'zgarmas o'lchamda chizadi: iframe 1024×768 da ochiladi va blokka moslab kichraytiriladi
+    const JW = 1024, JH = 768;
+    const fit = () => {
+      if (!frame || !stage.classList.contains('java')) return;
+      const w = stage.clientWidth, h = stage.clientHeight, k = Math.min(w / JW, h / JH);
+      frame.style.transform = `translate(${(w - JW * k) / 2}px, ${(h - JH * k) / 2}px) scale(${k})`;
+    };
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+    const load = () => {
+      if (offline()) return false;
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.allow = 'fullscreen';
+        frame.setAttribute('allowfullscreen', '');
+        stage.replaceChildren(frame);
+        stage.classList.add('on');
+      }
+      if (frame.dataset.src !== src()) {
+        const java = src().includes('/cheerpj/');
+        stage.classList.toggle('java', java);
+        frame.style.transform = '';
+        if (java) fit();
+        frame.dataset.src = src(); frame.src = src(); frame.title = name() + ' — ' + A('PhET simulyatsiyasi');
+      }
+      return true;
+    };
+    const pick = (k, now) => {
+      const vb = box.querySelector('[data-tourx].on'); // yo'riqnoma birinchi simulyatsiya uchun: boshqasiga o'tilsa, to'xtaydi
+      if (vb && k !== 0) vb.click();
+      const cap = box.querySelector('.tour-cap'); if (cap && !box.classList.contains('touring')) cap.textContent = '';
+      cur = k;
+      tabs.forEach((t, j) => { t.classList.toggle('on', j === k); t.setAttribute('aria-pressed', j === k ? 'true' : 'false'); });
+      descs.forEach((d, j) => { d.hidden = j !== k; });
+      if (open) open.href = src();
+      if (poster) poster.style.backgroundImage = `url('${descs[k].dataset.poster}')`;
+      if (now || frame) load();
+    };
+    poster?.addEventListener('click', () => load());
+    tabs.forEach((t, j) => t.addEventListener('click', () => pick(j, true)));
+    box.addEventListener('simx:load', () => { if (!frame || cur !== 0) pick(0, true); }); // yo'riqnoma birinchi simulyatsiya uchun
+    const fsb = box.querySelector('.simx-fs'), fsLabel = fsb ? fsb.textContent : '';
+    const isFs = () => (document.fullscreenElement || document.webkitFullscreenElement) === box;
+    fsb?.addEventListener('click', () => {
+      if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      const fs = box.requestFullscreen || box.webkitRequestFullscreen;
+      if (!fs) { window.open(src(), '_blank', 'noopener'); return; } // iPhone: element to'liq ekranini qo'llamaydi
+      load();
+      try { const p = fs.call(box); if (p && p.catch) p.catch(() => window.open(src(), '_blank', 'noopener')); } catch (e) { window.open(src(), '_blank', 'noopener'); }
+    });
+    const onFs = () => { if (fsb) fsb.textContent = isFs() ? A('✕ To‘liq ekrandan chiqish') : fsLabel; };
+    document.addEventListener('fullscreenchange', onFs);
+    document.addEventListener('webkitfullscreenchange', onFs);
   });
 })();

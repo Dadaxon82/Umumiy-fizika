@@ -316,3 +316,44 @@ body.has-player .footer { padding-bottom:6rem; }
 /* M25: yakka sahna (3D sahna + o‘ng panel); telefonda panel sahna ostida turadi, shuning uchun blok balandroq */
 @media (max-width:700px) { .sim3d-solo .sim3d-stage { aspect-ratio:3/4; } }
 @media print { .sim3d-stage, .sim3d-scenes, .sim3d-actions { display:none!important; } }
+
+/* ===== Virtual laboratoriya (M2–M27): PhET simulyatsiyalari (iframe) va V. Vaščák animatsiyalari (havolalar) ===== */
+.simx-tabs { margin:.2rem 0 .8rem; }
+.simx-tab small { margin-left:.35rem; padding:.05rem .35rem; border-radius:6px; background:#ffffff1f; font-size:.62rem; letter-spacing:.04em; }
+.simx-stage { background:#0b1220; }
+.simx-stage { scroll-margin-top:4.6rem; }
+.simx-stage.java { aspect-ratio:4/3; }
+.simx-stage.java iframe { width:1024px; height:768px; inset:0 auto auto 0; transform-origin:0 0; }
+.simx-desc { margin:.75rem 0 .5rem; font-size:.92rem; }
+.simx-meta { display:block; margin-top:.25rem; color:var(--muted); font-size:.78rem; }
+.simx-off { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); z-index:2; width:min(30rem,88%); padding:.8rem 1rem; border-radius:12px; background:#7f1d1d; color:#fff; border:1px solid #fca5a5; font-size:.88rem; text-align:center; box-shadow:0 10px 30px #0008; }
+.simx-nav { display:inline-flex; align-items:center; gap:.35rem; }
+.simx-nav[hidden] { display:none; }
+.simx-nav .secondary { padding:.45rem .7rem; cursor:pointer; }
+.simx-count { min-width:3.4rem; text-align:center; font:700 .78rem 'JetBrains Mono',monospace; color:var(--muted); }
+.simx-acts { display:inline-flex; flex-wrap:wrap; gap:.4rem; margin-left:auto; }
+.simx-acts .secondary { display:inline-flex; align-items:center; padding:.5rem .75rem; text-decoration:none; cursor:pointer; }
+.simx-hint { font-size:.82rem; margin:.5rem 0 0; }
+.simx-guide { margin:.55rem 0 .2rem; font-size:.9rem; }
+.simx-guide summary { cursor:pointer; color:var(--muted); font-size:.85rem; }
+.simx-steps { margin-top:.5rem; }
+.simx-steps li { cursor:pointer; border-radius:8px; padding:.15rem .35rem; }
+.simx-steps li:hover, .simx-steps li:focus-visible { background:#22d3ee14; outline:1px solid #22d3ee55; }
+.simx h4 { margin:1.3rem 0 .55rem; font-size:1rem; }
+.simx-links { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:.6rem; }
+.simx-link { display:flex; flex-direction:column; gap:.25rem; padding:.75rem .85rem; border:1px solid var(--line); border-radius:12px; background:#0d1628; color:var(--text); text-decoration:none; transition:border-color .2s, transform .2s; }
+.simx-link b { font-size:.9rem; }
+.simx-link b::after { content:" ↗"; color:var(--cyan); font-weight:600; }
+.simx-link span { color:var(--muted); font-size:.8rem; line-height:1.45; }
+.simx-link:hover, .simx-link:focus-visible { border-color:var(--accent,#0550fd); transform:translateY(-1px); }
+.simx-src { margin-top:1rem; font-size:.78rem; }
+[data-theme="light"] .simx-link { background:#fff; border-color:#d5deea; }
+[data-theme="light"] .simx-tab small { background:#0f172a14; }
+/* To‘liq ekran: simulyatsiya iloji boricha katta, ostida ovozli yo‘riqnoma va simulyatsiya tugmalari */
+.simx:fullscreen { margin:0; padding:.6rem; border:0; border-radius:0; display:flex; flex-direction:column; gap:.4rem; background:#02040b; overflow:auto; }
+.simx:fullscreen > h3, .simx:fullscreen > p, .simx:fullscreen > h4, .simx:fullscreen > ol, .simx:fullscreen .simx-links, .simx:fullscreen .simx-guide, .simx:fullscreen .simx-open { display:none!important; }
+.simx:fullscreen .simx-stage { flex:1 1 auto; aspect-ratio:auto; min-height:0; }
+.simx:fullscreen .simx-tabs { margin:0; }
+.simx:fullscreen .tour-bar, .simx:fullscreen .tour-cap { margin-top:0; }
+@media (prefers-reduced-motion:reduce) { .simx-link { transition:none; } .simx-link:hover { transform:none; } }
+@media print { .simx-tabs, .simx-stage, .simx .tour-bar, .simx .tour-cap, .simx-guide { display:none!important; } .simx-desc[hidden] { display:block!important; } }
