@@ -258,16 +258,25 @@ FOCUS_JS = r"""async () => {
   const e = document.activeElement;
   if (!e || e === document.body || e === document.documentElement) return {tag: 'BODY'};
   // sahifada scroll-behavior: smooth — fokusdan keyingi silliq aylantirish tugashini kutamiz:
-  // element joyi 5 kadr ketma-ket o‘zgarmasin (ko‘pi bilan ~1,5 s)
-  let last = '', same = 0;
-  for (let i = 0; i < 90 && same < 5; i++) {
-    await new Promise(res => requestAnimationFrame(res));
-    const q = e.getBoundingClientRect(), k = q.left + ',' + q.top;
-    same = k === last ? same + 1 : 0; last = k;
-  }
+  // element joyi va sahifa aylantirilishi 300 ms o‘zgarmasin (ko‘pi bilan 2 s)
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const settle = async () => {
+    const t0 = performance.now(); let last = '', since = t0;
+    await sleep(100);
+    while (performance.now() - t0 < 2000) {
+      const q = e.getBoundingClientRect(), k = [q.left, q.top, scrollX, scrollY].join(',');
+      if (k !== last) { last = k; since = performance.now(); } else if (performance.now() - since >= 300) break;
+      await sleep(50);
+    }
+  };
+  const visible = () => { const q = e.getBoundingClientRect();
+    return q.width > 0 && q.height > 0 && q.bottom > 0 && q.right > 0 && q.top < innerHeight && q.left < innerWidth; };
+  await settle();
+  let late = false;
+  if (!visible()) { await sleep(1500); await settle(); late = visible(); }   // WebKit fokusdagi aylantirishni kechroq boshlaydi
   const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
   const ind = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
-  const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  const inView = visible();
   let seen = 0;
   if (inView) for (const [x, y] of [[.5, .5], [.1, .1], [.9, .1], [.1, .9], [.9, .9]]) {
     const px = Math.min(Math.max(r.left + r.width * x, 0), innerWidth - 1), py = Math.min(Math.max(r.top + r.height * y, 0), innerHeight - 1);
@@ -275,7 +284,7 @@ FOCUS_JS = r"""async () => {
   }
   return {tag: e.tagName, id: e.id, cls: typeof e.className === 'string' ? e.className.slice(0, 40) : '',
           text: (e.getAttribute('aria-label') || e.textContent || e.value || '').trim().slice(0, 30),
-          ind, inView, obscured: inView && e.tagName !== 'IFRAME' && seen === 0, skip: e.classList.contains('skip-link'),
+          ind, inView, late, obscured: inView && e.tagName !== 'IFRAME' && seen === 0, skip: e.classList.contains('skip-link'),
           inMain: !!e.closest('main')};
 }"""
 
@@ -451,14 +460,16 @@ def run_browser(pw, name, args, manifest):
                 seq.append(page.evaluate(FOCUS_JS))
             has_skip = page.evaluate("() => !!document.querySelector('.skip-link')")
             skip_ok = None
-            if has_skip:   # «Asosiy mazmunga o‘tish»: Enter dan keyin keyingi Tab <main> ichiga tushadi (WCAG 2.4.1)
+            # WebKit (Safari kabi) sukut bo‘yicha Tab bilan havolalarga o‘tmaydi (Option+Tab kerak) — u yerda bu tekshiruv qo‘llanmaydi
+            tabs_links = name != "webkit"
+            if has_skip and tabs_links:   # «Asosiy mazmunga o‘tish»: Enter dan keyin keyingi Tab <main> ichiga tushadi (WCAG 2.4.1)
                 page.goto(base + pg, wait_until="load", timeout=90000)
                 page.wait_for_timeout(600)   # yo‘naltiruvchi sahifalar (meta refresh) o‘z manziliga o‘tib bo‘lsin
                 page.keyboard.press("Tab")
                 page.keyboard.press("Enter")
                 page.keyboard.press("Tab")
                 skip_ok = page.evaluate(FOCUS_JS).get("inMain")
-            report["keyboard"][pg] = {"url": page.url.replace(base, ""), "seq": seq, "has_skip": has_skip, "skip_ok": skip_ok,
+            report["keyboard"][pg] = {"url": page.url.replace(base, ""), "seq": seq, "has_skip": has_skip, "skip_ok": skip_ok, "tabs_links": tabs_links,
                                       "distinct": len({(x["tag"], x.get("id"), x.get("text")) for x in seq})}
             page.close()
     report["seconds"] = round(time.time() - t0, 1)
@@ -521,7 +532,7 @@ def summarize(r, strict_audio):
         bad = [x for x in kb["seq"] if x["tag"] not in ("BODY", "IFRAME") and not (x["ind"] and x["inView"] and not x["obscured"])]
         if bad:
             fails.append(f"keyboard {pg}: fokus belgisi yo‘q, ko‘rinmaydi yoki yopilgan: {bad[:3]}")
-        if kb["has_skip"] and (not kb["seq"][0].get("skip") or not kb["skip_ok"]):
+        if kb["has_skip"] and kb.get("tabs_links", True) and (not kb["seq"][0].get("skip") or not kb["skip_ok"]):
             fails.append(f"keyboard {pg}: «asosiy mazmunga o‘tish» havolasi birinchi emas yoki ishlamaydi")
         if kb["distinct"] < min(10, len(kb["seq"])) and not any(x["tag"] == "BODY" for x in kb["seq"]):
             fails.append(f"keyboard {pg}: fokus tsikli juda qisqa ({kb['distinct']} ta element)")
