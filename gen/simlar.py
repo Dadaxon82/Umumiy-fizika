@@ -83,44 +83,7 @@ SIMX = {}
 # ============================ V. KVANT, ATOM VA YADRO FIZIKASI ============================
 # SIMX[23] yo‘q: M23 da PhET o‘rniga o‘z 3D modeli — nurlanish-modellari.html (gen/lec_opt.py dagi sim3d)
 
-SIMX[24] = dict(
-    title="Virtual laboratoriya: ko‘rinadigan nurlanish va yorug‘lik manbalari",
-    text="Turli temperaturadagi manbalar nurlanishining qancha qismi ko‘rinadigan sohaga to‘g‘ri kelishini kuzating: cho‘g‘lanma lampa va Quyosh spektrlarini solishtirib, "
-         "yorug‘lik berish samaradorligi va rang temperaturasi tushunchalarini o‘rganing. Ikkinchi simulyatsiyada ko‘z rangni qanday sezishini kuzating.",
-    sims=[
-        P("blackbody-spectrum", "Qora jism nurlanish spektri", "Blackbody Spectrum", desc=
-          "Qora jism temperaturasini o‘zgartirib, nurlanish spektrining ultrabinafsha, ko‘rinadigan va infraqizil sohalarga taqsimlanishini kuzating; to‘liq intensivlik va manba rangi ko‘rsatiladi."),
-        P("color-vision", "Rangli ko‘rish", "Color Vision", lang="en", desc=
-          "Ikki ekran: «Single Bulb» (filtrli bitta lampa) va «RGB Bulbs» (qizil, yashil va ko‘k lampalar). Kishi ko‘radigan rang yorug‘likning spektral tarkibiga qanday bog‘liqligini kuzating."),
-    ],
-    steps=[
-        "«Nurlanish sohalari» belgisini yoqing: grafikda ko‘rinadigan yorug‘lik sohasi — taxminan nol butun to‘rtdan nol butun yetti mikrometrgacha — rangli polosa bilan belgilangan. "
-        "Faqat shu sohadagi nurlanish ko‘zda yorug‘lik sezgisini uyg‘otadi; fotometrik kattaliklar — yorug‘lik oqimi, yorug‘lik kuchi va yoritilganlik — aynan shu qismni ko‘z sezgirligini hisobga olib o‘lchaydi.",
-        "Termometrdagi «Quyosh» belgisini bosing: egri chiziq cho‘qqisi ko‘rinadigan sohaga to‘g‘ri keladi. Inson ko‘zi Quyosh nuriga moslashgan: "
-        "kunduzgi ko‘rishda ko‘zning eng katta sezgirligi besh yuz ellik besh nanometrda, ya’ni yashil rangda.",
-        "Kamera tugmasi bilan Quyosh egri chizig‘ini saqlang va «Lampochka» ni tanlang: nurlanishning katta qismi infraqizil sohaga to‘g‘ri keladi, ko‘rinadigan qismi esa kichik. "
-        "Shuning uchun cho‘g‘lanma lampaning yorug‘lik berish samaradorligi past — bir vattga taxminan o‘n besh lyumen; zamonaviy yorug‘lik diodli lampalarda esa yuz lyumendan ortiq.",
-        "Grafik tepasidagi ko‘k, yashil va qizil indikatorlarni kuzating: temperatura pasayganda ko‘k ulushi kamayadi va manba rangi sarg‘ish-qizg‘ish tus oladi. "
-        "Yoritishda manbalar shu bilan — rang temperaturasi bilan tavsiflanadi: iliq oq lampalar taxminan ikki ming yetti yuz kelvin, kunduzgi yorug‘lik olti ming besh yuz kelvin atrofida.",
-        "«Intensivlik» belgisini yoqing: bu barcha to‘lqin uzunliklari bo‘yicha to‘liq energetik nurlanish. Energetik kattaliklar barcha nurlanishni vattlarda o‘lchaydi, "
-        "fotometrik kattaliklar — lyumen, kandela va lyuks — esa nurlanishni ko‘zning spektral sezgirligi bilan tortib hisoblaydi.",
-        "Temperaturani asta-sekin oshirib, egri chiziqning ko‘rinadigan sohaga to‘g‘ri keladigan qismini kuzating: uning ulushi taxminan yetti ming kelvin atrofida eng katta bo‘ladi, "
-        "juda yuqori temperaturada esa nurlanishning ko‘p qismi ultrabinafsha sohaga o‘tadi. Demak, issiqlik manbai uchun eng samarali temperatura Quyosh sirti temperaturasiga yaqin.",
-    ],
-    tasks=[
-        r"Barcha yo‘nalishlarda bir tekis nurlanadigan manba uchun yorug‘lik oqimi \(\Phi=4\pi I\). Yorug‘lik kuchi 100 kd bo‘lgan lampaning to‘liq yorug‘lik oqimini toping (javob: ≈ 1257 lm).",
-        r"Yoritilganlik qonuni \(E=I\cos\alpha/r^2\): 100 kd lampa stoldan 2 m balandlikda osilgan. Lampa tagidagi va undan gorizontal bo‘yicha 1,5 m uzoqlikdagi nuqtalarda yoritilganlikni toping (javob: 25 lk va 12,8 lk).",
-        r"60 Vt li cho‘g‘lanma lampa ham, 9 Vt li yorug‘lik diodli lampa ham 800 lm beradi. Har birining yorug‘lik berish samaradorligi \(\eta=\Phi/P\) ni hisoblang (javob: ≈ 13 va ≈ 89 lm/Vt) va farqni simulyatsiyadagi spektrlar asosida tushuntiring.",
-        r"Ko‘zning spektral sezgirligi \(V(\lambda)\) 555 nm da eng katta: bu to‘lqin uzunligida 1 Vt nurlanish 683 lm ga teng. 1 Vt qizil (650 nm, \(V\approx0{,}107\)) va 1 Vt yashil (555 nm) nurlanishning yorug‘lik oqimini solishtiring (javob: ≈ 73 lm va 683 lm).",
-        r"Diametri 20 sm bo‘lgan sutsimon shar lampaning yorug‘lik kuchi 100 kd. Uning ravshanligini \(L=I/S_\perp\) bo‘yicha hisoblang, bu yerda \(S_\perp\) — kuzatish yo‘nalishiga tik proyeksiya yuzi (javob: ≈ 3200 kd/m²).",
-        r"«Rangli ko‘rish» simulyatsiyasining «RGB Bulbs» ekranida qizil va yashil lampalarni yoqib, kishi qanday rangni ko‘rishini kuzating. Monitorlar nima uchun faqat uch xil rangli piksel bilan barcha ranglarni ko‘rsata oladi? «Single Bulb» ekranida filtr ishlatilganda nima o‘zgaradi?",
-    ],
-    links=[
-        V("opt_osvetleni", "Yoritilganlik", "Yoritilganlikning masofa va tushish burchagiga bog‘liqligi."),
-        V("opt_svtok", "Yorug‘lik oqimi", "Manbadan chiqayotgan yorug‘lik oqimi va fazoviy burchak."),
-        V("opt_svitivost", "Yorug‘lik kuchi", "Yorug‘lik kuchi va uning birligi — kandela."),
-    ],
-)
+# SIMX[24] yo‘q: M24 da PhET o‘rniga o‘z 3D modeli — fotometriya-modellari.html (gen/lec_opt.py dagi sim3d)
 
 SIMX[25] = dict(
     title="Virtual laboratoriya: Rezerford tajribasi va vodorod atomi modellari",
