@@ -237,6 +237,40 @@ AXE_JS = r"""async () => { const r = await axe.run(document, {runOnly: {type: 't
   return {version: axe.version, violations: r.violations.map(v => ({id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,
     nodes: v.nodes.slice(0, 4).map(n => n.target.join(' '))}))}; }"""
 
+# O‘z-o‘zini tekshirish testi: hammasi to‘g‘ri → 100 %, hammasi noto‘g‘ri → 0 %, qisman → «javob berilgan 3/n», tozalash.
+QUIZ_JS = r"""() => [...document.querySelectorAll('.quiz')].map(qz => {
+  const qs = [...qz.querySelectorAll('.q')], n = qs.length, res = qz.querySelector('.quiz-result');
+  const pick = f => qs.forEach((q, i) => { const ins = q.querySelectorAll('input'), v = f(+q.dataset.a, i, ins.length);
+    if (v !== null) ins[v].click(); });
+  const check = () => { qz.querySelector('[data-check]').click(); return res.textContent; };
+  const reset = () => qz.querySelector('[data-reset-quiz]').click();
+  const cls = c => qs.every(q => q.classList.contains(c));
+  pick(a => a); const all = check(), allRight = cls('right');
+  reset(); const cleared = !qz.querySelector('input:checked') && res.textContent === '' && !qs.some(q => q.matches('.right,.wrong'));
+  pick((a, i, k) => (a + 1) % k); const wrong = check(), allWrong = cls('wrong');
+  reset(); pick((a, i) => i < 3 ? a : null); const part = check(); reset();
+  return {n, all, allRight, cleared, wrong, allWrong, part};
+})"""
+
+# Klaviatura fokusi: element ko‘rinadi, fokus belgisi bor (outline yoki box-shadow) va boshqa element bilan to‘liq yopilmagan
+# (WCAG 2.1.1, 2.4.7, 2.4.11). iframe ichidagi fokus o‘sha hujjatning o‘zida tekshirilmaydi.
+FOCUS_JS = r"""() => {
+  const e = document.activeElement;
+  if (!e || e === document.body || e === document.documentElement) return {tag: 'BODY'};
+  const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
+  const ind = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
+  const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
+  let seen = 0;
+  if (inView) for (const [x, y] of [[.5, .5], [.1, .1], [.9, .1], [.1, .9], [.9, .9]]) {
+    const px = Math.min(Math.max(r.left + r.width * x, 0), innerWidth - 1), py = Math.min(Math.max(r.top + r.height * y, 0), innerHeight - 1);
+    const t = document.elementFromPoint(px, py); if (t && (t === e || e.contains(t) || t.contains(e))) seen++;
+  }
+  return {tag: e.tagName, id: e.id, cls: typeof e.className === 'string' ? e.className.slice(0, 40) : '',
+          text: (e.getAttribute('aria-label') || e.textContent || e.value || '').trim().slice(0, 30),
+          ind, inView, obscured: inView && e.tagName !== 'IFRAME' && seen === 0, skip: e.classList.contains('skip-link'),
+          inMain: !!e.closest('main')};
+}"""
+
 
 def check_pages(ctx, base, names, manifest, report, sample):
     res, speech = {}, {}
@@ -310,6 +344,8 @@ def run_browser(pw, name, args, manifest):
                 # bir xil rangli (bo‘sh) kadr PNG da juda kichik bo‘ladi: tiklangandan keyin sahna yana chizilishi kerak
                 m["ctxloss"]["png_ratio"] = round(after / max(before, 1), 2)
                 m["ctxloss"]["ok"] = bool(m["ctxloss"].get("ok")) and m["ctxloss"]["png_ratio"] >= 0.3
+            # WCAG 1.1.1: sahifadagi har bir canvas (3D sahna va grafiklar) matnli nomga ega
+            m["unlabeled"] = page.evaluate("() => [...document.querySelectorAll('canvas')].filter(c => !(c.getAttribute('aria-label') || '').trim()).length")
             report["models"][p.name] = {**m, "errors": w.errors + w.console}
             page.close()
     if "motion" in args.only:
@@ -388,6 +424,34 @@ def run_browser(pw, name, args, manifest):
                 page.add_script_tag(path=str(args.axe))
                 report["axe"][pg if theme == "light" else f"{pg}@dark"] = {**page.evaluate(AXE_JS), "theme": page.evaluate("() => document.documentElement.dataset.theme")}
                 page.close()
+    if "quiz" in args.only:
+        report["quiz"] = {}
+        for pg in [p for p in names if p.startswith("lecture")] + ["laboratoriya.html"]:
+            page = ctx.new_page()
+            page.goto(base + pg, wait_until="load", timeout=90000)
+            report["quiz"][pg] = page.evaluate(QUIZ_JS)
+            page.close()
+    if "keyboard" in args.only:
+        report["keyboard"] = {}
+        for pg in KEY_PAGES + ["lecture5.html", "lab14.html", "annotatsiya.html", "oqituvchi.html", "404.html"]:
+            page = ctx.new_page()
+            page.goto(base + pg, wait_until="load", timeout=90000)
+            page.wait_for_timeout(600)
+            seq = []
+            for _ in range(25):
+                page.keyboard.press("Tab")
+                seq.append(page.evaluate(FOCUS_JS))
+            has_skip = page.evaluate("() => !!document.querySelector('.skip-link')")
+            skip_ok = None
+            if has_skip:   # «Asosiy mazmunga o‘tish»: Enter dan keyin keyingi Tab <main> ichiga tushadi (WCAG 2.4.1)
+                page.goto(base + pg, wait_until="load", timeout=90000)
+                page.keyboard.press("Tab")
+                page.keyboard.press("Enter")
+                page.keyboard.press("Tab")
+                skip_ok = page.evaluate(FOCUS_JS).get("inMain")
+            report["keyboard"][pg] = {"seq": seq, "has_skip": has_skip, "skip_ok": skip_ok,
+                                      "distinct": len({(x["tag"], x.get("id"), x.get("text")) for x in seq})}
+            page.close()
     report["seconds"] = round(time.time() - t0, 1)
     browser.close()
     srv.shutdown()
@@ -414,6 +478,8 @@ def summarize(r, strict_audio):
     for k, m in (r.get("models") or {}).items():
         if not m.get("webgl") or m.get("errors"):
             fails.append(f"models {k}: webgl={m.get('webgl')} {m.get('errors', [])[:2]}")
+        if m.get("unlabeled"):
+            fails.append(f"models {k}: {m['unlabeled']} ta canvasda aria-label yo‘q (WCAG 1.1.1)")
         if m.get("ctxloss") and m["ctxloss"].get("ok") is False:
             fails.append(f"models {k}: WebGL konteksti tiklanmadi {m['ctxloss']}")
     for k, mo in (r.get("motion") or {}).items():
@@ -433,6 +499,23 @@ def summarize(r, strict_audio):
     for k, a in (r.get("axe") or {}).items():
         for v in a["violations"]:
             fails.append(f"axe {k}: {v['id']} ({v['impact']}, {v['n']} ta) {v['nodes'][:2]}")
+    for pg, lst in (r.get("quiz") or {}).items():
+        if not lst:
+            fails.append(f"quiz {pg}: test topilmadi")
+        for q in lst:
+            n = q["n"]
+            ok = (f"{n}/{n} (100%)" in q["all"] and q["allRight"] and q["cleared"] and f"0/{n} (0%)" in q["wrong"]
+                  and q["allWrong"] and re.search(rf"\b3/{n}\b", q["part"]) and re.search(r"\b3\b\D*$", q["part"]))
+            if not ok:
+                fails.append(f"quiz {pg}: {q}")
+    for pg, kb in (r.get("keyboard") or {}).items():
+        bad = [x for x in kb["seq"] if x["tag"] not in ("BODY", "IFRAME") and not (x["ind"] and x["inView"] and not x["obscured"])]
+        if bad:
+            fails.append(f"keyboard {pg}: fokus belgisi yo‘q, ko‘rinmaydi yoki yopilgan: {bad[:3]}")
+        if kb["has_skip"] and (not kb["seq"][0].get("skip") or not kb["skip_ok"]):
+            fails.append(f"keyboard {pg}: «asosiy mazmunga o‘tish» havolasi birinchi emas yoki ishlamaydi")
+        if kb["distinct"] < min(10, len(kb["seq"])) and not any(x["tag"] == "BODY" for x in kb["seq"]):
+            fails.append(f"keyboard {pg}: fokus tsikli juda qisqa ({kb['distinct']} ta element)")
     return fails
 
 
@@ -440,7 +523,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--browser", nargs="+", default=["msedge"], choices=["msedge", "chromium", "firefox", "webkit"])
     ap.add_argument("--pages", choices=["all", "key"], default="all")
-    ap.add_argument("--only", nargs="+", default=["pages", "sims", "models", "motion", "bridge", "audio", "responsive", "axe"])
+    ap.add_argument("--only", nargs="+", default=["pages", "sims", "models", "motion", "bridge", "audio", "responsive", "axe", "quiz", "keyboard"])
     ap.add_argument("--axe", type=Path, help="axe.min.js fayli (axe-core)")
     ap.add_argument("--sample-mp3", type=Path, help="sparse nusxada MP3 bo‘lmasa, audio testida shu fayl beriladi")
     ap.add_argument("--strict-audio", action="store_true", help="MP3 si yo‘q nutq matnini xato deb hisoblash")
