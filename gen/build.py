@@ -124,8 +124,8 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M24 — fotometriya-modellari.html, M25 — rezerford-modellari.html, M26 — yemirilish-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
-    `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M24 — fotometriya-modellari.html, M25 — rezerford-modellari.html, M26 — yemirilish-modellari.html, M27 — bolinish-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari, yadro modellari va bo'linish modeli)."""
     c = L.get("sim3d")
     if not c:
         return ""
@@ -534,6 +534,9 @@ def sims_page():
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Radioaktiv yemirilish — 3D model</h3>'
            '<p class="muted">To‘rt sahna: yemirilish qonuni (tasodifiy yemirilish, Geyger hisoblagichi, N = N₀·2<sup>−t/T½</sup>, A = λN, √N tarqoqlik), alfa-yemirilish (Kulon to‘sig‘i, tunnel effekti, Geyger–Nettol qonuni, ²³⁸U qatori), beta-yemirilish (n → p + e⁻ + ν̃, p → n + e⁺ + ν, uzluksiz spektr va neytrino) va nurlanish turlari hamda himoya (magnit maydon, qog‘oz, alyuminiy, qo‘rg‘oshin, masofa va doza).</p>'
            '<div class="actions"><a class="primary" href="yemirilish-modellari.html" target="_blank" rel="noopener">▶ Yemirilish modelini ochish</a><a class="secondary" href="lecture26.html#model">M26 · Radioaktivlik</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Yadro tuzilishi, barqarorlik va bo‘linish — 3D model</h3>'
+           '<p class="muted">To‘rt sahna: yadroni proton va neytronlardan yig‘ish (radius, N–Z diagramma, barqarorlik va yemirilish turi), tarozida massa defekti va bog‘lanish energiyasi (E/A egri chizig‘i), uran-235 ning tomchi modeli bo‘yicha bo‘linishi (≈ 200 MeV, energiya taqsimoti, 1 g uran energiyasi) va zanjir reaksiya (ko‘payish koeffitsiyenti, kritik massa, sekinlatgich, boshqaruv sterjenlari, reaktor).</p>'
+           '<div class="actions"><a class="primary" href="bolinish-modellari.html" target="_blank" rel="noopener">▶ Yadro va bo‘linish modelini ochish</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -721,8 +724,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2–M26 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert sorted(SIMX) == list(range(27, 28)), f"simulyatsiya bloklari 27..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2–M27 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert not SIMX, f"PhET simulyatsiya bloklari qolmasligi kerak: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"
