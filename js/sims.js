@@ -1078,7 +1078,7 @@
       [1, 2, 3, 4].forEach(q => { for (let u = q + 1; u <= q + 8; u++) { const l = 1 / (RH * (1 / (q * q) - 1 / (u * u))) * 1e9; if (l > 2700) continue; line(c, Lx(l), yS, Lx(l), yS + hS, l >= 380 && l <= 750 ? wl2rgb(l) : '#64748b', q === nl && u === nu ? 3.5 : 1.2); } });
       [[100, '100 nm'], [380, '380'], [750, '750'], [2000, '2 mkm']].forEach(([l, t]) => label(c, t, Lx(l), yS + hS + 14, '#94a3b8', 'center', 10));
       label(c, 'UB: Layman', Lx(100), yS - 8, '#94a3b8', 'left', 10); label(c, 'Balmer', Lx(450), yS - 8, '#94a3b8', 'left', 10); label(c, 'IQ: Pashen', Lx(1000), yS - 8, '#94a3b8', 'left', 10);
-      return { 'Seriya': ser, 'Foton energiyasi hν, eV': fx(Ep, 3), 'To‘lqin uzunligi λ, nm': fx(lam, 1), 'Chastota ν, 10¹⁴ Hz': fx(c0 / (lam * 1e-9) / 1e14, 3), 'Orbita radiusi r_n = 0,0529n² nm (n_yu)': fx(.0529 * nu * nu, 4), 'n_yu sathdan ionlanish energiyasi, eV': fx(-E(nu), 3) };
+      return { 'Seriya': ser, 'Foton energiyasi hν, eV': fx(Ep, 3), 'To‘lqin uzunligi λ, nm': fx(lam, 1), 'Chastota ν, 10¹⁴ Hz': fx(c0 / (lam * 1e-9) / 1e14, 3), 'Orbita radiusi r_n = a₀n², nm (n_yu; a₀ = 0,05292 nm)': fx(.0529177 * nu * nu, 4), 'n_yu sathdan ionlanish energiyasi, eV': fx(-E(nu), 3) };
     }
   };
 
