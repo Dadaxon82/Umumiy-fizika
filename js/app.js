@@ -630,7 +630,10 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
   sync();
   new MutationObserver(sync).observe(top, { attributes: true, childList: true, subtree: true, characterData: true });
   dock.addEventListener('click', e => { e.stopPropagation(); top.click(); });
-  document.body.appendChild(dock);
+  // Shriftlar yuklanib, sahifa joylashuvi o'rnashgach qo'shiladi: aks holda shrift almashinuvi bilan bir kadrga tushib,
+  // mobil ekranda katta «layout shift» (CLS ≈ 0,15) beradi. Shrift juda sekin yuklansa ham 3 s dan keyin chiqadi.
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 3000))])
+    .then(() => setTimeout(() => document.body.appendChild(dock), 150));
 })();
 
 /* 3D simulyatsiya (yadro-modellari.html, M25–M27): poster bosilganda shu yerda yuklanadi;
