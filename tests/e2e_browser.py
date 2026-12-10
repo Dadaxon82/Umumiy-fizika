@@ -378,13 +378,16 @@ def run_browser(pw, name, args, manifest):
             c2.close()
     if args.axe and "axe" in args.only:
         report["axe"] = {}
-        for pg in KEY_PAGES + ["lecture5.html", "lab14.html", "annotatsiya.html", "oqituvchi.html", "404.html"]:
-            page = ctx.new_page()
-            page.goto(base + pg, wait_until="load", timeout=90000)
-            page.wait_for_timeout(800)
-            page.add_script_tag(path=str(args.axe))
-            report["axe"][pg] = page.evaluate(AXE_JS)
-            page.close()
+        for theme in ("light", "dark"):   # sayt standart holatda yorug‘ mavzuda ochiladi; qorong‘i mavzu kontrasti alohida
+            for pg in KEY_PAGES + ["lecture5.html", "lab14.html", "annotatsiya.html", "oqituvchi.html", "404.html"]:
+                page = ctx.new_page()
+                if theme == "dark":
+                    page.add_init_script("try { localStorage.setItem('yaf-theme', 'dark'); } catch (e) {}")
+                page.goto(base + pg, wait_until="load", timeout=90000)
+                page.wait_for_timeout(800)
+                page.add_script_tag(path=str(args.axe))
+                report["axe"][pg if theme == "light" else f"{pg}@dark"] = {**page.evaluate(AXE_JS), "theme": page.evaluate("() => document.documentElement.dataset.theme")}
+                page.close()
     report["seconds"] = round(time.time() - t0, 1)
     browser.close()
     srv.shutdown()
