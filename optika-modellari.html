@@ -437,7 +437,7 @@ defStation({id:'kamalak',num:'Kirish',name:'Kamalak: tomchidagi sinish va qaytis
   setTxt('kBv',fmt(this.b,2));const sl=$('#kB');if(sl&&+sl.value!==this.b)sl.value=this.b;
   setTxt('kA',fmt(al/DEG,1)+'°');setTxt('kBe',fmt(be/DEG,1)+'°');
   setTxt('kTr',fmt(bowTheta(this.b,nWater(680),k)/DEG,1)+'°');setTxt('kTv',fmt(bowTheta(this.b,nWater(410),k)/DEG,1)+'°');
-  const Rf=fresnel(1,1.333,Math.cos(al));setTxt('kI','≈ '+fmt((1-Rf)*(1-Rf)*Math.pow(Rf,k)*100,1)+' %');
+  const cA=Math.cos(al),cB=Math.sqrt(1-Math.pow(Math.sin(al)/1.333,2)),rS=Math.pow((cA-1.333*cB)/(cA+1.333*cB),2),rP=Math.pow((1.333*cA-cB)/(1.333*cA+cB),2);setTxt('kI','≈ '+fmt(((1-rS)*(1-rS)*Math.pow(rS,k)+(1-rP)*(1-rP)*Math.pow(rP,k))/2*100,1)+' %');
   setTxt('kF',k===1?'θ = 4β − 2α':'θ = 180° + 2α − 6β');
   this.plot();
  },

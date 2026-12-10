@@ -266,7 +266,7 @@ function tickOrbit(dt){
     OR.s=s.map((v,j)=>v+h/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));OR.t+=h;
     const r=Math.hypot(OR.s[0],OR.s[1]);
     if(r<=RE){OR.run=false;OR.end='qulash';toast(`Yo‘ldosh ${f(OR.t/60,0)} daqiqada Yerga qulab tushdi: tezlik birinchi kosmik tezlikdan kichik.`);break;}
-    if(r>60*RE){OR.run=false;OR.end='ketdi';toast('Yo‘ldosh Yer tortishishini yengib, uzoqlashib ketdi.');break;}}
+    if(r>60*RE){OR.run=false;OR.end='ketdi';const Eo=(OR.s[2]*OR.s[2]+OR.s[3]*OR.s[3])/2-GM/r;toast(Eo<0?'Yo‘ldosh Yerdan 60 radius uzoqlashdi — kuzatish to‘xtatildi (orbita yopiq: u qaytib kelardi).':'Yo‘ldosh Yer tortishishini yengib, uzoqlashib ketdi.');break;}}
   const p=V3(OR.s[0]/1e6,0,-OR.s[1]/1e6),l=OR.pts[OR.pts.length-1];
   if(p.distanceTo(l)>.05)OR.pts.push(p);if(OR.pts.length>6000)OR.pts.splice(0,OR.pts.length-6000);
   OJ.trail.geometry.dispose();OJ.trail.geometry=new THREE.BufferGeometry().setFromPoints(OR.pts.concat([p]));

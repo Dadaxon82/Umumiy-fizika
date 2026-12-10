@@ -489,7 +489,7 @@ function renderPanel(){
     <div class="card"><h4>Izotop</h4><div class="seg sm">${Object.keys(ISO).map(k=>`<button type="button" class="btn${QN.iso===k?' on':''}" data-iso="${k}">${ISO[k][0]}</button>`).join('')}</div>
     <p class="note">${I[1]} → ${I[6]} + ${I[5]==='α'?'⁴He (α-yemirilish)':'e⁻ + ν̃ (β⁻-yemirilish)'} · T½ = ${g3(I[2])} ${I[3]}</p>
     ${slider('sN','Yadrolar soni N₀',100,900,100,'QN','N0','')}${slider('ssp','Namoyish tezligi (T½ / s)',.1,2,.05,'QN','sp','')}
-    <div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="qgo">${QN.run?'⏸ Pauza':'▶ Boshlash'} <small>(probel)</small></button><button type="button" class="btn" id="qhalf" title="Yana bitta yarim yemirilish davri">+1 T½</button><button type="button" class="btn" id="qres">↺ Qaytadan</button></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="qgo">${QN.run?'⏸ Pauza':'▶ Boshlash'} <small>(probel)</small></button><button type="button" class="btn" id="qhalf" title="Yarim yemirilish davri yana bir marta o‘tadi">+1 T½</button><button type="button" class="btn" id="qres">↺ Qaytadan</button></div>
     <label class="chk"><input type="checkbox" id="qsnd"${QN.snd?' checked':''}>Hisoblagich ovozi</label>${slowSeg()}</div>
     <div class="card"><h4>Natija</h4><table class="sci facts"><tbody id="qtab"></tbody></table></div>
     <div class="card"><h4><span class="nc">N(t)</span> grafigi</h4><canvas class="plot" id="plot"></canvas><div class="legend"><span><i style="background:#5fb4ff"></i>N₀·2<sup>−t/T½</sup></span><span><i style="background:rgba(95,180,255,.35)"></i>± √(N₀p(1 − p))</span><span><i style="background:#f5c45e"></i>model</span></div></div>

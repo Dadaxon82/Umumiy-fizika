@@ -131,7 +131,7 @@ const HEX=c=>'#'+c.toString(16).padStart(6,'0');
 const SCN=['bosim','paskal','arximed','suzish'];
 const LIQ={benzin:{n:'Benzin',da:'benzinda',r:700,c:0xf2dc7a,o:.3},suv:{n:'Suv',da:'suvda',r:1000,c:0x3d8fd9,o:.32},dengiz:{n:'Dengiz suvi',da:'dengiz suvida',r:1030,c:0x1f9e8f,o:.36},
   glitserin:{n:'Glitserin',da:'glitserinda',r:1260,c:0xc9dbe6,o:.4},simob:{n:'Simob',da:'simobda',r:13600,c:0xb9c0cc,o:.68,met:1}};
-const MAT={yogoch:{n:'Yog‘och',r:600,c:0xa8743f},muz:{n:'Muz',r:900,c:0xcfeefa,o:.88},plast:{n:'Plastmassa',r:950,c:0x4ed1a0},alyuminiy:{n:'Alyuminiy',r:2700,c:0xc8ced8,met:.7},
+const MAT={yogoch:{n:'Yog‘och',r:600,c:0xa8743f},muz:{n:'Muz',r:917,c:0xcfeefa,o:.88},plast:{n:'Plastmassa',r:950,c:0x4ed1a0},alyuminiy:{n:'Alyuminiy',r:2700,c:0xc8ced8,met:.7},
   temir:{n:'Temir',r:7800,c:0x5c6270,met:.6},mis:{n:'Mis',r:8900,c:0xc8733f,met:.8},qorgoshin:{n:'Qo‘rg‘oshin',r:11300,c:0x6d7385,met:.5}};
 const LQ4=[['benzin','Benzin'],['suv','Suv'],['dengiz','Dengiz suvi'],['glitserin','Glitserin']],LQ5=LQ4.concat([['simob','Simob']]);
 const MAT3=['yogoch','muz','alyuminiy','temir','mis','qorgoshin'].map(k=>[k,MAT[k].n]);
@@ -347,7 +347,7 @@ function berg(x){const pts=[],n=13;for(let i=0;i<n;i++){const a=i/n*2*Math.PI,r=
   const H=1,geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:H,bevelEnabled:false});geo.rotateX(-Math.PI/2);
   let A=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];A+=p.x*q.y-q.x*p.y;}A=Math.abs(A)/2;
   const o=cast(new THREE.Mesh(geo,std(0xe6f6ff,{roughness:.35,emissive:0x16324a,emissiveIntensity:.35,flatShading:true})));
-  return{name:'Aysberg',key:'aysberg',rho:900,o,A,H,m:900*A*H,x,oy:0,zf:.62,kind:'kub'};}
+  return{name:'Aysberg',key:'aysberg',rho:917,o,A,H,m:917*A*H,x,oy:0,zf:.62,kind:'kub'};}
 function build4(){
   SJ.bg.children.slice().forEach(o=>{SJ.bg.remove(o);o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose();});});
   const B=[];
@@ -595,7 +595,7 @@ function renderPanel(){
     ${B4.set==='kub'?slider('srx','ρₓ kub zichligi',100,14000,10,'B4','rx','kg/m³'):B4.set==='kema'?slider('st','Kema devori qalinligi',2,30,1,'B4','t','mm'):''}
     ${goRow('Tashlash')}${slowSeg()}</div>
     <div class="card"><h4>Tanlangan jism</h4>${nb.length>1?seg('sel',nb,B4.sel):''}<table class="sci facts"><tbody id="t4"></tbody></table>
-    <p class="note">${B4.set==='kub'?'Kublar bir xil o‘lchamli (tomoni 30 sm), faqat zichligi farq qiladi.':B4.set==='kema'?'Kema — tashqi o‘lchamlari 90 × 50 × 30 sm bo‘lgan ochiq po‘lat quti. Yonidagi yaxlit bo‘lak — xuddi shu massadagi po‘lat.':'Stolsimon aysberg: balandligi 1 m, muz zichligi 900 kg/m³.'} Jism vertikal yo‘nalishda harakatlanadi; suyuqlik qarshiligi tebranishlarni so‘ndiradi.</p></div>`;
+    <p class="note">${B4.set==='kub'?'Kublar bir xil o‘lchamli (tomoni 30 sm), faqat zichligi farq qiladi.':B4.set==='kema'?'Kema — tashqi o‘lchamlari 90 × 50 × 30 sm bo‘lgan ochiq po‘lat quti. Yonidagi yaxlit bo‘lak — xuddi shu massadagi po‘lat.':'Stolsimon aysberg: balandligi 1 m, muz zichligi 917 kg/m³.'} Jism vertikal yo‘nalishda harakatlanadi; suyuqlik qarshiligi tebranishlarni so‘ndiradi.</p></div>`;
     bindSliders(el,k=>{if(k==='rx')updX();if(k==='t')build4();live4();});
     $$('[data-set]',el).forEach(b=>b.onclick=()=>{setSet(b.dataset.set,true);renderPanel();});
     $$('[data-liq]',el).forEach(b=>b.onclick=()=>{B4.liq=b.dataset.liq;liq4();renderPanel();});

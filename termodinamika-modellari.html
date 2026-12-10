@@ -550,7 +550,7 @@ function renderPanel(){
     el.innerHTML=`<div class="kicker">4-sahna · issiqlik miqdori</div><h2>Kalorimetrda issiqlik balansi</h2>
     <p>Qizdirilgan jism suvli kalorimetrga tushiriladi. Issiqlikdan izolyatsiyalangan sistemada issiq jism bergan issiqlik suv va kalorimetr olgan issiqlikka teng: cm(t − θ) = (c<sub>s</sub>m<sub>s</sub> + C<sub>k</sub>)(θ − t<sub>s</sub>). Bu tenglamadan muvozanat temperaturasi θ yoki noma’lum solishtirma issiqlik sig‘imi c topiladi.</p>
     <div class="card"><h4>Jism</h4>${seg('mat',Object.keys(MAT).map(k=>[k,MAT[k].n]),KL.mat)}<p class="note">Solishtirma issiqlik sig‘imi c = ${MAT[KL.mat].c} J/(kg·K) (suv uchun 4186).</p>
-    ${slider('kmb','Jism massasi m',50,500,10,'KL','mb','g')}${slider('ktb','Jism temperaturasi t',50,200,5,'KL','tb','°C')}</div>
+    ${slider('kmb','Jism massasi m',50,500,10,'KL','mb','g')}${slider('ktb','Jism temperaturasi t',50,150,5,'KL','tb','°C')}</div>
     <div class="card"><h4>Kalorimetr</h4>${slider('kmw','Suv massasi m<sub>s</sub>',100,500,10,'KL','mw','g')}${slider('ktw','Suv temperaturasi t<sub>s</sub>',10,40,1,'KL','tw','°C')}${slider('kck','Kalorimetr issiqlik sig‘imi C<sub>k</sub>',0,200,10,'KL','ck','J/K')}
     <label class="chk"><input type="checkbox" id="kleak"${KL.leak?' checked':''}>Issiqlik yo‘qotilishi (atrof-muhit 20 °C)</label>${goRow('Jismni tushirish')}${slowSeg()}</div>
     <div class="card"><h4>Issiqlik balansi</h4><table class="sci facts"><tbody id="ktab"></tbody></table></div>
@@ -618,7 +618,7 @@ function bindUI(){
     else if(k===' '&&e.target.nodeName!=='BUTTON'){e.preventDefault();if(running())paused=!paused;else go();}});
 }
 // ota sahifadagi «Ovozli namoyish»: {k3d:1, s, T, nu, i, heat, proc, pi, pnu, T2, r, k, gas, fast, slowc, expand, wet, mat, mb, tb, mw, tw, ck, leak, drop, go, reset, slow, rec}
-const NUM={T:['EK',100,1000],nu:['EK',.1,2],pnu:['PS',.1,2,'nu'],T2:['PS',150,600],r:['PS',.4,3],k:['AD',1,25],mb:['KL',50,500],tb:['KL',50,200],mw:['KL',100,500],tw:['KL',10,40],ck:['KL',0,200]};
+const NUM={T:['EK',100,1000],nu:['EK',.1,2],pnu:['PS',.1,2,'nu'],T2:['PS',150,600],r:['PS',.4,3],k:['AD',1,25],mb:['KL',50,500],tb:['KL',50,150],mw:['KL',100,500],tw:['KL',10,40],ck:['KL',0,200]};
 function tellParent(){if(INFRAME)try{window.parent.postMessage({k3d:'ready'},location.origin==='null'?'*':location.origin);}catch(e){}}
 function command(d){
   const intro=endIntro();
