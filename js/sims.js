@@ -17,8 +17,9 @@
     const m = v / 10 ** e;
     return `${m.toFixed(d).replace('.', ',')}·10${String(e).split('').map(ch => SUP[ch]).join('')}`;
   };
-  const dc = (v, d) => Number(v).toFixed(d).replace('.', ',');
-  const fx = (v, d = 3) => (isFinite(v) ? Number(v).toFixed(d).replace('.', ',') : '—');
+  const nz = s => (/^-0(\.0+)?$/.test(s) ? s.slice(1) : s);   // yaxlitlangan manfiy nol «−0,00» → «0,00»
+  const dc = (v, d) => nz(Number(v).toFixed(d)).replace('.', ',');
+  const fx = (v, d = 3) => (isFinite(v) ? nz(Number(v).toFixed(d)).replace('.', ',') : '—');
 
   function ctx2d(canvas) {
     const r = canvas.getBoundingClientRect();
