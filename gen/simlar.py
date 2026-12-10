@@ -72,42 +72,7 @@ SIMX = {}
 # SIMX[18] yo‘q: M18 da PhET o‘rniga o‘z 3D modeli — ozgaruvchan-modellari.html (gen/lec_el.py dagi sim3d)
 
 # ============================ IV. OPTIKA ============================
-SIMX[19] = dict(
-    title="Virtual laboratoriya: yorug‘lik interferensiyasi",
-    text="Ikki kogerent yorug‘lik manbaidan kelgan to‘lqinlarning qo‘shilishini kuzating: ekrandagi interferension manzaraning manbalar orasidagi masofa va to‘lqin uzunligiga bog‘liqligini o‘rganing, Yung tajribasini modellashtiring. "
-         "Ikkinchi simulyatsiyada yakka zarralar ham interferension manzara hosil qilishini kuzating.",
-    sims=[
-        P("wave-interference", "To‘lqin interferensiyasi", "Wave Interference", q="initialScreen=2", desc=
-          "To‘rt ekran: «To‘lqinlar», «Interferensiya», «Tirqishlar» va «Difraksiya». Suv, tovush va yorug‘lik to‘lqinlari uchun manbalar chastotasi, amplitudasi va oraliq masofasini o‘zgartiring; "
-          "ekran va intensivlik grafigi, o‘lchov lentasi, sekundomer va to‘lqin datchigi mavjud."),
-        P("quantum-wave-interference", "Kvant to‘lqin interferensiyasi", "Quantum Wave Interference", lang="en", desc=
-          "Foton yoki elektronlarni birma-bir ikki tirqishdan o‘tkazib, detektor ekranida alohida nuqtalar asta-sekin interferension manzara hosil qilishini kuzating."),
-    ],
-    steps=[
-        "«Interferensiya» ekranida o‘ng paneldagi lazer tasvirli tugmani bosing: manbalar yorug‘lik chiqaradigan lazerlarga aylanadi. "
-        "Har bir lazerdagi yashil tugmani bosib, ikkala manbani yoqing, so‘ng «Ekran» va «Intensivlik» belgilarini yoqing.",
-        "To‘lqinlar ekranga yetib borgach, unda navbatma-navbat yorug‘ va qorong‘i polosalar, intensivlik grafigida esa cho‘qqilar paydo bo‘ladi. "
-        "Yorug‘ polosa yo‘llar farqi to‘lqin uzunliklarining butun soniga teng nuqtalarda, qorong‘i polosa esa yarim to‘lqin uzunliklarining toq soniga teng nuqtalarda hosil bo‘ladi.",
-        "Bitta lazerni o‘chiring: polosalar yo‘qoladi va ekran deyarli bir tekis yoritiladi. Interferensiya uchun bir xil chastotali va fazalar farqi o‘zgarmas, ya’ni kogerent to‘lqinlar kerak.",
-        "Lazerni qayta yoqing va «Oraliq masofa» ni bir ming besh yuz nanometrdan uch ming nanometrga oshiring: polosalar zichlashadi. "
-        "Masofani kamaytirsangiz, polosalar kengayadi va soni kamayadi: polosalar orasidagi masofa manbalar oralig‘iga teskari proporsional.",
-        "«Chastota» slayderini qizil rangdan binafsha rangga suring: to‘lqin uzunligi kamayadi va polosalar zichlashadi. Qizil yorug‘likda polosalar eng keng, binafsha yorug‘likda eng tor.",
-        "«Tirqishlar» ekraniga o‘ting, lazer tugmasini tanlang, manbani yoqing va ro‘yxatdan ikki tirqishli to‘siqni tanlang: bitta yassi to‘lqin ikki tirqishdan o‘tib, ikkita kogerent manba hosil qiladi — bu Yung tajribasi. "
-        "«Tirqishlar oralig‘i» ni o‘zgartirib, ekrandagi manzarani kuzating.",
-    ],
-    tasks=[
-        r"«Interferensiya» ekranida o‘lchov lentasi bilan birinchi tartibli maksimumning ekrandagi o‘rni \(y\) va manbalardan ekrangacha masofa \(L\) ni o‘lchang. \(\sin\theta=y/\sqrt{L^2+y^2}\) ni hisoblab, \(d\sin\theta=\lambda\) shartini turli \(d\) uchun tekshiring.",
-        r"Yung tajribasida \(d=0{,}5\) mm, ekrangacha masofa \(L=1\) m, \(\lambda=600\) nm bo‘lsa, polosa kengligi \(\Delta y=L\lambda/d\) ni hisoblang (javob: 1,2 mm). Qurilma suvga (\(n=1{,}33\)) botirilsa, polosa kengligi qanday o‘zgaradi? (javob: ≈ 0,9 mm)",
-        r"Sindirish ko‘rsatkichi \(n=1{,}33\), qalinligi \(h=0{,}3\) µm bo‘lgan sovun pardasiga oq yorug‘lik tik tushmoqda. Qaytgan yorug‘likda qaysi ko‘rinadigan to‘lqin uzunligi kuchayadi? Shart: \(2hn=(m+\tfrac12)\lambda\) (javob: ≈ 532 nm — yashil).",
-        r"Nyuton halqalari: egrilik radiusi \(R=1\) m bo‘lgan linza shisha plastinkada yotibdi, \(\lambda=589\) nm. Qaytgan yorug‘likdagi 5-qorong‘i halqa radiusini \(r_k=\sqrt{kR\lambda}\) bo‘yicha hisoblang (javob: ≈ 1,72 mm).",
-        r"Bitta lazer yoqilganda va ikkalasi yoqilganda ekrandagi eng katta intensivlikni solishtiring. Nima uchun ikki kogerent manbada maksimumdagi intensivlik bitta manbanikidan 4 marta katta, o‘rtacha intensivlik esa faqat 2 marta katta? Energiyaning saqlanishi bilan izohlang.",
-        r"«Kvant to‘lqin interferensiyasi» simulyatsiyasida zarralarni birma-bir yuboring: dastlab nuqtalar tartibsiz tushadi, ko‘p zarralardan so‘ng polosalar paydo bo‘ladi. Bu korpuskulyar-to‘lqin dualizmini qanday ko‘rsatadi? Tezligi \(10^6\) m/s bo‘lgan elektronning de Broyl to‘lqin uzunligini hisoblang (javob: ≈ 0,73 nm).",
-    ],
-    links=[
-        V("opt_interference", "Yung tajribasi", "Ikki tirqishdan o‘tgan yorug‘likning interferensiyasi."),
-        V("kv_skladani_kmitani_3", "Garmonik tebranishlarning qo‘shilishi", "Bir xil chastotali tebranishlar natijasining fazalar farqiga bog‘liqligi."),
-    ],
-)
+# SIMX[19] yo‘q: M19 da PhET o‘rniga o‘z 3D modeli — interferensiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
 SIMX[20] = dict(
     title="Virtual laboratoriya: yorug‘lik difraksiyasi",

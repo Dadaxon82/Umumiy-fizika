@@ -124,7 +124,7 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -510,6 +510,9 @@ def sims_page():
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>O‘zgaruvchan tok zanjirlari va rezonans — 3D model</h3>'
            '<p class="muted">To‘rt sahna: ta’sir etuvchi qiymat (aylanuvchi vektor, o‘zgaruvchan va o‘zgarmas tokdagi lampochkalar, U = U<sub>m</sub>/√2), R, L va C alohida (faza siljishi, vektor diagramma, X<sub>L</sub>(f) va X<sub>C</sub>(f)), ketma-ket RLC zanjir (voltmetrlar, rezonans egri chizig‘i, P = UI cos φ) va uch fazali tok (generator, yulduz ulash, energiyani yuqori kuchlanishda uzatish).</p>'
            '<div class="actions"><a class="primary" href="ozgaruvchan-modellari.html" target="_blank" rel="noopener">▶ O‘zgaruvchan tok modelini ochish</a><a class="secondary" href="lecture18.html#model">M18 · O‘zgaruvchan tok qonunlari</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Yorug‘lik interferensiyasi — 3D model</h3>'
+           '<p class="muted">To‘rt sahna: ikki kogerent manba to‘lqinlari va interferensiya giperbolalari (yo‘llar farqi, fazalar farqi, kogerent emas manbalar), Yung tajribasi (Δy = λL/d, difraksion o‘ram, oq yorug‘lik), yupqa pardalar (oqib tushayotgan sovun pardasi, ma’rifatlovchi qoplama, R(λ) grafigi) va Nyuton halqalari (rₘ = √(mRλ), qaytgan va o‘tgan yorug‘lik, oq yorug‘lik).</p>'
+           '<div class="actions"><a class="primary" href="interferensiya-modellari.html" target="_blank" rel="noopener">▶ Interferensiya modelini ochish</a><a class="secondary" href="lecture19.html#model">M19 · Yorug‘lik interferensiyasi</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -697,8 +700,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2–M18 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert sorted(SIMX) == list(range(19, 28)), f"simulyatsiya bloklari 19..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2–M19 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert sorted(SIMX) == list(range(20, 28)), f"simulyatsiya bloklari 20..27 ma'ruzalar uchun: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"
