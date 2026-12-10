@@ -741,8 +741,8 @@
     draw(cv, P, dt) {
       const { c, w, h } = ctx2d(cv), a = .02, xR = 5 * a, Tpass = 2 * xR / P.v;
       const Phi = x => P.B0 * Math.PI * a * a / (1 + (x / a) ** 2) ** 1.5, emf = x => 3 * P.N * P.v * P.B0 * Math.PI * x * (1 + (x / a) ** 2) ** -2.5;
-      const s0 = st(cv, () => ({ t: 0 })); s0.t += dt * Math.min(1, .6 / P.v + .3); if (s0.t > Tpass + .4) s0.t = 0;
-      const xm = -xR + P.v * Math.min(s0.t, Tpass), em = emf(xm), emax = 2.70 * P.N * P.v * P.B0 * a;
+      const ks = Math.min(1, .6 / P.v + .3), s0 = st(cv, () => ({ t: 0 })); s0.t += dt * ks; if (s0.t > Tpass + .4) s0.t = 0;
+      const xm = -xR + P.v * Math.min(s0.t, Tpass), em = emf(xm), emax = 1.5 * Math.PI * 1.25 ** -2.5 * P.N * P.v * P.B0 * a;
       const cx = w * .22, cy = h * .45, scx = (w * .36) / (2 * xR);
       for (let k = -4; k <= 4; k++) { c.strokeStyle = '#f59e0b'; c.lineWidth = 2; c.beginPath(); c.ellipse(cx + k * 7, cy, 6, 38, 0, 0, 7); c.stroke(); }
       const mx = cx + xm * scx; rect(c, mx - 34, cy - 12, 34, 24, '#ef4444'); rect(c, mx, cy - 12, 34, 24, '#3b82f6'); label(c, 'N', mx - 17, cy + 5, '#fff', 'center', 13); label(c, 'S', mx + 17, cy + 5, '#fff', 'center', 13);
@@ -751,7 +751,7 @@
       const ts = lin(0, Tpass, 200);
       plot(c, [w * .45, 0, w * .55, h * .5], { xr: [0, Tpass], yr: [0, Phi(0) * 1e3 * 1.15], xl: '', yl: 'Φ, mWb', series: [{ pts: ts.map(t => [t, Phi(-xR + P.v * t) * 1e3]), c: C.cyan, w: 2 }], marks: [{ x: Math.min(s0.t, Tpass), y: Phi(xm) * 1e3, c: C.amber }] });
       plot(c, [w * .45, h * .5, w * .55, h * .5], { xr: [0, Tpass], yr: [-emax * 1.2, emax * 1.2], xl: 't, s', yl: 'ε, V', series: [{ pts: ts.map(t => [t, emf(-xR + P.v * t)]), c: C.rose, w: 2 }], marks: [{ x: Math.min(s0.t, Tpass), y: em, c: C.amber }] });
-      return { 'Oniy EYuK ε, V': fx(em, 3), 'Maksimal EYuK ε_max, V': fx(emax, 3), 'Maksimal oqim Φ_max, mWb': fx(Phi(0) * 1e3, 4), 'O‘tish vaqti, s': fx(Tpass, 3), 'Lens qoidasi': A('induksion tok magnit harakatiga qarshilik qiladi') };
+      return { 'Vaqt t, s': fx(Math.min(s0.t, Tpass), 3), 'Animatsiya tezligi': ks < 1 ? A(`${dc(ks, 2)}× (sekinlashtirilgan)`) : A('1× (real vaqt)'), 'Oniy EYuK ε, V': fx(em, 3), 'Maksimal EYuK ε_max, V': fx(emax, 3), 'Maksimal oqim Φ_max, mWb': fx(Phi(0) * 1e3, 4), 'O‘tish vaqti, s': fx(Tpass, 3), 'Lens qoidasi': A('induksion tok magnit harakatiga qarshilik qiladi') };
     }
   };
 
