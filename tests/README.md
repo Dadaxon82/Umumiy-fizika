@@ -38,3 +38,24 @@ gorizontal toshib ketish yo‘q; axe-core bo‘yicha WCAG 2.0/2.1/2.2 A va AA bu
 `main` ga birlashtirilmagan tarmoqda o‘zgargan matnlarning MP3 lari hali bo‘lmaydi: ularni `ovoz.yml`
 birlashtirishdan keyin tayyorlaydi, shuning uchun bu holat sukut bo‘yicha xato hisoblanmaydi (`--strict-audio`
 bilan qat’iy tekshirish mumkin).
+
+## Simulyatorlar fizik validatsiyasi (pytest + Playwright)
+
+```bash
+pip install pytest numpy playwright
+python -m playwright install chromium              # yoki tizimdagi Edge: BROWSER=msedge
+BROWSER=chromium python -m pytest tests/test_sims_physics.py -q
+```
+
+`test_sims_physics.py` `js/sims.js` dagi 36 ta 2D modelning har birini `tests/harness.html` sahifasida
+foydalanuvchi interfeysidagi kabi parametrlar bilan chizadi va ekranda ko‘rsatilgan qiymatlarni mustaqil analitik
+etalon bilan solishtiradi: kinematika, Nyuton qonunlari, to‘qnashuvlar, mayatnik (kichik va katta amplituda —
+elliptik integral Gauss–Lejandr kvadraturasi bilan), ideal gaz jarayonlari, elektrostatika, Om/Kirxgof, Faradey
+qonuni, optika va linzalar, Plank/Vin/Stefan–Bolsman, fotoeffekt, vodorod spektri, Frank–Gers (NIST ASD),
+radioaktiv yemirilish statistikasi (binomial taqsimot) va bog‘lanish energiyasi (AME2020). Konstantalar — CODATA 2022.
+
+Ruxsat etilgan xatolik: ekranda ko‘rsatilgan oxirgi xonaning yarmi va qo‘shimcha nisbiy 2·10⁻⁴ (modellardagi
+4 xonali konstantalar uchun); tajriba bilan solishtiriladigan joyda (tomchi modeli, AME2020) — 1,5 %. Har bir
+holatning asosi test ichidagi izohda. Oxirgi test 36 ta modelning hammasi kamida bitta etalon test bilan
+qamralganini va sahifada JavaScript xatosi yo‘qligini tekshiradi. Brauzer topilmasa testlar o‘tkazib yuboriladi;
+CI da `REQUIRE_BROWSER=1` — xato hisoblanadi.
