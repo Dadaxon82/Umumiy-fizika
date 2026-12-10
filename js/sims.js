@@ -1090,11 +1090,11 @@
       { k: 'Ur', l: 'Tormozlovchi kuchlanish U_t, V', min: 0, max: 2, step: .05, v: .5 }
     ],
     draw(cv, P) {
-      const { c, w, h } = ctx2d(cv), E1 = 4.9, Uc = 1.8;
+      const { c, w, h } = ctx2d(cv), E1 = 4.887, Uc = 1.8;   // simob 6s6p ³P₁ sathi (NIST ASD)
       const I = U => { const ue = U - Uc; if (ue <= 0) return 0; const eps = ue % E1, base = ue ** 1.5; const s = 1 / (1 + Math.exp(-(eps - P.Ur) / .25)); return base * (.18 + .82 * s); };
       const Us = lin(0, 30, 900), ym = I(30) * 1.2 || 1;
       plot(c, [0, 0, w, h], { xr: [0, 30], yr: [0, Math.max(...Us.map(I)) * 1.1], xl: 'U, V', yl: 'I_a (nisbiy birlik)', series: [{ pts: Us.map(U => [U, I(U)]), c: C.cyan, w: 2.2 }], vl: [1, 2, 3, 4, 5].map(k => ({ x: Uc + k * E1 + P.Ur, c: '#475569' })), marks: [{ x: P.U, y: I(P.U), c: C.amber }] });
-      return { 'Simobning 1-qo‘zg‘alish energiyasi E₁, eV': '4,9', 'Maksimumlar orasidagi masofa ΔU, V': '4,9', 'Nurlanish λ = hc/E₁, nm': fx(1239.84 / E1, 0), 'Kontakt potensiallar farqi (model), V': fx(Uc, 1), 'Tok I_a(U), nisbiy': fx(I(P.U) / ym, 3) };
+      return { 'Simobning 1-qo‘zg‘alish energiyasi E₁, eV': fx(E1, 2), 'Maksimumlar orasidagi masofa ΔU, V': fx(E1, 2), 'Nurlanish λ = hc/E₁, nm': fx(hP * c0 / (qe * E1) * 1e9, 1), 'Kontakt potensiallar farqi (model), V': fx(Uc, 1), 'Tok I_a(U), nisbiy': fx(I(P.U) / ym, 3) };
     }
   };
 
