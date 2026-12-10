@@ -37,45 +37,7 @@ SIMX = {}
 # ============================ I. MEXANIKA ============================
 # SIMX[2] yo‘q: M2 da PhET o‘rniga o‘z 3D modeli — kinematika-modellari.html (gen/lec_mex.py dagi sim3d)
 
-SIMX[3] = dict(
-    title="Virtual laboratoriya: Nyuton qonunlari",
-    text="Aravachadagi yashik, muzlatkich yoki odamlarga itaruvchi kuch berib, kuchlar yig‘indisi, tezlik va tezlanishni kuzating; "
-         "tezlanishning kuch va massaga bog‘liqligini o‘lchang, ishqalanish va inersiya hodisalarini Nyuton qonunlari bilan tushuntiring.",
-    sims=[
-        P("forces-and-motion-basics", "Kuchlar va harakat", "Forces and Motion: Basics", q="initialScreen=4", desc=
-          "To‘rt ekran: «Natijaviy kuch» (arqon tortish), «Harakat», «Ishqalanish» va «Tezlanish». Jismlarga itaruvchi kuch beriladi; "
-          "kuchlar, ularning yig‘indisi, massa, tezlik va tezlanish ko‘rsatiladi, ishqalanishni «Yo‘q» dan «Katta» gacha o‘zgartirish mumkin."),
-    ],
-    steps=[
-        "«Tezlanish» ekranida o‘ng paneldagi «Kuchlar», «Kuchlarning yig‘indisi», «Qiymatlar», «Massa», «Tezlik» va «Tezlanish» belgilarini yoqing. "
-        "Ishqalanish slayderini chapga, «Yo‘q» holatiga suring. Aravachada ellik kilogrammli yashik turibdi.",
-        "Pastdagi «Itaruvchi kuch» ni yuz nyutonga o‘rnating va kuzating: tezlanish ikki metr sekund kvadrat, tezlik esa tekis ortib boradi. "
-        "Kuchni ikki yuz nyutonga oshirsangiz, tezlanish ham ikki marta ortadi.",
-        "Endi itaruvchi kuchni nolga qaytaring. Kuchlar yig‘indisi nolga teng, ammo yashik to‘xtamaydi — o‘zgarmas tezlik bilan harakatini davom ettiradi. "
-        "Bu Nyutonning birinchi qonuni: jismga ta’sir qiluvchi kuchlar muvozanatlashganda u tinch yoki to‘g‘ri chiziqli tekis harakat holatini saqlaydi.",
-        "O‘ng pastdagi to‘q sariq tugma bilan qayta boshlang, ishqalanishni yana «Yo‘q» ga qo‘ying va yashik ustiga pastdagi ikkinchi yashikni sudrab qo‘ying. "
-        "Yuz nyuton kuch bilan itaring: massa ikki marta katta, tezlanish esa ikki marta kichik — bir metr sekund kvadrat. Bu Nyutonning ikkinchi qonuni.",
-        "Ishqalanishni o‘rtacha qiling va itaruvchi kuchni asta-sekin oshiring. Avval yashik qo‘zg‘almaydi: tinchlikdagi ishqalanish kuchi itaruvchi kuchga teng va qarama-qarshi yo‘nalgan. "
-        "Chegaraviy qiymatdan so‘ng yashik harakatga keladi va ishqalanish kuchi biroz kamayadi — bu sirpanish ishqalanishi.",
-        "«Natijaviy kuch» ekraniga o‘ting: arqonning ikki tomoniga odamlarni joylashtirib, «Boshla!» tugmasini bosing. "
-        "Kuchlar yig‘indisi nolga teng bo‘lsa, arava qimirlamaydi; aks holda natijaviy kuch yo‘nalishida tezlanish bilan harakatlanadi.",
-    ],
-    tasks=[
-        r"«Tezlanish» ekranida ishqalanishsiz holatda yashikka 50, 100, 150, 200 N kuch qo‘yib, tezlanishni o‘lchang. \(a(F)\) grafigini chizing va uning qiyaligidan massani toping: \(m=F/a\).",
-        r"Bir xil \(F=200\) N kuchda turli jismlar (yashik, muzlatkich, odamlar, chelak) uchun tezlanishni o‘lchab, \(a(1/m)\) grafigini chizing. Massasi «?» bilan berilgan sovg‘a qutisining massasini shu usulda aniqlang.",
-        r"Ishqalanishni yoqib, yashikni joyidan qo‘zg‘atuvchi eng kichik kuchni va harakatni tekis saqlovchi kuchni toping. Tinchlikdagi va sirpanish ishqalanish koeffitsientlarini \(\mu=F/(mg)\) orqali hisoblang; qaysi biri katta va nima uchun?",
-        r"Itaruvchi kuchni olib tashlang: ishqalanish bor va yo‘q bo‘lganda harakat qanday davom etadi? Natijani Nyutonning birinchi qonuni va Galileyning qiya tekislik tajribasi bilan izohlang.",
-        r"Odam yashikni \(F\) kuch bilan itarganda yashik odamga qanday kuch bilan ta’sir qiladi? Nyutonning uchinchi qonuniga ko‘ra bu kuchlar nima uchun bir-birini muvozanatlamaydi — ular qaysi jismlarga qo‘yilgan?",
-        r"«Harakat» ekranida yashik o‘zgarmas \(v\) tezlik bilan harakatlanayotganda u bilan birga harakatlanuvchi sanoq sistemasida yashik tinch turadi. Galiley almashtirishlari \(x'=x-vt\), \(v'=v_x-v\) yordamida ikkala sistemada tezlanish bir xil ekanini ko‘rsating.",
-    ],
-    links=[
-        V("mech_newton1", "Nyutonning birinchi qonuni", "Inersiya: kuch ta’sir qilmaganda jism harakat holatini saqlaydi."),
-        V("mech_newton2", "Nyutonning ikkinchi qonuni", "Tezlanishning kuch va massaga bog‘liqligini o‘lchash."),
-        V("mech_newton3", "Nyutonning uchinchi qonuni", "Ta’sir va aks ta’sir kuchlari turli jismlarga qo‘yilgan."),
-        V("mech_sily", "Qiya tekislikdagi kuchlar", "Og‘irlik kuchini tashkil etuvchilarga ajratish, ishqalanish va tezlanish."),
-        V("mech_kolo", "Sanoq sistemalari", "Bir harakatning turli sanoq sistemalaridagi ko‘rinishi — Galiley nisbiylik prinsipi."),
-    ],
-)
+# SIMX[3] yo‘q: M3 da PhET o‘rniga o‘z 3D modeli — nyuton-modellari.html (gen/lec_mex.py dagi sim3d)
 
 SIMX[4] = dict(
     title="Virtual laboratoriya: elastiklik kuchi va butun olam tortishish qonuni",
