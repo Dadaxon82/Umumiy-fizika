@@ -63,46 +63,7 @@ SIMX = {}
 
 # SIMX[14] yo‘q: M14 da PhET o‘rniga o‘z 3D modeli — razryad-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[15] = dict(
-    title="Virtual laboratoriya: doimiy magnit va tokning magnit maydoni",
-    text="Doimiy magnit va tokli g‘altak maydonini kompas va maydon o‘lchagich bilan o‘rganing: magnit induksiyasining masofaga, tok kuchiga va o‘ramlar soniga bog‘liqligini o‘lchang, "
-         "o‘ng qo‘l qoidasini tekshiring. Tadqiqot topshiriqlarida Amper va Lorens kuchlarini hisoblang.",
-    sims=[
-        P("magnets-and-electromagnets", "Magnitlar va elektromagnitlar", "Magnets and Electromagnets", lang="en", desc=
-          "Ikki ekran: «Bar Magnet» (polosali magnit) va «Electromagnet» (tokli g‘altak). Kompas ignalari maydon yo‘nalishini ko‘rsatadi, maydon o‘lchagich esa induksiya vektorining kattaligi, "
-          "tashkil etuvchilari va burchagini o‘lchaydi; g‘altakni o‘zgarmas yoki o‘zgaruvchan tok manbaiga ulash mumkin."),
-    ],
-    steps=[
-        "«Bar Magnet» ekranida polosali magnit atrofidagi ko‘plab kichik kompas ignalari maydon yo‘nalishini ko‘rsatadi: kuch chiziqlari magnitning shimoliy qutbidan chiqib, janubiy qutbiga kiradi. "
-        "Ignalarning yorqinligi maydon kuchini bildiradi.",
-        "«Field Meter» asbobini sudrab chiqaring va magnitdan asta-sekin uzoqlashtiring: magnit induksiyasi masofa ortishi bilan keskin kamayadi. "
-        "Asbob induksiya vektorining kattaligi bilan birga uning tashkil etuvchilari va yo‘nalish burchagini ham ko‘rsatadi.",
-        "«Flip Polarity» tugmasini bosing: qutblar almashadi va kompas ignalari teskari tomonga buriladi. «See Inside» belgisini yoqing: magnit ichida kuch chiziqlari janubiy qutbdan shimoliy qutbga yo‘nalgan, "
-        "ya’ni magnit kuch chiziqlari yopiq — magnit zaryadlari mavjud emas.",
-        "«Electromagnet» ekraniga o‘ting: g‘altak o‘zgarmas tok manbaiga ulangan. «Electrons» belgisini yoqib, o‘ramlardagi elektronlar harakatini kuzating. "
-        "G‘altak maydoni polosali magnit maydoniga juda o‘xshaydi: tokli g‘altakning ham shimoliy va janubiy qutblari bor.",
-        "Maydon o‘lchagichni g‘altak markaziga qo‘ying. Manba kuchlanishini, demak tok kuchini ikki marta oshiring — induksiya ham ikki marta ortadi. "
-        "«Loops» sonini birdan ikkiga oshiring — induksiya yana ikki marta ortadi. G‘altak maydoni tok kuchi va o‘ramlar soniga proporsional.",
-        "Kuchlanish ishorasini o‘zgartiring: tok yo‘nalishi va g‘altak qutblari almashadi. O‘ng qo‘l qoidasini tekshiring: to‘rt barmoq o‘ramlardagi tok yo‘nalishini ko‘rsatsa, bosh barmoq g‘altak ichidagi maydon yo‘nalishini ko‘rsatadi; "
-        "tok yo‘nalishi elektronlar harakatiga qarama-qarshi ekanini unutmang. So‘ng «Current Source» bo‘limida o‘zgaruvchan tokni tanlang: maydon yo‘nalishi davriy ravishda almashadi.",
-    ],
-    tasks=[
-        r"«Field Meter» bilan polosali magnit o‘qi bo‘ylab 5–6 nuqtada \(B(x)\) ni o‘lchang. Uzoq masofalarda \(B\propto1/x^3\) (magnit dipol maydoni) ekanini logarifmik grafikda tekshiring.",
-        r"G‘altak markazidagi induksiyani manba kuchlanishi va o‘ramlar soniga bog‘liq holda o‘lchab, \(B\propto NI\) ekanini ko‘rsating. Uzun solenoid uchun \(B=\mu_0nI\) bo‘yicha \(n=1000\) m⁻¹, \(I=2\) A da induksiyani hisoblang (javob: ≈ 2,5 mT).",
-        r"«Earth» belgisini yoqing: magnit Yer shari tasviri bilan almashadi. Yerning geografik shimoliy qutbi yaqinida magnitning qaysi qutbi joylashgan? Kompas ignasining shimoliy uchi nima uchun shimolni ko‘rsatadi?",
-        r"Bio–Savar–Laplas qonunidan kelib chiqadigan formulalar bo‘yicha \(I=10\) A da to‘g‘ri tok maydonini \(r=5\) sm masofada \(\left(B=\mu_0I/(2\pi r)\right)\) va radiusi \(R=5\) sm bo‘lgan aylanma tok markazida \(\left(B=\mu_0I/(2R)\right)\) hisoblang (javob: 40 µT va 126 µT).",
-        r"Uzunligi 20 sm, tok kuchi 5 A bo‘lgan o‘tkazgich \(B=0{,}1\) T bir jinsli maydonda kuch chiziqlariga perpendikulyar joylashgan. Amper kuchini hisoblang va yo‘nalishini chap qo‘l qoidasi bilan aniqlang (javob: 0,1 N).",
-        r"\(U=100\) V potensiallar farqida tezlatilgan elektron \(B=1\) mT bir jinsli maydonga perpendikulyar uchib kiradi. Aylana radiusi \(R=mv/(eB)\) va aylanish davri \(T=2\pi m/(eB)\) ni hisoblang (javob: \(R\approx3{,}4\) sm, \(T\approx36\) ns). Vaščák «Gelmgols halqalari» animatsiyasida shu harakatni kuzating.",
-    ],
-    links=[
-        V("mag_wehnelt", "Gelmgols halqalari: Lorens kuchi", "Magnit maydonda elektron dastasining aylana bo‘ylab harakati."),
-        V("mag_vodic", "Tokli o‘tkazgichning magnit maydoni", "To‘g‘ri tok atrofidagi kuch chiziqlari va ularning yo‘nalishi."),
-        V("mag_civka", "Tokli g‘altak", "G‘altak (induktivlik g‘altagi) va uning magnit maydoni."),
-        V("ele_amper", "Amper qonuni", "Tokli o‘tkazgichlarning magnit maydon orqali o‘zaro ta’siri."),
-        V("mag_fleming", "Fleming qoidalari", "Kuch, tok va maydon yo‘nalishlarini qo‘l qoidalari bilan aniqlash."),
-        V("elplyn_magnet_elektron", "Katod nurlari magnit maydonda", "Elektronlar dastasiga Lorens kuchining ta’siri."),
-    ],
-)
+# SIMX[15] yo‘q: M15 da PhET o‘rniga o‘z 3D modeli — magnit-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[16] = dict(
     title="Virtual laboratoriya: elektromagnit induksiya",
