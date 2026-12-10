@@ -13,7 +13,6 @@ from labs_b import B as B2
 from lab_intro import INTRO
 import other
 from tours import T as TOURS
-from simlar import SIMX
 from alifbo import html_to_new
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "."
@@ -179,65 +178,6 @@ def sim_block(sim, uid):
     return f'<div class="sim-wrap"><div class="sim-box" data-sim="{sim}"></div>{tour}</div>'
 
 
-# ---------------- Virtual laboratoriya (M2–M27): PhET simulyatsiyalari va V. Vaščák animatsiyalari (gen/simlar.py) ----------------
-VASCAK = "https://www.vascak.cz/data/android/physicsatschool/template.php?s={}&amp;l=uz"
-
-
-def simx_src(s):
-    """PhET simulyatsiyasining manzili: HTML5 — /sims/html/<slug>/latest/<slug>_<til>.html, Java — CheerpJ."""
-    if s["t"] == "java":
-        return f'https://phet.colorado.edu/sims/cheerpj/{s["proj"]}/latest/{s["proj"]}.html?simulation={s["id"]}'
-    return f'https://phet.colorado.edu/sims/html/{s["id"]}/latest/{s["id"]}_{s["lang"]}.html' + (f'?{s["q"]}' if s.get("q") else "")
-
-
-def simx_meta(s):
-    if s["t"] == "java":
-        return 'PhET · inglizcha · Java (<span lang="en">CheerpJ</span>): birinchi yuklanishi 20–60 soniya, kompyuterda oching'
-    return f'PhET · {"o‘zbekcha" if s["lang"] == "uz" else "inglizcha"} · HTML5: kompyuter, planshet va telefonda ishlaydi'
-
-
-def simx_block(L):
-    """«Virtual laboratoriya» bloki: 1-ma'ruzadagi 3D model bloki kabi — poster ▶, simulyatsiyalar tugmalari, to'liq ekran,
-    qadamma-qadam ovozli yo'riqnoma (talaba amalni bajaradi va «Keyingi qadam» ni bosadi), tadqiqot topshiriqlari va qo'shimcha animatsiyalar."""
-    c = SIMX.get(L["n"])
-    if not c:
-        return ""
-    uid, sims = f'm{L["n"]}', c["sims"]
-    badge = lambda s: "Java" if s["t"] == "java" else s["lang"].upper()
-    tabs = ""
-    if len(sims) > 1:
-        tabs = ('<div class="sim3d-scenes simx-tabs" role="group" aria-label="Simulyatsiyani tanlash">' + "".join(
-            f'<button type="button" class="chip sim3d-scene simx-tab{" on" if k == 0 else ""}" data-i="{k}" aria-pressed="{"true" if k == 0 else "false"}">{s["name"]}<small>{badge(s)}</small></button>'
-            for k, s in enumerate(sims)) + '</div>')
-    stage = (f'<div class="sim3d-stage simx-stage"><button type="button" class="sim3d-poster simx-poster" style="background-image:url(\'img/sim/{sims[0]["id"]}.webp\')" aria-label="Simulyatsiyani shu yerda ishga tushirish">'
-             '<span class="sim3d-play" aria-hidden="true">▶</span><span class="sim3d-cap">Simulyatsiyani ishga tushirish</span></button></div>')
-    descs = "".join(f'<p class="simx-desc" data-src="{simx_src(s)}" data-poster="img/sim/{s["id"]}.webp"{" hidden" if k else ""}><b>{s["name"]}</b> '
-                    f'<span class="muted">(PhET: <span lang="en">{s["en"]}</span>)</span>. {s["desc"]} <span class="simx-meta">{simx_meta(s)}</span></p>' for k, s in enumerate(sims))
-    lis = "".join(f'<li tabindex="0" title="Shu qadamdan boshlab tinglash">{t}</li>' for t in c["steps"])
-    # Boshqaruv simulyatsiyaning darhol ostida: talaba simulyatsiyada ishlayotganda ham yo'riqnoma va «Keyingi qadam» ko'rinib turadi
-    bar = (f'<div class="tour-bar simx-bar"><button class="voice-btn" type="button" data-tourx="tourx-{uid}">{SPEAKER}<span>Ovozli yo‘riqnoma</span></button>'
-           '<span class="simx-nav" hidden><button type="button" class="secondary simx-prev" aria-label="Oldingi qadam">◀</button>'
-           '<span class="simx-count" aria-live="polite"></span><button type="button" class="secondary simx-again" aria-label="Qadamni qayta tinglash">↻</button>'
-           '<button type="button" class="secondary simx-next">Keyingi qadam ▶</button></span>'
-           '<span class="simx-acts"><button type="button" class="secondary simx-fs">⛶ To‘liq ekranda</button>'
-           f'<a class="secondary simx-open" href="{simx_src(sims[0])}" target="_blank" rel="noopener">↗ Alohida oynada</a></span></div>'
-           '<div class="tour-cap" aria-live="polite"></div>')
-    guide = (f'<details class="simx-guide"><summary>Ovozli yo‘riqnoma matni ({len(c["steps"])} qadam)</summary>'
-             f'<p class="muted simx-hint">Ovoz {"birinchi " if len(sims) > 1 else ""}simulyatsiyada nima qilishni va nimaga e’tibor berishni qadamma-qadam aytadi: '
-             'amalni bajaring, so‘ng «Keyingi qadam» ni bosing. Istalgan qadamni bosib, shu joydan tinglash mumkin.</p>'
-             f'<ol class="tour-steps simx-steps" id="tourx-{uid}">{lis}</ol></details>')
-    tasks = f'<h4>Simulyatsiya bilan tadqiqot topshiriqlari</h4>{ul(c["tasks"], True)}'
-    links = ""
-    if c.get("links"):
-        links = ('<h4>Qo‘shimcha animatsiyalar <span class="muted">— V. Vaščák, muallif saytida yangi oynada ochiladi</span></h4><div class="simx-links">' + "".join(
-            f'<a class="simx-link" href="{VASCAK.format(v["id"])}" target="_blank" rel="noopener"><b>{v["name"]}</b><span>{v["desc"]}</span></a>' for v in c["links"]) + '</div>')
-    src = ('<p class="muted simx-src">Simulyatsiyalar: <a href="https://phet.colorado.edu" target="_blank" rel="noopener"><span lang="en">PhET Interactive Simulations, University of Colorado Boulder</span></a> — '
-           '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a> litsenziyasi asosida, o‘zgartirilmasdan joylangan. '
-           + ('Animatsiyalar: © <span lang="en">Vladimír Vaščák</span>, <a href="https://www.vascak.cz/physicsanimations.php?l=uz" target="_blank" rel="noopener">vascak.cz</a>. ' if links else '')
-           + 'Simulyatsiyalar internet orqali yuklanadi; darslikning qolgan qismi internetsiz ham ishlaydi.</p>')
-    return (f'<div class="sim3d simx" id="simx-{uid}"><h3>{c["title"]}</h3><p>{c["text"]}</p>{tabs}{stage}{bar}{descs}{guide}{tasks}{links}{src}</div>')
-
-
 def tn_chips(tns):
     return "".join(f'<span class="chip g" title="{TN_TEXT[t]}">{t}</span>' for t in tns)
 
@@ -292,12 +232,10 @@ def lecture_page(L):
     S.append(sec("misol", 4, "Ishlangan misollar", exh + '<div class="callout info"><b>Mustaqil tekshiring</b>Avval yechimni ochmasdan o‘zingiz yeching. So‘ng javobni interaktiv model yoki kalkulyator bilan qayta hisoblang, birliklar (SI) va kattalik tartibini tekshiring.</div>'))
     simh = "".join(f'{"<h3>" + SIMNAME[s] + "</h3>" if len(sims) > 1 else ""}{sim_block(s, f"m{n}{k}")}' for k, s in enumerate(sims))
     phet = ""
-    cx = SIMX.get(n, {})
-    shown = {s["id"] for s in cx.get("sims", [])} | set(cx.get("hide", []))  # sahifaga joylangan (yoki yangisi bilan almashtirilgan) simulyatsiyalar ro'yxatda takrorlanmaydi
-    rest = [(name, slug) for name, slug in L.get("phet", []) if slug not in shown]
+    rest = L.get("phet", [])
     if rest:
         phet = '<h3>Qo‘shimcha virtual laboratoriya (PhET, Kolorado universiteti)</h3>' + ul([f'<a href="https://phet.colorado.edu/en/simulations/{slug}" target="_blank" rel="noopener"><span lang="en">{name}</span></a>' + (PHET_JAVA_NOTE if slug in PHET_JAVA else '') for name, slug in rest])
-    S.append(sec("model", 5, "Interaktiv model" + (f": {SIMNAME[sims[0]]}" if len(sims) == 1 else "lar"), f'{simh}{sim3d_block(L)}<h3>Model bilan topshiriqlar</h3>{ul(L["simtask"], True)}<p class="muted" style="font-size:.85rem">Modellar o‘quv maqsadida soddalashtirilgan (havo qarshiligi, issiqlik yo‘qotishlari va asbob xatoliklari hisobga olinmagan bo‘lishi mumkin). Ularni tajriba natijalari va nazariya bilan solishtiring.</p>{simx_block(L)}{phet}'))
+    S.append(sec("model", 5, "Interaktiv model" + (f": {SIMNAME[sims[0]]}" if len(sims) == 1 else "lar"), f'{simh}{sim3d_block(L)}<h3>Model bilan topshiriqlar</h3>{ul(L["simtask"], True)}<p class="muted" style="font-size:.85rem">Modellar o‘quv maqsadida soddalashtirilgan (havo qarshiligi, issiqlik yo‘qotishlari va asbob xatoliklari hisobga olinmagan bo‘lishi mumkin). Ularni tajriba natijalari va nazariya bilan solishtiring.</p>{phet}'))
     S.append(sec("si", 6, "Sun’iy intellekt bilan ishlash topshirig‘i", f'<div class="callout ai"><b>Qoidalar</b>SI — tekshirilishi shart bo‘lgan yordamchi. Har bir formula va son darslik yoki mustaqil hisob bilan solishtiriladi. Baholanadigan ishda SI dan qanday foydalanilgani (prompt va tekshiruv) ilova qilinadi.</div>{prompt(f"ai-{n}", L["ai"])}<h3>Javobni tekshirish ro‘yxati</h3>{ul(["Birliklar va o‘lchamlilik to‘g‘rimi (SI)?", "Limit holatlar mantiqiymi (masalan, \\(m\\to0\\), \\(t\\to\\infty\\), \\(\\alpha\\to0\\))?", "Sonlar darslikdagi ishlangan misol bilan mos keladimi?", "Manba ko‘rsatilmagan qiymatlar “taxmin” deb belgilanganmi?"])}'))
     S.append(sec("xatolar", 7, "Tipik xato tushunchalar", table(["Noto‘g‘ri tasavvur", "To‘g‘ri tushuncha"], L["mistakes"])))
     S.append(sec("test", 8, f"Nazorat testi ({len(L['quiz'])} savol, o‘z-o‘zini tekshirish)", quiz(shuffled_quiz(L["quiz"], 1000 + n), f"m{n}") + '<p class="muted" style="font-size:.85rem;margin-top:.6rem">Bu test o‘z-o‘zini tekshirish uchun; rasmiy oraliq nazorat HEMIS’da o‘tkaziladi.</p>'))
@@ -724,11 +662,6 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2–M27 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert not SIMX, f"PhET simulyatsiya bloklari qolmasligi kerak: {sorted(SIMX)}"
-    for k, c in SIMX.items():
-        assert c["sims"] and c["steps"] and c["tasks"], k
-        for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"
     for L in LECT:
         for s in sims_of(L): assert s in SIMNAME, s
         lecture_page(L)
