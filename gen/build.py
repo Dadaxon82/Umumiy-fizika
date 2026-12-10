@@ -124,7 +124,7 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -463,6 +463,11 @@ def sims_page():
            'qiya tekislik (og‘irlik kuchining tashkil etuvchilari, tg α &gt; μ sharti, a = g(sin α − μ cos α)) va muz ustida bir-birini itaruvchi ikki konkichi (F₁₂ = −F₂₁, p₁ + p₂ = 0).</p>'
            '<div class="actions"><a class="primary" href="nyuton-modellari.html" target="_blank" rel="noopener">▶ Nyuton qonunlari modelini ochish</a>'
            '<a class="secondary" href="lecture3.html#model">M3 · Moddiy nuqta dinamikasi</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Elastiklik kuchi va butun olam tortishish qonuni — 3D model</h3>'
+           '<p class="muted">To‘rt sahna: prujina (Guk qonuni, parallel va ketma-ket ulash, deformatsiya energiyasi, o‘lchovlar jadvali), liftdagi vazn (P = m(g + a), o‘ta yuklanish va vaznsizlik), '
+           'ikki shar orasidagi gravitatsion kuch (F = Gm₁m₂/r²) va sun’iy yo‘ldosh orbitasi (birinchi va ikkinchi kosmik tezlik).</p>'
+           '<div class="actions"><a class="primary" href="kuchlar-modellari.html" target="_blank" rel="noopener">▶ Kuchlar modelini ochish</a>'
+           '<a class="secondary" href="lecture4.html#model">M4 · Tabiatdagi kuchlar</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -650,8 +655,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2 va M3 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert sorted(SIMX) == list(range(4, 28)), f"simulyatsiya bloklari 4..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2–M4 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert sorted(SIMX) == list(range(5, 28)), f"simulyatsiya bloklari 5..27 ma'ruzalar uchun: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"
