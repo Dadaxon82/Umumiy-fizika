@@ -45,47 +45,7 @@ SIMX = {}
 
 # SIMX[6] yo‘q: M6 da PhET o‘rniga o‘z 3D modeli — aylanma-modellari.html (gen/lec_mex.py dagi sim3d)
 
-SIMX[7] = dict(
-    title="Virtual laboratoriya: mayatniklar, tebranish energiyasi va to‘lqinlar",
-    text="Matematik mayatnik davrini uzunlik, massa, erkin tushish tezlanishi va amplitudaga bog‘liq holda o‘lchang; tebranish energiyasi va so‘nishni kuzating. "
-         "Qo‘shimcha simulyatsiyalarda prujinali tebrangich va arqondagi ko‘ndalang to‘lqinlarni o‘rganing.",
-    sims=[
-        P("pendulum-lab", "Matematik mayatnik", "Pendulum Lab", q="initialScreen=3", desc=
-          "Uch ekran: «Kirish», «Energiya», «Laboratoriya». Uzunlik, massa, erkin tushish tezlanishi (Yer, Oy, Yupiter, noma’lum sayyora) va ishqalanishni o‘zgartirib, "
-          "tebranish davrini o‘lchang; chizg‘ich, sekundomer, davr hisoblagichi, tezlik va tezlanish vektorlari, energiya grafigi mavjud."),
-        P("masses-and-springs", "Prujinali tebrangich", "Masses and Springs", desc=
-          "Prujinalarga turli massali yuklarni osib, tebranish davri, muvozanat holati, energiya va so‘nishni o‘rganing."),
-        P("wave-on-a-string", "Arqondagi to‘lqin", "Wave on a String", desc=
-          "Arqonda impuls yoki davriy to‘lqin hosil qiling; amplituda, chastota, so‘nish va taranglikni o‘zgartiring, mahkamlangan va erkin uchdan qaytishni kuzating."),
-    ],
-    steps=[
-        "«Laboratoriya» ekranida mayatnik uzunligi nol butun yetmish metr, massasi bir kilogramm, erkin tushish tezlanishi Yerdagidek. Yukni sichqoncha bilan taxminan o‘n gradusga og‘dirib, qo‘yib yuboring.",
-        "Chap pastdagi «Hisoblagich» belgisini yoqing va uning tugmasini bosing: u bitta to‘liq tebranish davrini o‘lchaydi. "
-        "Taxminan bir butun oltmish sakkiz sekund chiqadi — bu ikki pi ko‘paytirilgan uzunlikning g ga nisbatidan olingan kvadrat ildizga teng.",
-        "Massani nol butun uch kilogrammga o‘zgartirib, davrni qayta o‘lchang: davr deyarli o‘zgarmaydi. Endi uzunlikni bir metrga oshiring: davr taxminan ikki sekund bo‘ladi. "
-        "Matematik mayatnik davri massaga bog‘liq emas va uzunlikning kvadrat ildiziga proporsional.",
-        "Erkin tushish tezlanishi ro‘yxatidan «Oy» ni tanlang: davr taxminan ikki yarim marta ortadi. Yupiterda esa davr kamayadi.",
-        "Yuqori chapdagi «Tezlik vektori» va «Tezlanish vektori» ni yoqing: muvozanat holatidan o‘tishda tezlik eng katta, chetki nuqtalarda nolga teng. "
-        "So‘ng «Energiya grafigi» ni oching: kinetik va potensial energiya bir-biriga aylanadi, ularning yig‘indisi o‘zgarmaydi.",
-        "Ishqalanish slayderini biroz o‘ngga suring: tebranish so‘na boshlaydi va mexanik energiya asta-sekin issiqlikka aylanadi. "
-        "So‘ng ishqalanishni o‘chirib, og‘ish burchagini oltmish gradusga oshiring: davr taxminan yetti foizga ortadi — davr formulasi faqat kichik burchaklarda aniq.",
-    ],
-    tasks=[
-        r"Uzunlikni 0,2–1,0 m oralig‘ida besh xil qiymatga o‘zgartirib, har birida davrni «Hisoblagich» bilan o‘lchang. \(T^2(l)\) grafigini chizing va uning qiyaligidan \(g=4\pi^2l/T^2\) ni toping.",
-        r"Erkin tushish tezlanishi ro‘yxatidan noma’lum sayyorani tanlang (bunda \(g\) ko‘rsatilmaydi) va mayatnik yordamida shu sayyoradagi \(g\) ni aniqlang; o‘lchash xatoligini baholang.",
-        r"Amplitudani 10°, 30°, 50°, 70° qilib davrni o‘lchang va natijani \(T\approx T_0\left(1+\theta_0^2/16\right)\) tuzatmasi bilan solishtiring (\(\theta_0\) — radianlarda).",
-        r"«Prujinali tebrangich» simulyatsiyasida turli massali yuklar uchun 10 ta tebranish vaqtini sekundomer bilan o‘lchang, \(T^2(m)\) grafigini chizing va \(T=2\pi\sqrt{m/k}\) dan prujina bikirligini toping.",
-        r"«Arqondagi to‘lqin» simulyatsiyasida davriy tebranish rejimida chastotani o‘zgartirib, to‘lqin uzunligini chizg‘ich bilan o‘lchang va to‘lqin tezligi \(v=\lambda\nu\) o‘zgarmasligini tekshiring. Uchini mahkamlab, turg‘un to‘lqin hosil qiling va tugunlar orasidagi masofa \(\lambda/2\) ekanini ko‘rsating.",
-        r"Vaščák «Majburiy tebranishlar» va «Rezonans» animatsiyalarida majburlovchi kuch chastotasi xususiy chastotaga yaqinlashganda amplituda qanday o‘zgarishini kuzating; so‘nish ortganda rezonans egri chizig‘i qanday o‘zgaradi?",
-    ],
-    links=[
-        V("kv_tlumene_kmitani", "So‘nuvchi tebranishlar", "Qarshilik kuchi ortganda amplitudaning eksponensial kamayishi."),
-        V("kv_nucene_kmitani", "Majburiy tebranishlar", "Davriy tashqi kuch ta’siridagi tebranishlar."),
-        V("kv_rezonance", "Rezonans", "Majburlovchi chastota xususiy chastotaga tenglashganda amplitudaning keskin ortishi."),
-        V("kv_doppler", "Doppler effekti", "Manba yoki kuzatuvchi harakatlanganda qabul qilinadigan chastotaning o‘zgarishi."),
-        V("kv_zvuk", "Tovush to‘lqinlari", "Havodagi bo‘ylama to‘lqin: zichlanish va siyraklanish."),
-    ],
-)
+# SIMX[7] yo‘q: M7 da PhET o‘rniga o‘z 3D modeli — tebranish-modellari.html (gen/lec_mex.py dagi sim3d)
 
 # ============================ II. MOLEKULYAR FIZIKA VA TERMODINAMIKA ============================
 SIMX[8] = dict(
