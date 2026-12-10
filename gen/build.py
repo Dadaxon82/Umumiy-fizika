@@ -395,7 +395,7 @@ def sims_page():
     groups = [("Mexanika", ["vernier", "kinem", "projectile", "newton", "spring", "beam", "collision", "rotation", "oscill"]), ("Molekulyar fizika va termodinamika", ["maxwell", "gas", "calorimeter", "capillary", "archimedes"]), ("Elektr va magnetizm", ["coulomb", "capacitor", "circuit", "kirchhoff", "wheatstone", "vacdiode", "bfield", "induction", "rlc", "ac"]), ("Optika", ["young", "grating", "malus", "lens", "snell", "planck", "photo", "photometry"]), ("Atom va yadro fizikasi", ["bohr", "franck", "decay", "binding"])]
     S, toc = [], []
     for k, (g, keys) in enumerate(groups, 1):
-        cards = "".join(f'<div class="card"><span class="badge">model</span><h3>{SIMNAME[s]}</h3><p class="sim-links">{"".join(f'<a class="sim-link {c}" href="{h}" title="{tip} — modelni ochish" aria-label="{tip} — modelni ochish"><span>{t}</span><i aria-hidden="true">→</i></a>' for h, t, tip, c in used.get(s, []))}</p></div>' for s in keys)
+        cards = "".join(f'<div class="card"><span class="badge">model</span><h3>{SIMNAME[s]}</h3><p class="sim-links">{"".join(f'<a class="sim-link {c}" href="{h}" title="{tip} — modelni ochish" aria-label="{t} — {tip} — modelni ochish"><span>{t}</span><i aria-hidden="true">→</i></a>' for h, t, tip, c in used.get(s, []))}</p></div>' for s in keys)
         S.append(sec(f"g{k}", k, g, f'<div class="grid grid-3">{cards}</div>'))
         toc.append((f"g{k}", g))
     y3 = ('<div class="card"><span class="badge">3D · WebGL</span><h3>Koinot tuzilishi va masshtablari — 3D ilmiy model</h3>'

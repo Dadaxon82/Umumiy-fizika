@@ -153,7 +153,7 @@ def prompt(pid, text):
 
 
 def code(pid, text):
-    return f'<div class="prompt-box"><button class="secondary copy" type="button" data-copy="{pid}">Nusxalash</button><pre class="code" id="{pid}">{esc(text)}</pre></div>'
+    return f'<div class="prompt-box"><button class="secondary copy" type="button" data-copy="{pid}">Nusxalash</button><pre class="code" id="{pid}" tabindex="0" role="region" aria-label="Python kodi">{esc(text)}</pre></div>'
 
 
 def ul(items, ordered=False):

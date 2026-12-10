@@ -30,7 +30,7 @@ $$\alpha=\frac{\Delta l}{l_0\,\Delta t}$$
 <section class="doc-sec" id="hisob"><h2><span class="num">6</span>Natijalarni hisoblaş va xatolikni baholaş</h2><p>Mis nayça: \(l_0=600\pm1\) mm. \(\Delta l(\Delta t)\) nuqtalariga töğri çiziq ötkazamiz: qiyalik \(0{,}01025\) mm/K.</p>
 $$\alpha=\frac{1}{l_0}\frac{d(\Delta l)}{dt}=\frac{0{,}01025}{600}=1{,}71\cdot10^{-5}\ \text{K}^{-1}$$
 <p>Indikator (\(\pm0{,}01\) mm) va termometr (\(\pm0{,}5\) °C) xatoliklari tufayli qiyalik xatoligi \(\approx2\,\%\): \(\alpha=(1{,}71\pm0{,}04)\cdot10^{-5}\) K⁻¹ — mis uçun jadval qiymati \(1{,}7\cdot10^{-5}\) K⁻¹. Sovitişda nuqtalar takrorlanadi — deformatsiya elastik.</p></section>
-<section class="doc-sec" id="kod"><h2><span class="num">7</span>Kompyuterda işlov beriş (Python)</h2><p class="muted">Kodni Google Colab yoki Jupyter’da işga tuşiring, namunaviy sonlar örniga öz ölçovlaringizni kiriting va natijani qölda hisob bilan soliştiring.</p><div class="prompt-box"><button class="secondary copy" type="button" data-copy="code-18">Nusxalaş</button><pre class="code" id="code-18">import numpy as np
+<section class="doc-sec" id="kod"><h2><span class="num">7</span>Kompyuterda işlov beriş (Python)</h2><p class="muted">Kodni Google Colab yoki Jupyter’da işga tuşiring, namunaviy sonlar örniga öz ölçovlaringizni kiriting va natijani qölda hisob bilan soliştiring.</p><div class="prompt-box"><button class="secondary copy" type="button" data-copy="code-18">Nusxalaş</button><pre class="code" id="code-18" tabindex="0" role="region" aria-label="Python kodi">import numpy as np
 l0 = 600.0                                     # mm
 t  = np.array([20.0, 40.0, 60.0, 80.0, 98.0])  # °C
 dl = np.array([0.00, 0.20, 0.41, 0.61, 0.80])  # mm
