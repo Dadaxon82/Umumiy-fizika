@@ -55,8 +55,17 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 PREFIX = "/Umumiy-fizika/"
 
 
+class QuietServer(http.server.ThreadingHTTPServer):
+    daemon_threads = True
+
+    def handle_error(self, request, client_address):
+        if isinstance(sys.exc_info()[1], ConnectionError):
+            return  # brauzer sahifa yopilganda so‘rovni uzdi — bu server xatosi emas
+        super().handle_error(request, client_address)
+
+
 def serve(root):
-    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+    srv = QuietServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, f"http://127.0.0.1:{srv.server_port}{PREFIX}"
 
