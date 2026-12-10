@@ -24,11 +24,11 @@ T = {
   ({"mu": 0}, "Ishqalanishni yo‘qotsak, tezlanish g ko‘paytirilgan sinus alfaga teng bo‘ladi: taxminan to‘rt butun to‘qqiz o‘ndan metr sekund kvadrat."),
   ({"mu": .3, "m": 4}, "Massani to‘rt marta oshirdik, lekin tezlanish o‘zgarmadi: og‘irlik ham, ishqalanish ham massaga proporsional.")],
  "spring": [
-  ({"F": 100, "L0": 1.5, "d": .5, "mat": "#0"}, "Po‘lat simga yuz nyuton kuch qo‘yildi. Grafikda uzayish kuchga to‘g‘ri proporsional — bu Guk qonuni."),
+  ({"F": 10, "L0": 1.5, "d": .5, "mat": "#0"}, "Po‘lat simga o‘n nyuton kuch qo‘yildi. Grafikda uzayish kuchga to‘g‘ri proporsional — bu Guk qonuni."),
   ({"d": 1}, "Sim diametrini ikki marta oshirsak, kesim yuzasi to‘rt marta ortadi va uzayish to‘rt marta kamayadi."),
   ({"d": .5, "mat": "#2"}, "Alyuminiyning Yung moduli po‘latnikidan qariyb uch marta kichik, shuning uchun bir xil kuchda u uch marta ko‘p uzayadi.")],
  "beam": [
-  ({"F": 10, "l": .6, "b": 15, "hh": 3, "mat": "#0"}, "Ikki tayanchga qo‘yilgan po‘lat sterjen o‘rtasiga o‘n nyuton yuk osildi. Egilish strelasi millimetrning bir necha o‘ndan bir qismiga teng."),
+  ({"F": 10, "l": .6, "b": 15, "hh": 3, "mat": "#0"}, "Ikki tayanchga qo‘yilgan po‘lat sterjen o‘rtasiga o‘n nyuton yuk osildi. Egilish strelasi taxminan olti butun o‘ndan yetti millimetr."),
   ({"hh": 6}, "Qalinlikni ikki marta oshiramiz. Egilish sakkiz marta kamaydi, chunki inersiya momenti qalinlik kubiga proporsional."),
   ({"hh": 3, "l": 1}, "Tayanchlar orasini oshirsak, egilish masofaning kubiga proporsional ravishda keskin ortadi."),
   ({"l": .6, "mat": "#3"}, "Alyuminiy sterjen po‘latnikiga qaraganda qariyb uch marta ko‘p egiladi. Laboratoriyada aynan shu bog‘lanishdan Yung moduli topiladi.")],
@@ -59,7 +59,7 @@ T = {
   ({"mat": "#3"}, "Qo‘rg‘oshinning solishtirma issiqlik sig‘imi ancha kichik, shuning uchun suv deyarli isimaydi."),
   ({"mat": "#4", "m2": 200, "t2": 60}, "Ikki xil temperaturadagi suvni aralashtiramiz: muvozanat temperaturasi massalar bo‘yicha o‘rtacha qiymatga yaqin, kalorimetr uni biroz pasaytiradi.")],
  "capillary": [
-  ({"liq": "#0", "r": .5}, "Suv shishani ho‘llaydi, shuning uchun kapillyarda yuqoriga ko‘tariladi. Yarim millimetrli naychada ko‘tarilish taxminan uch santimetr."),
+  ({"liq": "#0", "r": .5}, "Suv shishani ho‘llaydi, shuning uchun kapillyarda yuqoriga ko‘tariladi. Radiusi yarim millimetr bo‘lgan naychada ko‘tarilish taxminan uch santimetr."),
   ({"r": .1}, "Radiusni besh marta kamaytirsak, ko‘tarilish balandligi besh marta ortadi: balandlik radiusga teskari proporsional."),
   ({"liq": "#3", "r": .5}, "Simob shishani ho‘llamaydi: menisk qavariq va simob naychada pastga tushadi.")],
  "archimedes": [
@@ -88,7 +88,7 @@ T = {
   ({"l1": 54.5}, "Sirpang‘ichni ellik to‘rt butun o‘ndan besh santimetrga suramiz. Galvanometr toki nolga yaqin — ko‘prik muvozanatda. Endi noma’lum qarshilik reoxord yelkalari nisbatidan topiladi."),
   ({"Rx": 300}, "Noma’lum qarshilik o‘zgarsa, muvozanat buziladi. O‘lchash aniqligi eng yuqori bo‘lishi uchun muvozanat reoxord o‘rtasiga yaqin bo‘lgani ma’qul.")],
  "vacdiode": [
-  ({"U": 40, "T": 2300}, "Vakuum diodning volt-amper xarakteristikasi. Kichik kuchlanishlarda tok kuchlanishning uch ikkinchi darajasiga proporsional ortadi."),
+  ({"U": 20, "T": 2300}, "Vakuum diodning volt-amper xarakteristikasi. Kichik kuchlanishlarda tok kuchlanishning uch ikkinchi darajasiga proporsional ortadi."),
   ({"U": 180}, "Katta kuchlanishda tok to‘yinadi: katoddan chiqqan barcha elektronlar anodga yetib boradi."),
   ({"T": 2500}, "Katod temperaturasini oshirsak, termoelektron emissiya keskin kuchayadi va to‘yinish toki bir necha marta ortadi.")],
  "bfield": [
@@ -105,7 +105,7 @@ T = {
   ({"R": 2, "C": 2}, "Sig‘imni yuz marta oshirsak, xususiy chastota o‘n marta kamayadi.")],
  "ac": [
   ({"f": 50, "R": 40, "L": 200, "C": 100, "U": 220}, "Ellik gersli tarmoqqa ulangan ketma-ket zanjir. Induktiv qarshilik sig‘im qarshiligidan katta, shuning uchun tok kuchlanishdan orqada qoladi."),
-  ({"f": 36}, "Chastotani o‘ttiz olti gersga tushiramiz: induktiv va sig‘im qarshiliklar tenglashdi. Bu kuchlanishlar rezonansi — tok maksimal, faza siljishi nol."),
+  ({"f": 36}, "Chastotani o‘ttiz olti gersga tushiramiz: induktiv va sig‘im qarshiliklar deyarli tenglashdi. Bu kuchlanishlar rezonansi — tok maksimal, faza siljishi deyarli nol."),
   ({"f": 50, "C": 20}, "Sig‘imni kamaytirsak, sig‘im qarshiligi ortadi va tok kuchlanishdan oldinga o‘tadi. Quvvat koeffitsiyenti kamayadi.")],
  "young": [
   ({"lam": 600, "d": .5, "L": 1, "b": .05}, "Ikki tirqishdan o‘tgan yorug‘lik ekranda yorug‘ va qorong‘i polosalar hosil qiladi. Polosalar kengligi bir butun o‘ndan ikki millimetr."),
@@ -118,7 +118,7 @@ T = {
  "malus": [
   ({"phi": 0, "n": 1.5, "th": 30}, "Qutblagich va analizator parallel: yorug‘lik to‘liq o‘tadi."),
   ({"phi": 60}, "Oltmish gradusda intensivlik to‘rt marta kamaydi, chunki kosinus kvadrati to‘rtdan biriga teng. Bu Malyus qonuni."),
-  ({"phi": 90, "th": 56.3}, "Analizator perpendikulyar — yorug‘lik o‘tmaydi. O‘ng grafikda tushish burchagi Bryuster burchagiga teng bo‘lganda parallel tashkil etuvchi qaytmaydi, qaytgan nur to‘liq qutblanadi.")],
+  ({"phi": 90, "th": 56}, "Analizator perpendikulyar — yorug‘lik o‘tmaydi. O‘ng grafikda tushish burchagi Bryuster burchagiga teng bo‘lganda parallel tashkil etuvchi qaytmaydi, qaytgan nur to‘liq qutblanadi.")],
  "lens": [
   ({"f": 15, "d": 40, "hb": 3}, "Yig‘uvchi linza, buyum ikki fokus masofasidan uzoqda. Tasvir haqiqiy, teskari va kichiklashgan."),
   ({"d": 22}, "Buyumni fokus va ikki fokus oralig‘iga keltirdik: tasvir kattalashdi va uzoqlashdi. Proyektor shu tamoyilda ishlaydi."),
@@ -135,7 +135,7 @@ T = {
  "photo": [
   ({"lam": 400, "met": "#1", "Ip": 70, "U": 1}, "Kaliy katodni binafsha yorug‘lik bilan yoritamiz. Foton energiyasi chiqish ishidan katta — fotoeffekt kuzatiladi."),
   ({"Ip": 30}, "Intensivlikni kamaytirsak, to‘yinish toki kamayadi, ammo tormozlovchi kuchlanish o‘zgarmaydi: elektronlar energiyasi yorug‘lik chastotasiga bog‘liq."),
-  ({"Ip": 70, "lam": 650}, "Qizil yorug‘likda foton energiyasi chiqish ishidan kichik — intensivlik qanchalik katta bo‘lmasin, fotoeffekt yo‘q. Bu qizil chegara."),
+  ({"Ip": 70, "lam": 650}, "Qizil yorug‘likda foton energiyasi chiqish ishidan kichik — intensivlik qanchalik katta bo‘lmasin, fotoeffekt yo‘q. Kaliy uchun qizil chegara taxminan besh yuz qirq nanometr."),
   ({"lam": 300, "U": -1.5}, "Ultrabinafsha nurda fotoelektronlar energiyasi katta; tormozlovchi kuchlanish orqali uni o‘lchash mumkin.")],
  "photometry": [
   ({"I1": 100, "I2": 25, "x": 1, "al": 0}, "Fotometr ekrani ikki manba o‘rtasida. Birinchi manba to‘rt marta kuchli, shuning uchun ekranning chap tomoni yorug‘roq."),

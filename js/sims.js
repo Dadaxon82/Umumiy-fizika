@@ -4,7 +4,7 @@
    Modellar o'quv maqsadida soddalashtirilgan; barcha kattaliklar SI birliklarida hisoblanadi. */
 (() => {
   'use strict';
-  const g0 = 9.81, kB = 1.380649e-23, Rg = 8.314, hP = 6.62607015e-34, c0 = 2.99792458e8, qe = 1.602176634e-19, kC = 8.988e9, mu0 = 4e-7 * Math.PI, sSB = 5.670e-8, NA = 6.02214076e23;
+  const g0 = 9.81, kB = 1.380649e-23, Rg = 8.314462618, hP = 6.62607015e-34, c0 = 2.99792458e8, qe = 1.602176634e-19, kC = 8.988e9, mu0 = 4e-7 * Math.PI, sSB = 5.670374419e-8, NA = 6.02214076e23;
   const deg = Math.PI / 180;
   const A = s => (window.YAF_ALIF ? window.YAF_ALIF.A(s) : String(s));
   const C = { cyan: '#22d3ee', green: '#34d399', amber: '#fbbf24', rose: '#fb7185', violet: '#a78bfa', blue: '#60a5fa', grid: '#1e2c44', axis: '#64748b', text: '#cbd5e1' };
@@ -124,7 +124,7 @@
       const rd = Math.round(P.L / dl) * dl, N = Math.floor(rd + 1e-9), k = Math.round((rd - N) / dl);
       const x0 = Math.max(0, P.L - 6), span = 34, s = (w - 40) / span, X = v => 20 + (v - x0) * s, yM = h * .45;
       rect(c, 10, yM - 78, w - 20, 78, '#16233a'); rect(c, X(P.L) - 6, yM + 2, (n * dv) * s + 12, 64, '#0f3b4a');
-      label(c, 'Asosiy shkala (mm)', 16, yM - 62, '#94a3b8', 'left', 11); label(c, 'Nonius', X(P.L) - 2, yM + 78, C.cyan, 'left', 11);
+      label(c, 'Asosiy shkala (bo‘limlar — mm, raqamlar — sm)', 16, yM - 62, '#94a3b8', 'left', 11); label(c, 'Nonius', X(P.L) - 2, yM + 78, C.cyan, 'left', 11);
       for (let m = Math.ceil(x0); m <= x0 + span; m++) {
         const L = m % 10 === 0 ? 34 : m % 5 === 0 ? 24 : 15;
         line(c, X(m), yM, X(m), yM - L, m === N + k ? C.amber : '#e2e8f0', m === N + k ? 2.4 : 1.2);
@@ -349,7 +349,7 @@
       c.strokeStyle = '#e2e8f0'; c.lineWidth = 6; c.beginPath();
       lin(0, 1, 60).forEach((u, i) => { const xx = u <= .5 ? u : 1 - u, yv = xx * (3 - 4 * xx * xx) / 1; const Y = y0 + amp * yv; const X = x1 + u * (x2 - x1); i ? c.lineTo(X, Y) : c.moveTo(X, Y); }); c.stroke();
       [x1, x2].forEach(xx => { c.fillStyle = '#64748b'; c.beginPath(); c.moveTo(xx, y0 + 4); c.lineTo(xx - 12, y0 + 26); c.lineTo(xx + 12, y0 + 26); c.closePath(); c.fill(); });
-      const xm = (x1 + x2) / 2; arrow(c, xm, y0 + amp - 60, xm, y0 + amp - 6, C.amber); label(c, `F = ${P.F} N`, xm + 8, y0 + amp - 44, C.amber);
+      const xm = (x1 + x2) / 2; arrow(c, xm, y0 + amp - 60, xm, y0 + amp - 6, C.amber); label(c, `F = ${String(P.F).replace('.', ',')} N`, xm + 8, y0 + amp - 44, C.amber);
       line(c, xm + 30, y0, xm + 70, y0, '#64748b', 1, [4, 3]); line(c, xm + 30, y0 + amp, xm + 70, y0 + amp, C.green, 1.5); label(c, `f = ${dc((f * 1e3), 3)} mm`, xm + 74, y0 + amp / 2 + 4, C.green);
       label(c, 'Egilish ko‘rinishi kattalashtirilgan', x1, h - 14, '#64748b', 'left', 11);
       plot(c, [w * .52, 0, w * .48, h], { xr: [0, 50], yr: [0, Math.max(50 * P.l ** 3 / (48 * E * I) * 1e3 * 1.1, .01)], xl: 'F, N', yl: 'f, mm', series: [{ pts: Fs.map(F => [F, F * P.l ** 3 / (48 * E * I) * 1e3]), c: C.cyan, w: 2.5 }], marks: [{ x: P.F, y: f * 1e3, c: C.amber }] });
@@ -369,7 +369,7 @@
     ],
     draw(cv, P, dt) {
       const { c, w, h } = ctx2d(cv), M = P.m1 + P.m2, p = P.m1 * P.v1 + P.m2 * P.v2;
-      const u1 = (p - P.m2 * P.k * (P.v1 - P.v2)) / M, u2 = (p + P.m1 * P.k * (P.v1 - P.v2)) / M;
+      const app = P.v1 > P.v2, u1 = app ? (p - P.m2 * P.k * (P.v1 - P.v2)) / M : P.v1, u2 = app ? (p + P.m1 * P.k * (P.v1 - P.v2)) / M : P.v2;
       const K0 = (P.m1 * P.v1 ** 2 + P.m2 * P.v2 ** 2) / 2, K1 = (P.m1 * u1 ** 2 + P.m2 * u2 ** 2) / 2;
       const b1 = .25 + .2 * Math.cbrt(P.m1), b2 = .25 + .2 * Math.cbrt(P.m2), key = [P.m1, P.m2, P.v1, P.v2, P.k].join();
       const s0 = st(cv, () => ({}));
@@ -501,7 +501,7 @@
     params: [
       { k: 'm1', l: 'Kalorimetrdagi suv massasi m₁, g', min: 50, max: 500, step: 5, v: 200 },
       { k: 't1', l: 'Suvning boshlang‘ich temperaturasi t₁, °C', min: 0, max: 60, step: .5, v: 20 },
-      { k: 'mat', l: 'Tushirilgan jism', type: 'sel', opts: ['Alyuminiy (c = 900)', 'Temir (c = 460)', 'Mis (c = 385)', 'Qo‘rg‘oshin (c = 130)', 'Issiq suv (c = 4186)'], v: 'Alyuminiy (c = 900)' },
+      { k: 'mat', l: 'Tushirilgan jism', type: 'sel', opts: ['Alyuminiy (c = 900 J/(kg·K))', 'Temir (c = 460 J/(kg·K))', 'Mis (c = 385 J/(kg·K))', 'Qo‘rg‘oshin (c = 130 J/(kg·K))', 'Issiq suv (c = 4186 J/(kg·K))'], v: 'Alyuminiy (c = 900 J/(kg·K))' },
       { k: 'm2', l: 'Jism massasi m₂, g', min: 20, max: 500, step: 5, v: 100 },
       { k: 't2', l: 'Jismning temperaturasi t₂, °C', min: 20, max: 100, step: .5, v: 100 },
       { k: 'Ck', l: 'Kalorimetrning issiqlik sig‘imi C_k, J/K', min: 0, max: 200, step: 5, v: 40 }
@@ -535,7 +535,7 @@
       const rs = lin(.1, 2, 100);
       plot(c, [w * .46, 0, w * .54, h], { xr: [.1, 2], yr: Math.cos(th * deg) > 0 ? [0, 2 * sg * Math.cos(th * deg) / (rho * g0 * 1e-4) * 1e3 * 1.05] : [2 * sg * Math.cos(th * deg) / (rho * g0 * 1e-4) * 1e3 * 1.05, 1], xl: 'r, mm', yl: 'h, mm', series: [{ pts: rs.map(x => [x, 2 * sg * Math.cos(th * deg) / (rho * g0 * x * 1e-3) * 1e3]), c: C.cyan, w: 2.5 }], marks: [{ x: P.r, y: hc * 1e3, c: C.amber }] });
       const mDrop = Math.PI * P.d * 1e-3 * sg / g0;
-      return { 'Ko‘tarilish balandligi h, mm': fx(hc * 1e3, 2), 'Laplas bosimi Δp = 2σ/r, Pa': fx(2 * sg / r, 0), 'Tomchi massasi m = πdσ/g, mg': fx(mDrop * 1e6, 1), 'Ho‘llash': th < 90 ? A('ho‘llaydi (botiq menisk)') : A('ho‘llamaydi (qavariq menisk)') };
+      return { 'Ko‘tarilish balandligi h, mm': fx(hc * 1e3, 2), 'Laplas bosimi Δp = 2σ|cos θ|/r, Pa': fx(2 * sg * Math.abs(Math.cos(th * deg)) / r, 0), 'Tomchi massasi m = πdσ/g, mg': fx(mDrop * 1e6, 1), 'Ho‘llash': th < 90 ? A('ho‘llaydi (botiq menisk)') : A('ho‘llamaydi (qavariq menisk)') };
     }
   };
 
@@ -543,9 +543,9 @@
   S.archimedes = {
     title: 'Gidrostatik tortish usuli', stat: 'F_A = ρ_s gV',
     params: [
-      { k: 'body', l: 'Jism materiali', type: 'sel', opts: ['Alyuminiy (ρ = 2700)', 'Shisha (ρ = 2500)', 'Temir (ρ = 7870)', 'Mis (ρ = 8960)', 'Qo‘rg‘oshin (ρ = 11340)'], v: 'Alyuminiy (ρ = 2700)' },
+      { k: 'body', l: 'Jism materiali', type: 'sel', opts: ['Alyuminiy (ρ = 2700 kg/m³)', 'Shisha (ρ = 2500 kg/m³)', 'Temir (ρ = 7870 kg/m³)', 'Mis (ρ = 8960 kg/m³)', 'Qo‘rg‘oshin (ρ = 11340 kg/m³)'], v: 'Alyuminiy (ρ = 2700 kg/m³)' },
       { k: 'V', l: 'Jism hajmi V, sm³', min: 5, max: 100, step: 1, v: 40 },
-      { k: 'liq', l: 'Suyuqlik', type: 'sel', opts: ['Suv (ρ = 1000)', 'Kerosin (ρ = 800)', 'Sho‘r suv (ρ = 1030)', 'Glitserin (ρ = 1260)'], v: 'Suv (ρ = 1000)' },
+      { k: 'liq', l: 'Suyuqlik', type: 'sel', opts: ['Suv (ρ = 1000 kg/m³)', 'Kerosin (ρ = 800 kg/m³)', 'Sho‘r suv (ρ = 1030 kg/m³)', 'Glitserin (ρ = 1260 kg/m³)'], v: 'Suv (ρ = 1000 kg/m³)' },
       { k: 'dip', l: 'Botirilgan qism, %', min: 0, max: 100, step: 1, v: 100 }
     ],
     draw(cv, P) {
@@ -586,7 +586,7 @@
       const pv = xs.map(x => [x * 100, phi(x) / 1e3]), lim = Math.max(...pv.map(p => Math.abs(p[1]))) * .35 || 1;
       plot(c, [W, 0, w - W, h], { xr: [-1.3 * P.d, 1.3 * P.d], yr: [-lim, lim], xl: 'x, sm (zaryadlar o‘qi)', yl: 'φ, kV', series: [{ pts: pv, c: C.amber, w: 2 }] });
       const F = kC * Math.abs(q1 * q2) / (P.eps * d * d), [emx] = E(0, 0);
-      return { 'Kulon kuchi F, mN': fx(F * 1e3, 3), 'Ta’sir turi': q1 * q2 > 0 ? A('itarish') : q1 * q2 < 0 ? A('tortishish') : '—', 'O‘rtadagi maydon E, kV/m': fx(Math.abs(emx) / 1e3, 2), 'O‘rtadagi potensial φ, V': fx(phi(0), 1), 'O‘zaro ta’sir energiyasi W, mJ': fx(kC * q1 * q2 / (P.eps * d) * 1e3, 4) };
+      return { 'Kulon kuchi F, N': sci(F, 3), 'Ta’sir turi': q1 * q2 > 0 ? A('itarish') : q1 * q2 < 0 ? A('tortishish') : '—', 'O‘rtadagi maydon E, kV/m': fx(Math.abs(emx) / 1e3, 2), 'O‘rtadagi potensial φ, V': fx(phi(0), 1), 'O‘zaro ta’sir energiyasi W, J': sci(kC * q1 * q2 / (P.eps * d), 3) };
     }
   };
 
@@ -669,7 +669,7 @@
       c.strokeStyle = C.text; c.lineWidth = 2; c.beginPath(); c.arc(xD, h * .45 + 18, 18, 0, 7); c.stroke(); const nd = Math.max(-1, Math.min(1, Ig * 1e3 / .5)); line(c, xD, h * .45 + 28, xD + 14 * Math.sin(nd), h * .45 + 28 - 16 * Math.cos(nd), C.rose, 2.5); label(c, 'G', xD - 26, h * .45 + 22, C.text);
       line(c, xA, yW, xA, h * .95, C.text, 2); line(c, xC, yW, xC, h * .95, C.text, 2); line(c, xA, h * .95, w * .45, h * .95, C.text, 2); line(c, w * .55, h * .95, xC, h * .95, C.text, 2); line(c, w * .45, h * .95 - 10, w * .45, h * .95 + 10, C.amber, 2.5); line(c, w * .55, h * .95 - 6, w * .55, h * .95 + 6, C.amber, 4);
       label(c, `l₁ = ${dc(l1, 1)} sm`, (xA + xB) / 2, yW - 8, C.green, 'center', 11);
-      const bal = Math.abs(Ig) < 1e-6;
+      const bal = Math.abs(Ig) < 1e-5;
       return { 'Galvanometr toki I_g, mkA': fx(Ig * 1e6, 2), 'l₁/l₂': fx(l1 / l2, 3), 'R_x = R₀·l₁/l₂ (o‘lchangan), Ω': fx(P.R0 * l1 / l2, 1), 'Muvozanat': bal ? A('bor ✓') : A('yo‘q — sirpang‘ichni suring'), 'Muvozanat nuqtasi l₁*, sm': fx(L * P.Rx / (P.Rx + P.R0), 1) };
     }
   };
@@ -683,7 +683,7 @@
     ],
     draw(cv, P) {
       const { c, w, h } = ctx2d(cv), W = 4.5, Ar = 6e5, Sk = 1e-5, B = 2e-5;
-      const Is = T => Ar * T * T * Math.exp(-W / (8.617e-5 * T)) * Sk, Icl = U => B * Math.max(U, 0) ** 1.5, I = (U, T) => { const a = Icl(U), b = Is(T); return a <= 0 ? 0 : 1 / (1 / a ** 4 + 1 / b ** 4) ** .25; };
+      const Is = T => Ar * T * T * Math.exp(-W * qe / (kB * T)) * Sk, Icl = U => B * Math.max(U, 0) ** 1.5, I = (U, T) => { const a = Icl(U), b = Is(T); return a <= 0 ? 0 : 1 / (1 / a ** 4 + 1 / b ** 4) ** .25; };
       const Us = lin(0, 200, 250), Ts = [P.T, P.T - 120, P.T - 240], cols = [C.cyan, C.violet, '#64748b'], ym = Math.max(Is(P.T), Icl(60)) * 1.15e3;
       plot(c, [0, 0, w, h], { xr: [0, 200], yr: [0, Math.min(ym, Icl(200) * 1.1e3)], xl: 'U_a, V', yl: 'I_a, mA', series: Ts.map((T, k) => ({ pts: Us.map(U => [U, I(U, T) * 1e3]), c: cols[k], w: k ? 1.6 : 2.6, dash: k ? [5, 4] : [] })).concat([{ pts: Us.map(U => [U, Icl(U) * 1e3]), c: '#334155', dash: [2, 4], w: 1 }]), marks: [{ x: P.U, y: I(P.U, P.T) * 1e3, c: C.amber }], legend: Ts.map((T, k) => ({ c: cols[k], l: `T = ${T} K` })) });
       return { 'Anod toki I_a, mA': fx(I(P.U, P.T) * 1e3, 3), 'To‘yinish toki I_to‘y, mA': fx(Is(P.T) * 1e3, 3), 'Richardson: j = AT²e^(−W/kT), A/m²': sci(Is(P.T) / Sk, 2), '“3/2” qonuni bo‘yicha tok, mA': fx(Icl(P.U) * 1e3, 3), 'Chiqish ishi W (volfram), eV': '4,5' };
@@ -828,12 +828,12 @@
     draw(cv, P) {
       const { c, w, h } = ctx2d(cv), lam = P.lam * 1e-9, d = 1e-3 / P.n, b = d / 3, N = P.N;
       const I = s => { const ph = Math.PI * d * s / lam, be = Math.PI * b * s / lam, sinc = Math.abs(be) < 1e-9 ? 1 : Math.sin(be) / be, den = Math.sin(ph); const grt = Math.abs(den) < 1e-9 ? N * N : (Math.sin(N * ph) / den) ** 2; return sinc * sinc * grt / (N * N); };
-      const ss = lin(-1, 1, 4000);
+      const ss = lin(-1, 1, 20000);
       plot(c, [0, 0, w, h * .72], { xr: [-1, 1], yr: [0, 1.05], xl: 'sin θ', yl: 'I / I₀', series: [{ pts: ss.map(s => [s, I(s)]), c: wl2rgb(P.lam), w: 1.6 }] });
       const kmax = Math.floor(d / lam), th = k => Math.asin(k * lam / d);
       const y0 = h * .8, X = s => 54 + (s + 1) / 2 * (w - 66);
       rect(c, 54, y0, w - 66, h * .14, '#020617');
-      for (let k = -kmax; k <= kmax; k++) { const s = k * lam / d; line(c, X(s), y0, X(s), y0 + h * .14, wl2rgb(P.lam), 3); if (Math.abs(k) <= 6) label(c, String(k), X(s), y0 - 4, '#94a3b8', 'center', 10); }
+      for (let k = -kmax; k <= kmax; k++) { const s = k * lam / d; line(c, X(s), y0, X(s), y0 + h * .14, wl2rgb(P.lam, Math.min(1, 1.2 * Math.sqrt(I(s)))), 3); if (Math.abs(k) <= 6) label(c, String(k), X(s), y0 - 4, '#94a3b8', 'center', 10); }
       return { 'Panjara davri d, mkm': fx(d * 1e6, 3), '1-tartib burchagi θ₁, °': kmax >= 1 ? fx(th(1) / deg, 2) : '—', '2-tartib burchagi θ₂, °': kmax >= 2 ? fx(th(2) / deg, 2) : '—', 'Eng katta tartib k_max = [d/λ]': String(kmax), 'Ekranda 1-tartib x₁ = L·tg θ₁, sm': kmax >= 1 ? fx(P.L * Math.tan(th(1)) * 100, 2) : '—', 'Ajrata olish R = kN (k = 1, N = 10⁴)': '10000' };
     }
   };
@@ -1001,7 +1001,7 @@
     title: 'Absolyut qora jism nurlanish spektri', stat: 'Plank formulasi',
     params: [{ k: 'T', l: 'Temperatura T, K', min: 1000, max: 10000, step: 50, v: 5800 }],
     draw(cv, P) {
-      const { c, w, h } = ctx2d(cv), B = (l, T) => 2 * hP * c0 * c0 / l ** 5 / (Math.exp(hP * c0 / (l * kB * T)) - 1) * 1e-9 * 1e-12;
+      const { c, w, h } = ctx2d(cv), B = (l, T) => 2 * hP * c0 * c0 / l ** 5 / (Math.exp(hP * c0 / (l * kB * T)) - 1) * 1e-9 * 1e-3;
       const ls = lin(100, 3000, 400), T2 = P.T * .75, T3 = P.T * 1.25, ym = B(2.898e-3 / T3, T3) * 1.1;
       const { X, py, ph } = plot(c, [0, 0, w, h], { xr: [100, 3000], yr: [0, ym], xl: 'λ, nm', yl: 'B_λ, kW/(sr·m²·nm)', series: [{ pts: ls.map(l => [l, B(l * 1e-9, T3)]), c: '#64748b', dash: [5, 4], w: 1.2 }, { pts: ls.map(l => [l, B(l * 1e-9, T2)]), c: '#475569', dash: [5, 4], w: 1.2 }, { pts: ls.map(l => [l, B(l * 1e-9, P.T)]), c: C.amber, w: 2.8 }], vl: [{ x: 2.898e6 / P.T, l: 'λ_max', c: C.green }], legend: [{ c: C.amber, l: `T = ${P.T} K` }, { c: '#64748b', l: '1,25T va 0,75T' }] });
       for (let l = 380; l <= 750; l += 2) { c.fillStyle = wl2rgb(l, .8); c.fillRect(X(l), py + ph - 8, X(l + 2) - X(l) + 1, 8); }
@@ -1063,7 +1063,7 @@
       { k: 'nl', l: 'Quyi sath n_q', min: 1, max: 4, step: 1, v: 2 }
     ],
     draw(cv, P) {
-      const { c, w, h } = ctx2d(cv), RH = 1.09678e7, E = n => -13.6057 / (n * n);
+      const { c, w, h } = ctx2d(cv), RH = 1.09678e7, E = n => -13.5983 / (n * n);
       let nu = P.nu, nl = P.nl; if (nl >= nu) nl = nu - 1;
       const lam = 1 / (RH * (1 / (nl * nl) - 1 / (nu * nu))) * 1e9, Ep = E(nu) - E(nl), ser = ['Layman', 'Balmer', 'Pashen', 'Brekett'][nl - 1];
       const x0 = 50, x1 = w * .42, Y = e => h * .92 - (e + 13.6) / 13.6 * h * .82;
