@@ -78,49 +78,7 @@ SIMX = {}
 
 # SIMX[21] yo‘q: M21 da PhET o‘rniga o‘z 3D modeli — dispersiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
-SIMX[22] = dict(
-    title="Virtual laboratoriya: linzalar va ko‘zgularda tasvir yasash",
-    text="Yupqa linza va ko‘zguda buyumdan tasvir hosil bo‘lishini asosiy nurlar bilan kuzating: tasvir o‘rni va kattaligining buyum masofasiga bog‘liqligini o‘lchab, linza formulasini tekshiring. "
-         "Ikkinchi simulyatsiyada sinish qonuni va to‘la ichki qaytishni o‘rganing.",
-    sims=[
-        P("geometric-optics", "Geometrik optika", "Geometric Optics", desc=
-          "Ikki ekran: «Linza» va «Ko‘zgu». Qavariq va botiq linza (ko‘zgu) oldiga buyum qo‘yib, asosiy nurlar, haqiqiy va mavhum tasvirlarni kuzating; "
-          "egrilik radiusi, sindirish ko‘rsatkichi va diametrni o‘zgartiring, chizg‘ichlar bilan masofalarni o‘lchang."),
-        P("bending-light", "Yorug‘likning sinishi", "Bending Light", q="initialScreen=1", desc=
-          "Ikki muhit chegarasida nurning qaytishi va sinishi: muhitlarning sindirish ko‘rsatkichi va tushish burchagini o‘zgartirib, sinish qonuni va to‘la ichki qaytishni tekshiring; "
-          "transportir va intensivlik o‘lchagich mavjud."),
-    ],
-    steps=[
-        "«Linza» ekranida qavariq linza oldida buyum — qalam turibdi. Pastdagi «Nurlar» bo‘limida «Asosiy» ni tanlang va «Fokus nuqtalari (F)» belgisini yoqing. "
-        "Uchta asosiy nur ko‘rinadi: optik o‘qqa parallel nur sinib fokusdan o‘tadi, optik markazdan o‘tgan nur sinmaydi, fokusdan o‘tgan nur esa sinib optik o‘qqa parallel bo‘ladi.",
-        "Nurlar kesishgan joyda haqiqiy tasvir hosil bo‘ladi. Egrilik radiusi sakson santimetr va sinish indeksi bir butun ellik bo‘lganda fokus nuqtalari linzadan sakson santimetr masofada. "
-        "Qalamni linzadan ikki fokus masofasidan uzoqroqqa suring: tasvir haqiqiy, teskari va kichraygan.",
-        "Qalamni ikki fokus masofasidagi nuqtaga qo‘ying: tasvir linzaning narigi tomonida xuddi shunday masofada hosil bo‘ladi va kattaligi buyumga teng. "
-        "Buyumni fokus bilan ikki fokus masofasi orasiga surganda tasvir uzoqlashadi va kattalashadi — proyektor shu tamoyilda ishlaydi.",
-        "Qalamni fokus nuqtasidan linzaga yaqinroq qo‘ying: singan nurlar tarqalib ketadi va haqiqiy tasvir yo‘qoladi. «Virtual tasvir» belgisini yoqing: "
-        "nurlarning davomlari kesishgan joyda to‘g‘ri, kattalashgan mavhum tasvir ko‘rinadi — lupa shunday ishlaydi.",
-        "«Sinish indeksi» ni oshiring — fokus masofasi qisqaradi; «Egrilik radiusi» ni oshiring — fokus masofasi ortadi. "
-        "So‘ng linza shaklini botiqqa almashtiring: sochuvchi linzada tasvir buyum qayerda bo‘lmasin mavhum, to‘g‘ri va kichraygan.",
-        "«Ko‘zgu» ekraniga o‘ting va botiq hamda qavariq ko‘zgularda xuddi shu tajribalarni takrorlang: ko‘zguda nurlar sinmaydi, qaytadi, "
-        "lekin tasvir yasash qoidalari linzadagiga o‘xshash.",
-    ],
-    tasks=[
-        r"Qavariq linza (\(F=80\) sm) uchun buyum masofasi \(d\) ni 120, 160, 200 va 240 sm qilib, tasvir masofasi \(f\) ni chizg‘ich bilan o‘lchang. Har holat uchun \(1/d+1/f\) ni hisoblab, linza formulasi \(1/d+1/f=1/F\) ni tekshiring.",
-        r"Chiziqli kattalashtirishni o‘lchangan balandliklardan \(\Gamma=H/h\) va masofalardan \(\Gamma=f/d\) bo‘yicha toping. Buyum \(d=120\) sm da tursa, \(\Gamma\) nimaga teng? (javob: 2, tasvir teskari)",
-        r"Simmetrik ikki yoqlama qavariq linza uchun \(1/F=(n-1)\cdot2/R\). Egrilik radiusi va sinish indeksini o‘zgartirib, fokus nuqtalari o‘rnini formula bilan solishtiring. \(n=1{,}5\), \(R=80\) sm uchun optik kuchni toping (javob: 1,25 dptr).",
-        r"«Yorug‘likning sinishi» simulyatsiyasida transportir bilan tushish va sinish burchaklarini 4–5 juft uchun o‘lchang. \(\sin\alpha/\sin\beta\) nisbatini hisoblab, havo–suv chegarasi uchun \(n_{21}\approx1{,}33\) ekanini tekshiring.",
-        r"Nurni optik zichroq muhitdan (suv, shisha) havoga o‘tkazing va tushish burchagini oshirib, singan nur yo‘qoladigan chegaraviy burchakni toping. Natijani \(\sin\alpha_0=1/n\) bilan solishtiring (javob: suv uchun ≈ 48,8°, shisha uchun ≈ 41,8°). Optik tolada to‘la ichki qaytish qanday qo‘llaniladi?",
-        r"Fokus masofasi 5 sm bo‘lgan lupaning eng yaxshi ko‘rish masofasi (25 sm) uchun kattalashtirishi \(\Gamma=25/F\) nimaga teng? Ob’ektivi \(F_1=4\) mm, okulyari \(F_2=25\) mm, tubus uzunligi \(l=160\) mm bo‘lgan mikroskop kattalashtirishini \(\Gamma=250\,l/(F_1F_2)\) bo‘yicha toping (javob: 5; 400).",
-    ],
-    links=[
-        V("opt_total", "To‘la ichki qaytish", "Chegaraviy burchak va optik tolada nurning tarqalishi."),
-        V("opt_fermat", "Ferma prinsipi", "Yorug‘lik eng kam vaqt talab qiladigan yo‘l bo‘ylab tarqaladi."),
-        V("opt_spojka", "Yig‘uvchi linza", "Yig‘uvchi linzada tasvir yasash."),
-        V("opt_rozptylka", "Sochuvchi linza", "Sochuvchi linzada tasvir yasash."),
-        V("opt_lupa", "Lupa", "Lupaning kattalashtirishi va mavhum tasvir."),
-        V("opt_mikroskop", "Mikroskop", "Ob’ektiv va okulyar yordamida tasvir hosil bo‘lishi."),
-    ],
-)
+# SIMX[22] yo‘q: M22 da PhET o‘rniga o‘z 3D modeli — kozgu-linza-modellari.html (gen/lec_opt.py dagi sim3d)
 
 # ============================ V. KVANT, ATOM VA YADRO FIZIKASI ============================
 SIMX[23] = dict(
