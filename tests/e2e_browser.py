@@ -45,11 +45,20 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+    def translate_path(self, path):
+        # GitHub Pages loyiha sayti /Umumiy-fizika/ ostida ishlaydi; 404.html shu mutlaq yo‘llardan foydalanadi
+        if path.startswith(PREFIX):
+            path = "/" + path[len(PREFIX):]
+        return super().translate_path(path)
+
+
+PREFIX = "/Umumiy-fizika/"
+
 
 def serve(root):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
-    return srv, f"http://127.0.0.1:{srv.server_port}/"
+    return srv, f"http://127.0.0.1:{srv.server_port}{PREFIX}"
 
 
 def pages():
@@ -86,14 +95,19 @@ class Watch:
         page.on("console", lambda m: m.type == "error" and self.console.append(m.text[:300]))
         page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
         page.on("response", self._resp)
-        page.on("requestfailed", lambda r: r.url.startswith(base) and self.bad.append(f"FAILED {r.url[len(base):]}"))
+        page.on("requestfailed", lambda r: self._local(r.url) and self.bad.append(f"FAILED {r.url}"))
         self.base = base
 
+    def _local(self, url):
+        return url.split("/")[2:3] == self.base.split("/")[2:3]
+
     def _resp(self, r):
-        if not r.url.startswith(self.base):
+        if not r.url.startswith(("http:", "https:")):
+            return
+        if not self._local(r.url):
             self.external.add(r.url.split("/")[2])
         elif r.status >= 400:
-            self.bad.append(f"{r.status} {r.url[len(self.base):]}")
+            self.bad.append(f"{r.status} {r.url[len(self.base):] if r.url.startswith(self.base) else r.url}")
 
 
 SPEECH_JS = "() => window.YAF_TTS ? YAF_TTS.items().map(o => [o.h, o.t]) : null"
@@ -138,7 +152,9 @@ MODEL_JS = r"""() => { const cs = [...document.querySelectorAll('canvas')].filte
     if (gl) return {canvas: cs.length, webgl: !gl.isContextLost(), w: c.width, h: c.height}; }
   return {canvas: cs.length, webgl: false}; }"""
 
-BRIDGE_JS = r"""async (i) => { const f = document.querySelectorAll('.sim3d iframe')[i]; if (!f) return null;
+# faqat «namoyish» tugmasi (data-tour3d) bor 3D bloklar ko‘prik orqali boshqariladi
+BRIDGE_SEL = "[...document.querySelectorAll('.sim3d')].filter(b => b.querySelector('[data-tour3d]')).map(b => b.querySelector('iframe')).filter(Boolean)"
+BRIDGE_JS = r"""async (i) => { const f = """ + BRIDGE_SEL + r"""[i]; if (!f) return null;
   f.scrollIntoView(); const src = f.getAttribute('src');
   const ok = await new Promise(res => { let n = 0;
     const on = e => { if (e.source === f.contentWindow && e.data && e.data.k3d === 'ready') { removeEventListener('message', on); clearInterval(t); res(true); } };
@@ -236,7 +252,7 @@ def run_browser(pw, name, args, manifest):
         for p in sorted(ROOT.glob("lecture*.html"), key=lambda x: int(re.sub(r"\D", "", x.name))):
             page = ctx.new_page()
             page.goto(base + p.name, wait_until="load", timeout=90000)
-            n = page.evaluate("() => document.querySelectorAll('.sim3d iframe').length")
+            n = page.evaluate("() => " + BRIDGE_SEL + ".length")
             report["bridge"][p.name] = [page.evaluate(BRIDGE_JS, i) for i in range(n)]
             page.close()
     if "audio" in args.only:
