@@ -184,11 +184,14 @@ MOTION_JS = r"""async (reduce) => { const wait = ms => new Promise(r => setTimeo
   b.scrollIntoView({block: 'center'}); await wait(500);
   const pb = b.querySelector('[data-pause]'), cv = b.querySelector('canvas'), snap = () => cv.toDataURL();
   if (!pb) return {ok: false, why: 'Pauza tugmasi yo‘q'};
+  // ba’zi modellarda kadr sikl oxirida ataylab to‘xtab turadi (induction: o‘tish 0,2 s + 0,4 s pauza), shuning uchun
+  // «o‘zgardi» 1,5 s gacha har 100 ms da tekshiriladi
+  const changed = async (ref, ms) => { const end = performance.now() + ms; while (performance.now() < end) { await wait(100); if (snap() !== ref) return true; } return false; };
   const r = {label0: pb.textContent};
   if (reduce) { const a = snap(); await wait(800); r.still = snap() === a; r.ok = r.still && /Davom|Давом/.test(r.label0); return r; }
-  const a = snap(); await wait(600); r.moving = snap() !== a;
+  r.moving = await changed(snap(), 1500);
   pb.click(); await wait(200); const p = snap(); await wait(800); r.pausedStill = snap() === p; r.label1 = pb.textContent;
-  pb.click(); await wait(600); r.resumed = snap() !== p;
+  pb.click(); r.resumed = await changed(p, 1500);
   r.ok = r.moving && r.pausedStill && r.resumed && r.label0 !== r.label1; return r; }"""
 
 # faqat «namoyish» tugmasi (data-tour3d) bor 3D bloklar ko‘prik orqali boshqariladi
@@ -216,6 +219,12 @@ OVERFLOW_JS = r"""() => { const W = document.documentElement.clientWidth, sw = d
     return r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5)
     .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) : [];
   return {W, sw, wide}; }"""
+
+# Layout shift (CLS): Lighthouse hamma siljishni hisoblaydi, shuning uchun hadRecentInput ham qo‘shiladi
+LS_INIT = r"""(() => { window.__cls = 0; window.__clsSrc = [];
+  try { new PerformanceObserver(l => { for (const e of l.getEntries()) { window.__cls += e.value;
+    if (e.value > 0.01) window.__clsSrc.push([+e.value.toFixed(3), (e.sources || []).map(x => x.node && x.node.className ? String(x.node.className).split(' ')[0] : '?').join(',')]); } })
+    .observe({type: 'layout-shift', buffered: true}); } catch (e) { window.__cls = null; } })();"""
 
 AXE_JS = r"""async () => { const r = await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
   resultTypes: ['violations']});
@@ -350,9 +359,12 @@ def run_browser(pw, name, args, manifest):
             c2 = browser.new_context(viewport={"width": w_, "height": h_})
             for pg in KEY_PAGES:
                 page = c2.new_page()
+                page.add_init_script(LS_INIT)
                 page.goto(base + pg, wait_until="load", timeout=90000)
-                page.wait_for_timeout(600)
-                report["responsive"][f"{pg}@{w_}x{h_}"] = page.evaluate(OVERFLOW_JS)
+                page.wait_for_timeout(1200)
+                report["responsive"][f"{pg}@{w_}x{h_}"] = {**page.evaluate(OVERFLOW_JS),
+                                                         "cls": page.evaluate("() => window.__cls === null ? null : +window.__cls.toFixed(4)"),
+                                                         "cls_src": page.evaluate("() => window.__clsSrc")}
                 if pg in ("index.html", "lecture1.html", "simulyatorlar.html") and w_ in (375, 1366):
                     page.screenshot(path=str(shots / f"{pg[:-5]}-{w_}.png"))
                 page.close()
@@ -403,6 +415,8 @@ def summarize(r, strict_audio):
     for k, o in (r.get("responsive") or {}).items():
         if o["sw"] > o["W"] + 1:
             fails.append(f"responsive {k}: scrollWidth {o['sw']} > {o['W']} {o['wide']}")
+        if (o.get("cls") or 0) >= 0.1:   # Core Web Vitals: «yaxshi» chegarasi 0,1
+            fails.append(f"responsive {k}: CLS {o['cls']} ≥ 0,1 {o.get('cls_src')}")
     for k, a in (r.get("axe") or {}).items():
         for v in a["violations"]:
             fails.append(f"axe {k}: {v['id']} ({v['impact']}, {v['n']} ta) {v['nodes'][:2]}")
