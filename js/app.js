@@ -104,7 +104,7 @@
   if (calc) {
     const upd = () => {
       const v = k => Number($(`#${k}`, calc).value);
-      const jn = v('jn-mt1') + v('jn-df') + v('jn-mt2'), on = v('on'), yn = v('yn');
+      const jn = v('jn-mt1') + v('jn-df') + v('jn-mt2'), on = v('calc-on'), yn = v('calc-yn');
       $$('output[data-for]', calc).forEach(o => { o.textContent = $(`#${o.dataset.for}`, calc).value; });
       const total = jn + on + yn, pass = jn >= 18 && on >= 12 && yn >= 30;
       const grade = !pass ? 'Qoniqarsiz (saralash bali yetmagan)' : total >= 90 ? 'A’lo (5)' : total >= 70 ? 'Yaxshi (4)' : total >= 60 ? 'Qoniqarli (3)' : 'Qoniqarsiz (2)';
