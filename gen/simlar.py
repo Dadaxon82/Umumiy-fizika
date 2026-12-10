@@ -41,47 +41,7 @@ SIMX = {}
 
 # SIMX[4] yo‘q: M4 da PhET o‘rniga o‘z 3D modeli — kuchlar-modellari.html (gen/lec_mex.py dagi sim3d)
 
-SIMX[5] = dict(
-    title="Virtual laboratoriya: impuls va energiyaning saqlanishi",
-    text="Sharlarning elastik va noelastik to‘qnashuvlarida impuls, kinetik energiya va massa markazining harakatini o‘lchang; "
-         "ikkinchi simulyatsiyada skeytchi misolida potensial va kinetik energiyaning o‘zaro aylanishi va ishqalanishdagi energiya yo‘qotilishini kuzating.",
-    sims=[
-        P("collision-lab", "To‘qnashuvlar laboratoriyasi", "Collision Lab", q="initialScreen=2", desc=
-          "To‘rt ekran: «Kirish», «Bir o‘lchamli tadqiqot», «Ikki o‘lchamli tadqiqot», «Noelastik to‘qnashuv». Sharlarning massasi, tezligi va elastiklik "
-          "koeffitsientini o‘zgartirib, tezlik va impuls vektorlari, impuls diagrammasi, massa markazi va kinetik energiyani kuzating."),
-        P("energy-skate-park", "Skeyt-parkda energiya", "Energy Skate Park", desc=
-          "Turli shakldagi trassada harakatlanayotgan skeytchining kinetik, potensial va issiqlik energiyalari ustunli va doiraviy diagrammalarda ko‘rsatiladi; "
-          "massa, ishqalanish va erkin tushish tezlanishini o‘zgartirish mumkin."),
-    ],
-    steps=[
-        "«Bir o‘lchamli tadqiqot» ekranida ikki shar bor: massalari nol butun besh va bir butun besh kilogramm. "
-        "Chap pastdagi «Qo‘shimcha ma’lumotlar» belgisini yoqing — har bir sharning massasi, tezligi va impulsi jadvali chiqadi. O‘ng panelda «Impuls» va «Kinetik energiya» ni ham yoqing.",
-        "Elastiklik yuz foizda — bu absolyut elastik to‘qnashuv. Ijro tugmasini bosing va to‘qnashuvdan oldingi va keyingi impulslarni solishtiring: ularning yig‘indisi o‘zgarmaydi, kinetik energiya ham saqlanadi.",
-        "«Impuls diagrammasi» tugmasini bosing: sharlarning impuls vektorlari uchma-uch qo‘shiladi va natijaviy vektor to‘qnashuvdan keyin ham o‘zgarmaydi. "
-        "«Massa markazi» ni yoqing: yopiq sistemaning massa markazi o‘zgarmas tezlik bilan harakatlanadi.",
-        "Qayta boshlang va «Elastiklik» slayderini nolga tushiring. Endi to‘qnashuvdan keyin sharlar bir xil tezlik bilan birga harakatlanadi: "
-        "impuls yana saqlanadi, ammo kinetik energiya kamayadi — uning bir qismi ichki energiyaga aylanadi.",
-        "Elastiklikni yuz foizga qaytaring, massalarni teng qiling va jadvalda ikkinchi sharning tezligini nolga o‘zgartiring. "
-        "To‘qnashuvdan so‘ng birinchi shar to‘xtaydi, ikkinchisi esa uning tezligi bilan harakatlanadi: teng massali sharlar tezliklarini almashadi.",
-        "«Ikki o‘lchamli tadqiqot» ekranida sharlarni burchak ostida to‘qnashtiring: impulsning har bir tashkil etuvchisi alohida saqlanadi. "
-        "Teng massali sharlardan biri tinch tursa, elastik nomarkaziy to‘qnashuvdan keyin ular to‘qson gradus burchak ostida ajraladi.",
-    ],
-    tasks=[
-        r"«Bir o‘lchamli tadqiqot» ekranida \(m_1=0{,}5\) kg, \(m_2=1{,}5\) kg, \(v_2=0\) bo‘lganda elastik to‘qnashuvdan keyingi tezliklarni o‘lchang va \(v_1'=\frac{m_1-m_2}{m_1+m_2}v_1\), \(v_2'=\frac{2m_1}{m_1+m_2}v_1\) formulalari bilan solishtiring.",
-        r"Absolyut noelastik to‘qnashuvda (elastiklik 0 %, \(v_2=0\)) kinetik energiyaning yo‘qolgan ulushini o‘lchang va \(\Delta E/E=m_2/(m_1+m_2)\) bilan tekshiring. Massalar nisbatini o‘zgartirib, eng katta va eng kichik yo‘qotishni toping.",
-        r"Elastiklikni 50 % ga qo‘yib, tiklanish koeffitsientini tezliklardan hisoblang: \(e=|v_2'-v_1'|/|v_2-v_1|\). Natija sozlangan qiymatga mos keladimi?",
-        r"«Ikki o‘lchamli tadqiqot» ekranida teng massali sharlardan biri tinch turganda elastik to‘qnashuvdan keyingi yo‘nalishlarni «Traektoriya» bo‘yicha kuzating va ular orasidagi burchak 90° ekanini impuls hamda energiya saqlanish qonunlaridan isbotlang.",
-        r"«Skeyt-parkda energiya» simulyatsiyasida skeytchini ma’lum balandlikdan qo‘yib yuboring va pastki nuqtadagi tezlikni \(v=\sqrt{2gh}\) bilan solishtiring. Ishqalanishni yoqing: mexanik energiyaning qancha qismi issiqlikka aylanganini diagrammadan baholang.",
-        r"Nyuton beshigi (Vaščák animatsiyasi): bir chetdan ikki shar urilganda nima uchun aynan ikki shar uchib chiqadi? Javobni impuls va kinetik energiyaning birgalikdagi saqlanishi bilan asoslang.",
-    ],
-    links=[
-        V("mech_houpacka", "Nyuton beshigi", "Ketma-ket elastik to‘qnashuvlarda impuls va energiyaning uzatilishi."),
-        V("mech_pruzna", "Elastik to‘qnashuv", "Ikki aravachaning to‘qnashuvi: tezliklar, impuls va kinetik energiya."),
-        V("mech_nepruzna", "Noelastik to‘qnashuv", "To‘qnashuvdan keyin birga harakat va kinetik energiyaning kamayishi."),
-        V("mech_zze", "Mexanik energiyaning saqlanishi", "Potensial va kinetik energiyaning o‘zaro aylanishi."),
-        V("mech_prace", "Mexanik ish", "Kuch va ko‘chish orasidagi burchakka bog‘liq ish."),
-    ],
-)
+# SIMX[5] yo‘q: M5 da PhET o‘rniga o‘z 3D modeli — saqlanish-modellari.html (gen/lec_mex.py dagi sim3d)
 
 SIMX[6] = dict(
     title="Virtual laboratoriya: kuch momenti, inersiya momenti va impuls momenti",
