@@ -20,6 +20,8 @@
   const nz = s => (/^-0(\.0+)?$/.test(s) ? s.slice(1) : s);   // yaxlitlangan manfiy nol «−0,00» → «0,00»
   const dc = (v, d) => nz(Number(v).toFixed(d)).replace('.', ',');
   const fx = (v, d = 3) => (isFinite(v) ? nz(Number(v).toFixed(d)).replace('.', ',') : '—');
+  // arifmetik-geometrik o'rta: K(k) = π / (2·AGM(1, √(1−k²))) — mayatnikning aniq davri uchun
+  const agm = (a, b) => { for (let i = 0; i < 40 && Math.abs(a - b) > 1e-15 * a; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return a; };
 
   function ctx2d(canvas) {
     const r = canvas.getBoundingClientRect();
@@ -429,7 +431,7 @@
       const { c, w, h } = ctx2d(cv), ty = P.type[0], th0 = P.A0 * deg;
       let w0, Lred = P.L;
       if (ty === 'M') w0 = Math.sqrt(g0 / P.L); else if (ty === 'F') { Lred = 2 * P.L / 3; w0 = Math.sqrt(g0 / Lred); } else w0 = Math.sqrt(P.kk / P.m);
-      const T0 = 2 * Math.PI / w0, Tc = ty !== 'P' ? T0 * (1 + th0 * th0 / 16) : T0, wd = Math.sqrt(Math.max((2 * Math.PI / Tc) ** 2 - P.b * P.b, 1e-9));
+      const T0 = 2 * Math.PI / w0, Tc = ty !== 'P' ? T0 / agm(1, Math.cos(th0 / 2)) : T0, wd = Math.sqrt(Math.max((2 * Math.PI / Tc) ** 2 - P.b * P.b, 1e-9));
       const s0 = st(cv, () => ({ t: 0, key: '' })); const key = [P.type, P.L, P.m, P.kk, P.A0, P.b].join(); if (s0.key !== key) { s0.key = key; s0.t = 0; }
       s0.t += dt; const x = t => Math.exp(-P.b * t) * Math.cos(wd * t), xn = x(s0.t);
       const cx = w * .2, top = 22;
@@ -448,7 +450,7 @@
       const win = Math.max(4 * Tc, 6), t1 = Math.max(0, s0.t - win), ts = lin(t1, t1 + win, 300);
       plot(c, [w * .4, 0, w * .6, h], { xr: [t1, t1 + win], yr: [-1.15, 1.15], xl: 't, s', yl: ty === 'P' ? 'x / A' : 'φ / φ₀', series: [{ pts: ts.filter(t => t <= s0.t).map(t => [t, x(t)]), c: C.cyan, w: 2.2 }, ...(P.b > 0 ? [{ pts: ts.map(t => [t, Math.exp(-P.b * t)]), c: '#64748b', dash: [5, 4] }] : [])], marks: [{ x: s0.t, y: xn, c: C.amber }] });
       const out = { 'Davr T₀ (kichik amplituda), s': fx(T0, 3), 'Chastota ν = 1/T₀, Hz': fx(1 / T0, 3), 'Siklik chastota ω₀, rad/s': fx(w0, 3) };
-      if (ty !== 'P') { out['T (amplituda tuzatmasi bilan), s'] = fx(Tc, 3); out['Keltirilgan uzunlik, m'] = fx(Lred, 3); out['g = 4π²l/T₀², m/s²'] = fx(4 * Math.PI ** 2 * Lred / T0 ** 2, 2); }
+      if (ty !== 'P') { out['T (katta amplituda, aniq formula), s'] = fx(Tc, 3); out['T ≈ T₀(1 + θ₀²/16), s'] = fx(T0 * (1 + th0 * th0 / 16), 3); out['Keltirilgan uzunlik, m'] = fx(Lred, 3); out['g = 4π²l/T₀², m/s²'] = fx(4 * Math.PI ** 2 * Lred / T0 ** 2, 2); }
       else out['To‘liq energiya kA²/2, mJ'] = fx(P.kk * (P.A0 / 100) ** 2 / 2 * 1e3, 1);
       if (P.b > 0) out['Relaksatsiya vaqti τ = 1/β, s'] = fx(1 / P.b, 1);
       return out;
