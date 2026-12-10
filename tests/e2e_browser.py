@@ -160,6 +160,12 @@ SIMS_JS = r"""async () => {
 CTX_INIT = r"""(() => { const g = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (t, ...a) { const r = g.call(this, t, ...a); if (r && !this.__ctx) this.__ctx = t; return r; }; })();"""
 
+# KaTeX throwOnError:false bilan chaqiriladi: xato formula konsolga chiqmaydi, .katex-error bo‘lib chiziladi
+KATEX_JS = r"""() => ({n: document.querySelectorAll('.katex').length,
+  err: [...document.querySelectorAll('.katex-error')].slice(0, 5).map(e => (e.getAttribute('title') || '') + ' | ' + e.textContent.slice(0, 80)),
+  nerr: document.querySelectorAll('.katex-error').length,
+  raw: [...document.querySelectorAll('main p, main li, main td, main h2, main h3, main dd')].filter(e => /\\\(|\\\)|\$\$/.test(e.textContent)).length})"""
+
 MODEL_JS = r"""() => { const cs = [...document.querySelectorAll('canvas')];
   const c = cs.find(x => /webgl/.test(x.__ctx || '')); if (!c) return {canvas: cs.length, webgl: false};
   const gl = c.getContext(c.__ctx); c.setAttribute('data-e2e-gl', '');
@@ -242,10 +248,11 @@ def check_pages(ctx, base, names, manifest, report, sample):
             page.goto(base + name, wait_until="load", timeout=90000)
             page.wait_for_timeout(2500 if name.endswith("-modellari.html") else 900)
             items = page.evaluate(SPEECH_JS)
+            katex = page.evaluate(KATEX_JS)
         except Exception as e:  # noqa: BLE001
             w.errors.append(f"yuklanmadi: {e}"[:300])
-            items = None
-        entry = {"console": w.console, "errors": w.errors, "bad": w.bad, "external": sorted(w.external)}
+            items, katex = None, None
+        entry = {"console": w.console, "errors": w.errors, "bad": w.bad, "external": sorted(w.external), "katex": katex}
         if items is not None:
             missing = sorted({h for h, _ in items if h not in manifest})
             entry["tts"] = {"items": len(items), "missing": missing}
@@ -390,6 +397,9 @@ def summarize(r, strict_audio):
         bad = [b for b in e["bad"] if not (b.startswith("404 audio/uz/") and not strict_audio)]
         if e["console"] or e["errors"] or bad:
             fails.append(f"pages {name}: {(e['errors'] + e['console'] + bad)[:3]}")
+        k = e.get("katex") or {}
+        if k.get("nerr") or k.get("raw"):
+            fails.append(f"katex {name}: {k.get('nerr')} ta xato formula, {k.get('raw')} ta chizilmagan ajratgich {k.get('err')}")
     sp = r.get("speech", {})
     if sp.get("hard_residue"):
         fails.append(f"speech: o‘qilmaydigan belgilar {list(sp['hard_residue'])}")
