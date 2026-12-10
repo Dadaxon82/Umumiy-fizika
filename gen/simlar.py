@@ -67,44 +67,7 @@ SIMX = {}
 
 # SIMX[16] yo‘q: M16 da PhET o‘rniga o‘z 3D modeli — induksiya-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[17] = dict(
-    title="Virtual laboratoriya: tebranish konturi va elektromagnit to‘lqinlar",
-    text="Zaryadlangan kondensatorni induktiv g‘altakka ulab, erkin elektromagnit tebranishlarni hosil qiling: tok va kuchlanish grafiklarini kuzating, davrni o‘lchab Tomson formulasini tekshiring, "
-         "qarshilik qo‘shib so‘nuvchi tebranishlarni o‘rganing. Ikkinchi simulyatsiyada tebranayotgan zaryad elektromagnit to‘lqin nurlatishini kuzating.",
-    sims=[
-        P("circuit-construction-kit-ac", "Tebranish konturi (LC zanjir)", "Circuit Construction Kit: AC", q="initialScreen=2", desc=
-          "Uch ekran: o‘zgaruvchan kuchlanish, «RLC zanjir» va laboratoriya. Kondensator, induktiv g‘altak, rezistor, galvanik element, o‘zgaruvchan tok manbai va kalitlardan zanjir yig‘ib, "
-          "kuchlanish va tok kuchining vaqtga bog‘liq grafiklarini kuzating."),
-        J("radio-waves", "radio-waves", "Radioto‘lqinlar", "Radio Waves &amp; Electromagnetic Fields",
-          "Uzatuvchi antennadagi elektronni tebratib, atrofda elektromagnit maydon va to‘lqin hosil bo‘lishini hamda qabul qiluvchi antennadagi elektronning majburiy tebranishini kuzating."),
-    ],
-    steps=[
-        "«RLC zanjir» ekranida chapdagi ro‘yxatdan «Galvanik element», «Capacitor» va bitta «Sim» ni ishchi maydonga sudrab chiqaring. Galvanik elementning bir uchini kondensatorga tekkizing, "
-        "ikkinchi uchini sim orqali kondensatorning boshqa uchiga ulang: kondensator bir zumda to‘qqiz voltgacha zaryadlanadi. O‘ng panelda «Qiymatlar» ni yoqing — sig‘im nol butun o‘n farada.",
-        "Galvanik element sim bilan tutashgan nuqtani bosing: yonida qaychi tasvirli sariq tugma paydo bo‘ladi. Uni bosib ulanishni uzing, so‘ng galvanik element kondensator bilan tutashgan nuqtani ham shu usulda uzing "
-        "va galvanik elementni chetga olib qo‘ying. Kondensator zaryadini saqlab qoladi.",
-        "«Induktor» ni sudrab chiqaring: uning bir uchini kondensatorning bo‘sh uchiga, ikkinchi uchini simning bo‘sh uchiga ulang — induktivlik besh genri. "
-        "Zanjir yopilishi bilan elektronlar goh u tomonga, goh bu tomonga harakatlanadi: kondensator g‘altak orqali zaryadsizlanadi, so‘ng teskari ishora bilan qayta zaryadlanadi.",
-        "O‘ngdagi asboblar qutisidan «Tok kuchi jadvali» ni sudrab chiqarib, datchigini simga qo‘ying: tok kuchi sinusoida bo‘ylab o‘zgaradi, amplitudasi taxminan bir butun uch amper. "
-        "«Kuchlanish jadvali» ning uchlarini kondensator qisqichlariga tekkizing: kuchlanish ham sinusoidal, lekin tokka nisbatan chorak davrga siljigan — kuchlanish eng katta bo‘lganda tok nolga teng.",
-        "«Sekundomer» ni yoqib, bir necha to‘liq tebranish vaqtini o‘lchang: davr taxminan to‘rt butun qirq to‘rt sekund. Bu Tomson formulasiga mos: davr ikki pi ko‘paytirilgan induktivlik va sig‘im ko‘paytmasining kvadrat ildiziga teng. "
-        "Induktorni bosib, induktivlikni ikki yarim genriga kamaytiring: davr taxminan uch butun o‘n to‘rt sekundgacha qisqaradi.",
-        "Simni uzib, zanjirga ketma-ket rezistor qo‘shing: tebranishlar so‘na boshlaydi, chunki elektromagnit energiya rezistorda issiqlikka aylanadi. "
-        "Qarshilik qancha katta bo‘lsa, amplituda shuncha tez kamayadi; juda katta qarshilikda esa tebranish umuman yuzaga kelmaydi.",
-    ],
-    tasks=[
-        r"\(C=0{,}1\) F va \(L=5\) H bo‘lganda davrni o‘lchang va Tomson formulasi \(T=2\pi\sqrt{LC}\) bilan solishtiring (javob: 4,44 s). \(L\) ni 1; 2,5; 5 va 10 H qilib, \(T^2(L)\) grafigi to‘g‘ri chiziq ekanini tekshiring.",
-        r"Kondensator 9 V gacha zaryadlangan. Tok amplitudasini energiyaning saqlanishidan \(CU_0^2/2=LI_0^2/2\) hisoblang va grafikdagi qiymat bilan solishtiring (javob: \(I_0=U_0\sqrt{C/L}\approx1{,}27\) A).",
-        r"Tebranish davomida kondensatordagi elektr maydon energiyasi va g‘altakdagi magnit maydon energiyasi qanday almashinadi? Ular qaysi paytlarda teng bo‘ladi? Prujinali mayatnik bilan o‘xshashlik jadvalini tuzing: \(q\leftrightarrow x\), \(L\leftrightarrow m\), \(1/C\leftrightarrow k\).",
-        r"Ketma-ket rezistor qo‘shib, so‘nuvchi tebranishlarni kuzating. Ketma-ket ikki amplituda nisbatidan logarifmik dekrement \(\delta=\ln(A_n/A_{n+1})\) ni toping va uni \(\delta=RT/(2L)\) bilan solishtiring.",
-        r"Kritik qarshilik \(R_{\text{kr}}=2\sqrt{L/C}\) ni hisoblang (javob: ≈ 14 Ω). \(R>R_{\text{kr}}\) bo‘lganda kondensator qanday zaryadsizlanadi? Simulyatsiyada tekshiring.",
-        r"«Radioto‘lqinlar» simulyatsiyasida uzatuvchi antennadagi elektronni tebratib, qabul qiluvchi antennadagi elektron qanday kechikish bilan tebranishini kuzating. Elektromagnit to‘lqin tezligi \(c=1/\sqrt{\varepsilon_0\mu_0}\) ni hisoblang va \(\nu=100\) MHz uchun to‘lqin uzunligini toping (javob: 3 m).",
-    ],
-    links=[
-        V("ele_elmg", "Elektromagnit tebranish konturi", "Kondensator va g‘altak orasida energiyaning almashinuvi."),
-        V("opt_vlna", "Elektromagnit to‘lqin", "Elektr va magnit maydon kuchlanganlik vektorlarining tarqalishi."),
-    ],
-)
+# SIMX[17] yo‘q: M17 da PhET o‘rniga o‘z 3D modeli — kontur-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[18] = dict(
     title="Virtual laboratoriya: o‘zgaruvchan tok zanjirlari va rezonans",
