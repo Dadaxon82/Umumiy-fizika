@@ -519,11 +519,11 @@
   };
 
   /* M11, L17 — Sirt taranglik va kapillyarlik */
-  const LIQ = { 'Suv (σ = 0,073 N/m; θ = 0°)': [.0728, 998, 0], 'Etil spirti (σ = 0,022 N/m; θ = 0°)': [.0223, 789, 0], 'Glitserin (σ = 0,063 N/m; θ = 0°)': [.0634, 1261, 0], 'Simob (σ = 0,47 N/m; θ = 140°)': [.47, 13534, 140] };
+  const LIQ = { 'Suv (σ = 0,0728 N/m; θ = 0°)': [.0728, 998, 0], 'Etil spirti (σ = 0,0223 N/m; θ = 0°)': [.0223, 789, 0], 'Glitserin (σ = 0,0634 N/m; θ = 0°)': [.0634, 1261, 0], 'Simob (σ = 0,47 N/m; θ = 140°)': [.47, 13534, 140] };
   S.capillary = {
     title: 'Kapillyar hodisalar va tomchi', stat: 'h = 2σcos θ/(ρgr)',
     params: [
-      { k: 'liq', l: 'Suyuqlik', type: 'sel', opts: Object.keys(LIQ), v: 'Suv (σ = 0,073 N/m; θ = 0°)' },
+      { k: 'liq', l: 'Suyuqlik', type: 'sel', opts: Object.keys(LIQ), v: 'Suv (σ = 0,0728 N/m; θ = 0°)' },
       { k: 'r', l: 'Kapillyar radiusi r, mm', min: .1, max: 2, step: .05, v: .5 },
       { k: 'd', l: 'Tomizgich bo‘yni diametri d, mm', min: .5, max: 4, step: .1, v: 2 }
     ],
