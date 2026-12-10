@@ -577,7 +577,7 @@ function preset(n){
 // ---------------- boshqaruv ----------------
 let toastT;function toast(s){const t=$('#toast');t.textContent=AL(s);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200);}
 function setScene(s){
-  SCENE=s;[G1,G2,G3,G4].forEach((g,i)=>g.visible=SC[i]===s);$('#toast').classList.remove('show');hideLabels({holat:'h_',izo:'i_',dalton:'d_',namlik:'n_'}[s]);
+  endIntro();SCENE=s;[G1,G2,G3,G4].forEach((g,i)=>g.visible=SC[i]===s);$('#toast').classList.remove('show');hideLabels({holat:'h_',izo:'i_',dalton:'d_',namlik:'n_'}[s]);
   $$('#scenes .btn').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s);});
   frame(s);paused=false;renderPanel();
 }
@@ -594,8 +594,11 @@ function bindUI(){
 // ota sahifadagi «Ovozli namoyish»: {k3d:1, s, preset, gas, nu, V, T, pr, i, x, go, p1, p2, mix, sep, show, t, pv, tk, cool, look, slow, reset, rec}
 const NUM={nu:['HS',.01,316],V:['HS',5,100],T:['HS',100,1000],x:['IZ',.3,3],p1:['DL',0,200],p2:['DL',0,200],t:['NM',-10,40],pv:['NM',.3,7],tk:['NM',-10,40]};
 function tellParent(){if(INFRAME)try{window.parent.postMessage({k3d:'ready'},location.origin==='null'?'*':location.origin);}catch(e){}}
+let introT=null;
+function endIntro(){if(!introT)return false;clearTimeout(introT);introT=null;document.body.classList.remove('intro');return true;}
 function command(d){
-  if(SC.includes(d.s)&&d.s!==SCENE)setScene(d.s);
+  // kirish animatsiyasi paytida kelgan buyruq uni to'xtatadi va sahnani darhol ko'rsatadi
+  const intro=endIntro(),want=SC.includes(d.s)?d.s:SCENE;if(intro||want!==SCENE)setScene(want);
   if(d.reset){if(SCENE==='holat')preset('normal');else if(SCENE==='izo'){IZ.x=IZ.xv=1;IZ.lq=IZ.lT=null;}else if(SCENE==='dalton')dlBuild(false);else preset('misol');}
   if(['normal','ballon','havo','misol'].includes(d.preset))preset(d.preset);
   if(GAS[d.gas]){HS.gas=d.gas;gasCol();}
@@ -641,7 +644,7 @@ function init(){
     if(calm){document.body.classList.remove('intro');setScene(SCENE);}
     else{ // qisqa kirish: kamera yuqoridan silindr tomonga tushadi
       G2.visible=G3.visible=G4.visible=false;camera.position.set(-5,7,13);controls.target.set(0,1.4,0);
-      setTimeout(()=>{document.body.classList.remove('intro');setScene(SCENE);},2600);}
+      introT=setTimeout(()=>{introT=null;document.body.classList.remove('intro');setScene(SCENE);},2600);}
   }catch(err){console.error(err);const L=$('#loader');L.innerHTML='<div class="err">'+AL('3D modelni ishga tushirib bo‘lmadi. Brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.')+'<br><small></small></div>';L.querySelector('small').textContent=String(err&&err.message||err);return;}
   $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},1000);
   last=performance.now()/1000;animate();READY=true;tellParent();
