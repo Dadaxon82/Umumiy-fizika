@@ -65,46 +65,7 @@ SIMX = {}
 
 # SIMX[15] yo‘q: M15 da PhET o‘rniga o‘z 3D modeli — magnit-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[16] = dict(
-    title="Virtual laboratoriya: elektromagnit induksiya",
-    text="Magnitni g‘altakka kiritib-chiqarib, induksion EYuK paydo bo‘lish shartlarini, uning magnit oqimi o‘zgarish tezligiga va o‘ramlar soniga bog‘liqligini hamda Lens qoidasini tekshiring; "
-         "ikkinchi simulyatsiyada transformator va generator ishlashini miqdoriy o‘rganing.",
-    sims=[
-        P("faradays-law", "Faradey qonuni", "Faraday's Law", desc=
-          "Polosali magnitni bir yoki ikki g‘altak yonida va ichida harakatlantiring: lampochka yonishi va voltmetr ko‘rsatishi orqali induksion EYuK ning kattaligi va ishorasini kuzating; "
-          "magnit kuch chiziqlarini ko‘rsatish mumkin."),
-        P("faradays-electromagnetic-lab", "Faradeyning elektromagnit laboratoriyasi", "Faraday's Electromagnetic Lab", lang="en", desc=
-          "Besh ekran: polosali magnit, qabul qiluvchi g‘altak, elektromagnit, transformator va generator. Induksion tokning magnit kuchi, harakat tezligi, o‘ramlar soni va yuziga bog‘liqligini o‘rganing."),
-    ],
-    steps=[
-        "Sichqoncha bilan polosali magnitni g‘altak ichiga tez kiriting: lampochka yonadi va voltmetr strelkasi og‘adi. Magnitni g‘altak ichida to‘xtating — tok yo‘qoladi. "
-        "Induksion tok faqat g‘altak orqali o‘tuvchi magnit oqimi o‘zgarganda paydo bo‘ladi.",
-        "Endi magnitni g‘altakdan tortib chiqaring: voltmetr strelkasi qarama-qarshi tomonga og‘adi. Magnit oqimi ortganda va kamayganda induksion EYuK ishoralari har xil.",
-        "Magnitni avval sekin, so‘ng tez harakatlantiring: tez harakatda strelka kattaroq og‘adi va lampochka yorqinroq yonadi. "
-        "Induksion EYuK magnit oqimining o‘zgarish tezligiga proporsional — bu Faradey qonuni.",
-        "Pastdagi «Kuch chiziqlari» belgisini yoqing va magnitni g‘altakka yaqinlashtiring: o‘ramlar ichidan o‘tadigan kuch chiziqlari, ya’ni magnit oqimi ortadi. "
-        "Magnitni g‘altakdan uzoqroqda harakatlantirsangiz, oqim kam o‘zgaradi va EYuK kichik bo‘ladi.",
-        "Pastdagi ikki g‘altak tasvirlangan tugma bilan ikki g‘altakli rejimni tanlang: yuqoridagi g‘altakda ikkita, pastdagisida to‘rtta o‘ram bor. Magnitni har bir g‘altakdan bir xil tezlikda o‘tkazib, voltmetr ko‘rsatishini solishtiring: "
-        "o‘ramlari ko‘p g‘altakda EYuK katta — induksion EYuK o‘ramlar soniga proporsional.",
-        "O‘ng pastdagi magnitni aylantirish tugmasi bilan qutblarni almashtiring va tajribani takrorlang: EYuK ishorasi teskari bo‘ladi. Lens qoidasi: induksion tok shunday yo‘nalganki, "
-        "uning magnit maydoni o‘zini hosil qilgan magnit oqimining o‘zgarishiga qarshilik qiladi — yaqinlashayotgan magnitni itaradi, uzoqlashayotganini tortadi.",
-    ],
-    tasks=[
-        r"Magnitni g‘altakka turli tezlikda kiritib, voltmetrning eng katta og‘ishini yozib oling. Natijani Faradey qonuni \(\varepsilon_i=-N\,\Delta\Phi/\Delta t\) bilan tushuntiring: tezlik ikki marta ortsa, EYuK qanday o‘zgaradi?",
-        r"Radiusi 2 sm, o‘ramlari soni \(N=200\) bo‘lgan g‘altak ichidagi magnit induksiyasi 0,1 s ichida 0 dan 0,5 T gacha bir tekis ortdi. Induksion EYuK ni hisoblang (javob: ≈ 1,26 V).",
-        r"Lens qoidasini energiyaning saqlanish qonuni bilan bog‘lab tushuntiring: agar induksion tok yaqinlashayotgan magnitni tortsa, nima bo‘lardi? Vaščák «Valtenxofen mayatnigi» animatsiyasida uyurmaviy toklar tebranishni qanday so‘ndirishini kuzating.",
-        r"Induktivligi \(L=0{,}2\) H bo‘lgan g‘altakdagi tok 0,05 s ichida 4 A dan nolgacha bir tekis kamaydi. O‘zinduksiya EYuK ni va g‘altakda to‘plangan magnit maydon energiyasi \(W=LI^2/2\) ni hisoblang (javob: 16 V; 1,6 J).",
-        r"Uzunligi \(l=0{,}5\) m, o‘ramlari soni \(N=1000\), kesim yuzi \(S=10\) sm² bo‘lgan solenoid induktivligini \(L=\mu_0N^2S/l\) bo‘yicha hisoblang (javob: ≈ 2,5 mH).",
-        r"«Faradeyning elektromagnit laboratoriyasi» ning «Transformer» ekranida birlamchi g‘altak toki va ikkilamchi g‘altak o‘ramlari sonini o‘zgartirib, lampochka yorqinligini kuzating. O‘zaro induksiya hodisasini tushuntiring: transformator nima uchun faqat o‘zgaruvchan tokda ishlaydi?",
-    ],
-    links=[
-        V("mag_indukce_accel", "Elektromagnit induksiya", "Magnit oqimi o‘zgarganda g‘altakda induksion tokning paydo bo‘lishi."),
-        V("mag_lenz", "Lens qoidasi", "Induksion tok yo‘nalishi va magnitning halqa bilan o‘zaro ta’siri."),
-        V("mag_indukce", "O‘zinduksiya", "Zanjir ulanganda va uzilganda induktiv g‘altakdagi tokning o‘zgarishi."),
-        V("ac_waltenhofen", "Valtenxofen mayatnigi", "Uyurmaviy toklarning tebranishlarni so‘ndirishi."),
-        V("mag_faraday_disk", "Faradey diski", "Magnit maydonda aylanayotgan diskda EYuK hosil bo‘lishi."),
-    ],
-)
+# SIMX[16] yo‘q: M16 da PhET o‘rniga o‘z 3D modeli — induksiya-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[17] = dict(
     title="Virtual laboratoriya: tebranish konturi va elektromagnit to‘lqinlar",
