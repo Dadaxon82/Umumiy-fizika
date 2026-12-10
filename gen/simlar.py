@@ -74,43 +74,7 @@ SIMX = {}
 # ============================ IV. OPTIKA ============================
 # SIMX[19] yo‘q: M19 da PhET o‘rniga o‘z 3D modeli — interferensiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
-SIMX[20] = dict(
-    title="Virtual laboratoriya: yorug‘lik difraksiyasi",
-    text="Lazer nurini doiraviy teshik, tor tirqish va ikki o‘lchamli panjaradan o‘tkazib, uzoqdagi ekranda Fraungofer difraksion manzarasini kuzating: "
-         "manzaraning teshik o‘lchami va to‘lqin uzunligiga bog‘liqligini hamda panjara formulasini tekshiring.",
-    sims=[
-        P("wave-interference", "Yorug‘lik difraksiyasi", "Wave Interference", q="initialScreen=4", desc=
-          "«Difraksiya» ekranida lazer nuri tanlangan shakldagi teshikdan (doira, to‘rtburchak, doira va kvadrat, nuqtalar panjarasi) o‘tadi: chapda teshik (masshtab 0,1 mm), "
-          "o‘ngda uzoqdagi ekrandagi difraksion manzara (masshtab 10 mm) ko‘rsatiladi. To‘lqin uzunligi va teshik o‘lchamlarini o‘zgartirish mumkin."),
-    ],
-    steps=[
-        "«Difraksiya» ekranida lazerning qizil tugmasini bosib, uni yoqing. Nur chap paneldagi to‘siqdagi teshikdan o‘tadi, o‘ng panelda esa uzoqdagi ekranda hosil bo‘lgan difraksion manzara ko‘rinadi. "
-        "Masshtablarga e’tibor bering: teshik paneli — nol butun bir millimetr, manzara paneli — o‘n millimetr.",
-        "Doiraviy teshik tanlangan: ekranda markaziy yorug‘ dog‘ va uni o‘rab turgan qorong‘i va yorug‘ halqalar bor. «Diametr» ni oshiring — dog‘ va halqalar kichrayadi. "
-        "Diametrni kamaytirsangiz, manzara kengayadi: teshik qancha tor bo‘lsa, yorug‘lik shuncha katta burchakka og‘adi.",
-        "«To‘lqin uzunligi» ni qizil rangga — taxminan yetti yuz nanometrga suring: halqalar kattalashadi; binafsha rangda esa kichrayadi. "
-        "Difraksiya burchagi to‘lqin uzunligining teshik o‘lchamiga nisbatiga bog‘liq.",
-        "Ikkinchi tugma — to‘rtburchak teshikni tanlang. «Eni» ni nol butun nol to‘rt millimetrgacha kamaytirib, «Bo‘yi» ni nol butun qirq millimetrga oshiring: bu tor tirqish. "
-        "Manzara tirqishning tor tomoni bo‘ylab yoyiladi va markaziy maksimum yon maksimumlardan ikki marta keng bo‘ladi — bitta tirqishdagi Fraungofer difraksiyasi.",
-        "To‘rtinchi tugma — nuqtalar panjarasini tanlang: bu ikki o‘lchamli difraksion panjara. Ekranda aniq, alohida maksimumlar to‘ri hosil bo‘ladi. "
-        "«Oraliq masofa» ni kamaytiring: maksimumlar bir-biridan uzoqlashadi — panjara davri kichrayganda difraksiya burchagi ortadi.",
-        "«Tartibsizlik» slayderini «Bor» tomonga suring: teshiklar tartibsiz joylashganda alohida maksimumlar yo‘qolib, yoyilgan dog‘ qoladi. "
-        "Rentgen nurlarining kristallardagi difraksiyasi ham atomlarning tartibli joylashuviga asoslangan.",
-    ],
-    tasks=[
-        r"Doiraviy teshik diametrini 0,05; 0,1; 0,2 va 0,4 mm qilib, markaziy dog‘ diametrini o‘lchang. Dog‘ o‘lchami \(1/D\) ga proporsional ekanini ko‘rsating: birinchi qorong‘i halqa \(\sin\theta_1=1{,}22\lambda/D\) shartiga mos.",
-        r"Tor tirqish uchun ekrandagi minimumlar orasidagi masofalarni o‘lchang. Minimum sharti \(b\sin\varphi=k\lambda\) ga ko‘ra tirqish kengligi \(b\) ikki marta oshirilsa, markaziy maksimum kengligi qanday o‘zgaradi?",
-        r"1 mm da 600 ta shtrix bo‘lgan difraksion panjaraga \(\lambda=500\) nm yorug‘lik tik tushmoqda. Kuzatiladigan eng katta tartibni va birinchi tartibli maksimum burchagini \(d\sin\varphi=k\lambda\) bo‘yicha toping (javob: \(k_{\max}=3\); \(\varphi_1\approx17{,}5^\circ\)).",
-        r"Panjaraning ajrata olish qobiliyati \(R=\lambda/\Delta\lambda=kN\). Natriyning 589,0 va 589,6 nm chiziqlarini birinchi tartibda ajratish uchun panjarada kamida nechta shtrix bo‘lishi kerak? (javob: ≈ 982)",
-        r"Radiusi \(r=1\) mm bo‘lgan doiraviy teshikka \(\lambda=500\) nm yassi to‘lqin tushmoqda; ekran \(L=1\) m masofada. Teshikka nechta Frenel zonasi sig‘adi va ekran markazi yorug‘ bo‘ladimi yoki qorong‘i? \(m=r^2/(L\lambda)\) (javob: 2 ta — qorong‘i).",
-        r"Rentgen nurlari kristallda Vulf–Bregg sharti \(2d\sin\theta=k\lambda\) bo‘yicha qaytadi. Tekisliklar oralig‘i \(d=0{,}28\) nm, \(\lambda=0{,}154\) nm bo‘lsa, birinchi tartib uchun sirpanish burchagini toping (javob: ≈ 16°).",
-    ],
-    links=[
-        V("opt_difrakce", "Difraksion panjara", "Panjara davri va to‘lqin uzunligining difraksion spektrga ta’siri."),
-        V("kv_huygens", "Gyuygens–Frenel prinsipi", "To‘lqin frontining ikkilamchi manbalar orqali tarqalishi."),
-        V("atom_dg", "Devisson–Jermer tajribasi", "Elektronlarning kristalldagi difraksiyasi — zarralarning to‘lqin xossasi."),
-    ],
-)
+# SIMX[20] yo‘q: M20 da PhET o‘rniga o‘z 3D modeli — difraksiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
 SIMX[21] = dict(
     title="Virtual laboratoriya: yorug‘lik dispersiyasi va prizma",
