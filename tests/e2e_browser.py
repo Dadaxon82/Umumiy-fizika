@@ -156,10 +156,40 @@ SIMS_JS = r"""async () => {
   return out;
 }"""
 
-MODEL_JS = r"""() => { const cs = [...document.querySelectorAll('canvas')].filter(c => c.width > 0 && c.height > 0);
-  for (const c of cs) { let gl = null; try { gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) {}
-    if (gl) return {canvas: cs.length, webgl: !gl.isContextLost(), w: c.width, h: c.height}; }
-  return {canvas: cs.length, webgl: false}; }"""
+# sahifa o‘zi yaratgan kontekst turini yozib boradi: getContext('webgl2') ni test chaqirsa, kontekstsiz canvasda yangisi yaratilib qolardi
+CTX_INIT = r"""(() => { const g = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (t, ...a) { const r = g.call(this, t, ...a); if (r && !this.__ctx) this.__ctx = t; return r; }; })();"""
+
+MODEL_JS = r"""() => { const cs = [...document.querySelectorAll('canvas')];
+  const c = cs.find(x => /webgl/.test(x.__ctx || '')); if (!c) return {canvas: cs.length, webgl: false};
+  const gl = c.getContext(c.__ctx); c.setAttribute('data-e2e-gl', '');
+  return {canvas: cs.length, webgl: !!gl && !gl.isContextLost(), type: c.__ctx, w: c.width, h: c.height}; }"""
+
+# WebGL konteksti yo‘qolsa (GPU drayveri qayta ishga tushsa va h.k.) model tiklanishi kerak (three.js hodisalari)
+CTXLOSS_JS = r"""async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+  const c = document.querySelector('canvas[data-e2e-gl]'); if (!c) return {ok: false, why: 'WebGL canvas yo‘q'};
+  const gl = c.getContext(c.__ctx), ext = gl.getExtension('WEBGL_lose_context');
+  if (!ext) return {ok: null, why: 'WEBGL_lose_context kengaytmasi yo‘q'};
+  const lost = new Promise(r => c.addEventListener('webglcontextlost', () => r(true), {once: true}));
+  ext.loseContext(); const wasLost = await Promise.race([lost, wait(2000).then(() => false)]);
+  await wait(300);   // tiklashga ruxsat hodisa ishlovchilari (three.js preventDefault) tugagandan keyin beriladi
+  const back = new Promise(r => c.addEventListener('webglcontextrestored', () => r(true), {once: true}));
+  ext.restoreContext(); const restored = await Promise.race([back, wait(3000).then(() => false)]);
+  await wait(1000);
+  return {ok: wasLost && restored && !gl.isContextLost(), lost: wasLost, restored, sel: c.id ? '#' + c.id : 'canvas'}; }"""
+
+# o‘zi boshlanadigan harakat to‘xtatiladi (WCAG 2.2.2), «Harakatni kamaytirish» da model to‘xtatilgan holda ochiladi
+MOTION_JS = r"""async (reduce) => { const wait = ms => new Promise(r => setTimeout(r, ms));
+  const b = document.querySelector('.sim-box[data-sim="' + window.__simKey + '"]'); if (!b) return {ok: false, why: 'model yo‘q'};
+  b.scrollIntoView({block: 'center'}); await wait(500);
+  const pb = b.querySelector('[data-pause]'), cv = b.querySelector('canvas'), snap = () => cv.toDataURL();
+  if (!pb) return {ok: false, why: 'Pauza tugmasi yo‘q'};
+  const r = {label0: pb.textContent};
+  if (reduce) { const a = snap(); await wait(800); r.still = snap() === a; r.ok = r.still && /Davom|Давом/.test(r.label0); return r; }
+  const a = snap(); await wait(600); r.moving = snap() !== a;
+  pb.click(); await wait(200); const p = snap(); await wait(800); r.pausedStill = snap() === p; r.label1 = pb.textContent;
+  pb.click(); await wait(600); r.resumed = snap() !== p;
+  r.ok = r.moving && r.pausedStill && r.resumed && r.label0 !== r.label1; return r; }"""
 
 # faqat «namoyish» tugmasi (data-tour3d) bor 3D bloklar ko‘prik orqali boshqariladi
 BRIDGE_SEL = "[...document.querySelectorAll('.sim3d')].filter(b => b.querySelector('[data-tour3d]')).map(b => b.querySelector('iframe')).filter(Boolean)"
@@ -251,11 +281,40 @@ def run_browser(pw, name, args, manifest):
         report["models"] = {}
         for p in sorted(ROOT.glob("*-modellari.html")):
             page = ctx.new_page()
+            page.add_init_script(CTX_INIT)
             w = Watch(page, base)
             page.goto(base + p.name, wait_until="load", timeout=90000)
             page.wait_for_timeout(2500)
-            report["models"][p.name] = {**page.evaluate(MODEL_JS), "errors": w.errors + w.console}
+            m = page.evaluate(MODEL_JS)
+            if m.get("webgl"):
+                cv = page.locator("canvas[data-e2e-gl]").first
+                before = len(cv.screenshot())
+                m["ctxloss"] = page.evaluate(CTXLOSS_JS)
+                after = len(cv.screenshot())
+                # bir xil rangli (bo‘sh) kadr PNG da juda kichik bo‘ladi: tiklangandan keyin sahna yana chizilishi kerak
+                m["ctxloss"]["png_ratio"] = round(after / max(before, 1), 2)
+                m["ctxloss"]["ok"] = bool(m["ctxloss"].get("ok")) and m["ctxloss"]["png_ratio"] >= 0.3
+            report["models"][p.name] = {**m, "errors": w.errors + w.console}
             page.close()
+    if "motion" in args.only:
+        report["motion"] = {}
+        page = ctx.new_page()
+        page.goto(base + "lecture1.html", wait_until="load")
+        anim = page.evaluate("() => Object.keys(window.YAF_SIMS || {}).filter(k => YAF_SIMS[k].anim)")
+        page.close()
+        for reduce in (False, True):
+            c2 = browser.new_context(viewport={"width": 1366, "height": 900}, reduced_motion="reduce" if reduce else "no-preference")
+            for key in anim:
+                host = next((p.name for p in sorted(ROOT.glob("*.html")) if f'data-sim="{key}"' in p.read_text(encoding="utf-8")), None)
+                if not host:
+                    report["motion"][f"{key}{'@reduce' if reduce else ''}"] = {"ok": False, "why": "sahifa topilmadi"}
+                    continue
+                page = c2.new_page()
+                page.add_init_script(f"window.__simKey = {json.dumps(key)};")
+                page.goto(base + host, wait_until="load", timeout=90000)
+                report["motion"][f"{key}{'@reduce' if reduce else ''}"] = {"page": host, **page.evaluate(MOTION_JS, reduce)}
+                page.close()
+            c2.close()
     if "bridge" in args.only:
         report["bridge"] = {}
         for p in sorted(ROOT.glob("lecture*.html"), key=lambda x: int(re.sub(r"\D", "", x.name))):
@@ -330,6 +389,11 @@ def summarize(r, strict_audio):
     for k, m in (r.get("models") or {}).items():
         if not m.get("webgl") or m.get("errors"):
             fails.append(f"models {k}: webgl={m.get('webgl')} {m.get('errors', [])[:2]}")
+        if m.get("ctxloss") and m["ctxloss"].get("ok") is False:
+            fails.append(f"models {k}: WebGL konteksti tiklanmadi {m['ctxloss']}")
+    for k, mo in (r.get("motion") or {}).items():
+        if not mo.get("ok"):
+            fails.append(f"motion {k}: {mo}")
     for k, lst in (r.get("bridge") or {}).items():
         for b in lst:
             if b and not b["ok"]:
@@ -349,7 +413,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--browser", nargs="+", default=["msedge"], choices=["msedge", "chromium", "firefox", "webkit"])
     ap.add_argument("--pages", choices=["all", "key"], default="all")
-    ap.add_argument("--only", nargs="+", default=["pages", "sims", "models", "bridge", "audio", "responsive", "axe"])
+    ap.add_argument("--only", nargs="+", default=["pages", "sims", "models", "motion", "bridge", "audio", "responsive", "axe"])
     ap.add_argument("--axe", type=Path, help="axe.min.js fayli (axe-core)")
     ap.add_argument("--sample-mp3", type=Path, help="sparse nusxada MP3 bo‘lmasa, audio testida shu fayl beriladi")
     ap.add_argument("--strict-audio", action="store_true", help="MP3 si yo‘q nutq matnini xato deb hisoblash")
