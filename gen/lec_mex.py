@@ -281,6 +281,56 @@ $$x=x'+ut,\qquad y=y',\qquad z=z',\qquad t=t'$$
 L.append(dict(
  n=4, short="Tabiatdagi kuchlar", sim="spring", refs=[1, 2, 3], intl=["halliday", "openstax1", "young"], tn=["TN1", "TN6", "TN7"],
  phet=[("Hooke's Law", "hookes-law"), ("Friction", "friction"), ("Gravity Force Lab", "gravity-force-lab")],
+ sim3d={"app": "kuchlar-modellari.html", "tour": "kuchlar",
+        "hint": "Model o‘zi parametrlarni o‘zgartirib, Guk qonuni, vazn va tortishish qonunini namoyish qiladi; so‘ng boshqaruv sizga o‘tadi.", "title": "Interaktiv model: elastiklik kuchi va butun olam tortishish qonuni (3D)",
+        "text": "Three.js asosidagi 3D model, to‘rt sahna. «Prujina»: prujinaga kuch qo‘yib, Guk qonunini o‘lchang, ikki prujinani parallel va ketma-ket ulang; F(x) grafigi ostidagi yuza — deformatsiya energiyasi kx²/2. "
+                "«Liftda vazn»: tezlanish bilan harakatlanuvchi liftdagi tarozi ko‘rsatishi P = m(g + a), o‘ta yuklanish va vaznsizlik. "
+                "«Tortishish»: ikki shar orasidagi gravitatsion kuch F = Gm₁m₂/r² ning massa va masofaga bog‘liqligi. "
+                "«Orbita»: sun’iy yo‘ldoshni turli balandlik va tezlikda uchirib, birinchi va ikkinchi kosmik tezlikni tekshiring — yo‘ldosh Yerga tushadi, aylana yoki ellips bo‘ylab aylanadi yoki uzoqlashib ketadi.",
+        "note": "Sahnalarni chap yuqoridagi tugmalar (klaviaturada 1–4) bilan almashtiring; parametrlar, natijalar jadvali va grafiklar o‘ng panelda. Probel — pauza yoki yo‘ldoshni uchirish, F — to‘liq ekran. "
+                "Sahnani sichqoncha bilan aylantiring, g‘ildirak bilan yaqinlashtiring. «Orbita» sahnasida vaqt tezlashtirilgan: bir soniyada 10 daqiqa o‘tadi. "
+                "Model Three.js (WebGL) kutubxonasi bilan ishlaydi va internetsiz ham ochiladi.",
+        # «Ovozli namoyish»: (iframe ichidagi modelga buyruq, izoh matni) — app.js dagi [data-tour3d]; buyruqlar kuchlar-modellari.html dagi command() da
+        "steps": [
+                  ({"s": "prujina", "mode": "bir", "k1": 200, "F": 0, "slow": 1},
+                   "Guk qonunidan boshlaymiz. Bikrligi ikki yuz nyuton metr bo‘lgan prujina devorga mahkamlangan, unga hali kuch qo‘yilmagan: prujina deformatsiyalanmagan, elastiklik kuchi nolga teng."),
+                  ({"F": 50},
+                   "Prujinaga ellik nyuton kuch qo‘ydik. U nol butun yigirma besh metrga cho‘zildi. Yashil strelka — elastiklik kuchi: u qo‘yilgan kuchga teng va qarama-qarshi yo‘nalgan."),
+                  ({"F": 100},
+                   "Kuchni ikki marta oshirdik — cho‘zilish ham ikki marta ortib, nol butun besh metr bo‘ldi. Cho‘zilish kuchga to‘g‘ri proporsional: bu Guk qonuni. "
+                   "Grafikdagi bo‘yalgan uchburchak yuzasi — deformatsiya energiyasi, yigirma besh joul."),
+                  ({"F": -60},
+                   "Kuchni manfiy qilsak, prujina siqiladi: siljish nol butun uch metr, elastiklik kuchi endi devordan uzoqqa yo‘nalgan."),
+                  ({"mode": "par", "k1": 200, "k2": 400, "F": 60},
+                   "Endi bikrligi ikki yuz va to‘rt yuz nyuton metr bo‘lgan ikki prujinani parallel ulaymiz. Ularning bikrliklari qo‘shiladi: olti yuz nyuton metr. Oltmish nyuton kuchda siljish atigi nol butun bir metr."),
+                  ({"mode": "ket"},
+                   "Xuddi shu prujinalarni ketma-ket ulaymiz. Endi bikrliklarning teskari qiymatlari qo‘shiladi va umumiy bikrlik taxminan yuz o‘ttiz uch nyuton metr. "
+                   "Har bir prujinaga bir xil oltmish nyuton kuch ta’sir qiladi, shuning uchun yumshoqroq prujina ikki marta ko‘p cho‘ziladi."),
+                  ({"s": "lift", "lm": 70, "la": 0, "stop": True, "slow": 0.5},
+                   "Endi og‘irlik kuchi va vaznni solishtiramiz. Yetmish kilogrammli odam tinch turgan liftda tarozida turibdi. Tarozi taxminan olti yuz sakson yetti nyuton ko‘rsatmoqda: vazn og‘irlik kuchiga teng."),
+                  ({"la": 2},
+                   "Lift ikki metr sekund kvadrat tezlanish bilan yuqoriga ko‘tarila boshladi. Tarozi endi taxminan sakkiz yuz yigirma yetti nyuton ko‘rsatmoqda: vazn m karra g plyus a ga teng, odam o‘ta yuklanishni sezadi. "
+                   "Og‘irlik kuchi esa o‘zgarmadi."),
+                  ({"la": -2},
+                   "Lift tormozlanmoqda: tezlanish pastga yo‘nalgan. Vazn kamayib, taxminan besh yuz qirq yetti nyuton bo‘ldi."),
+                  ({"la": -9.81, "stop": True, "slow": 0.25},
+                   "Tros uzilib, lift erkin tushayotgan bo‘lsin: tezlanish g ga teng va pastga yo‘nalgan. Tarozi nolni ko‘rsatmoqda — bu vaznsizlik holati. "
+                   "Og‘irlik kuchi yo‘qolmadi: u odamga ham, liftga ham bir xil tezlanish beradi."),
+                  ({"s": "tortish", "m1": 1000, "m2": 1000, "r": 2, "slow": 1},
+                   "Butun olam tortishish qonuni. Massasi ming kilogrammdan bo‘lgan ikki shar markazlari orasidagi masofa ikki metr. Ular bir-birini taxminan o‘n olti mikronyuton kuch bilan tortadi — "
+                   "bu bir sharning og‘irlik kuchidan qariyb olti yuz million marta kichik. Shuning uchun kundalik jismlar orasidagi tortishishni sezmaymiz."),
+                  ({"r": 4},
+                   "Masofani ikki marta oshirdik — kuch to‘rt marta kamaydi: tortishish kuchi masofa kvadratiga teskari proporsional. Ikkala sharga ta’sir etuvchi kuchlar teng va qarama-qarshi yo‘nalgan."),
+                  ({"s": "orbita", "h": 400, "v1": True, "launch": True, "slow": 1},
+                   "Sun’iy yo‘ldoshni to‘rt yuz kilometr balandlikdan gorizontal uchiramiz. Tezligi sekundiga yetti butun o‘ndan yetti kilometr — shu balandlik uchun birinchi kosmik tezlik. "
+                   "Yo‘ldosh aylana orbita bo‘ylab harakatlanadi: Yerning tortishish kuchi unga markazga intilma tezlanish beradi."),
+                  ({"ov": 9, "launch": True},
+                   "Tezlikni sekundiga to‘qqiz kilometrga oshirdik: orbita elliptik bo‘lib qoldi. Yo‘ldosh Yerdan sakkiz ming kilometrdan ortiq uzoqlashib, yana qaytib keladi."),
+                  ({"ov": 6.5, "launch": True},
+                   "Tezlik birinchi kosmik tezlikdan kichik bo‘lsa, yo‘ldosh Yerga qulab tushadi."),
+                  ({"v2": True, "launch": True},
+                   "Ikkinchi kosmik tezlikda — bu balandlikda sekundiga taxminan o‘n bir kilometr — yo‘ldosh Yer tortishishini yengib, qaytib kelmaydi."),
+                  ]},
  title="Tabiatdagi kuchlar va ularning xossalari: elastiklik, ishqalanish, gravitatsiya. Og‘irlik kuchi va vazn",
  goal="Elastiklik kuchi va Guk qonuni, Yung moduli, ishqalanish kuchlarining turlari, butun olam tortishish qonuni, og‘irlik kuchi va vazn tushunchalarini o‘rganish; kuchlarning fizik tabiatini va qo‘llanish chegaralarini tushunish.",
  outcomes=["Guk qonunini bikrlik va Yung moduli orqali ifodalaydi, mexanik kuchlanish va nisbiy deformatsiyani hisoblaydi;", "tinchlikdagi, sirpanish va dumalash ishqalanishini farqlaydi;", "butun olam tortishish qonunidan erkin tushish tezlanishi va kosmik tezlikni hisoblaydi;", "og‘irlik kuchi va vazn farqini, vaznsizlik va o‘ta yuklanish holatlarini tushuntiradi."],
@@ -302,7 +352,13 @@ $$F=G\frac{m_1m_2}{r^2},\qquad G=6{,}674\cdot10^{-11}\ \text{N·m}^2/\text{kg}^2
            r"\(S=\pi d^2/4=7{,}85\cdot10^{-7}\) m². \(\sigma=F/S=1{,}27\cdot10^8\) Pa \(=127\) MPa. \(\varepsilon=\sigma/E=6{,}4\cdot10^{-4}\). \(\Delta l=\varepsilon l_0=1{,}27\) mm."),
           ("Yer sun’iy yo‘ldoshi", r"Yer sirtidan 300 km balandlikda aylana orbita bo‘ylab uchayotgan yo‘ldoshning tezligi va aylanish davrini toping (\(R_\text{Y}=6370\) km, \(g_0=9{,}8\) m/s²).",
            r"Gravitatsiya markazga intilma kuchni ta’minlaydi: \(v=\sqrt{g_0R^2/(R+h)}=\sqrt{9{,}8\cdot(6{,}37\cdot10^6)^2/6{,}67\cdot10^6}\approx7{,}73\) km/s. \(T=2\pi(R+h)/v\approx5420\) s \(\approx90\) min.")],
- simtask=["1-misoldagi qiymatlarni (F = 100 N, L₀ = 2 m, d = 1 mm, po‘lat) o‘rnating va uzayishni hisob bilan solishtiring.", "Bir xil kuchda to‘rt materialni taqqoslang: uzayish Yung moduliga qanday bog‘liq?", "Diametrni ikki marta oshiring — uzayish necha marta kamayadi va nima uchun?"],
+ simtask=["1-misoldagi qiymatlarni (F = 100 N, L₀ = 2 m, d = 1 mm, po‘lat) o‘rnating va uzayishni hisob bilan solishtiring.", "Bir xil kuchda to‘rt materialni taqqoslang: uzayish Yung moduliga qanday bog‘liq?", "Diametrni ikki marta oshiring — uzayish necha marta kamayadi va nima uchun?",
+          r"<b>3D model.</b> «Prujina» sahnasida \(k=200\) N/m da kuchni −100 dan 100 N gacha 20 N qadam bilan o‘zgartirib, siljishni «Yozib olish» tugmasi bilan jadvalga yozing. \(x(F)\) grafigini chizing va uning qiyaligidan \(k\) ni toping.",
+          r"<b>3D model.</b> \(k_1=200\) va \(k_2=400\) N/m prujinalarni avval parallel, so‘ng ketma-ket ulang. \(F=60\) N da siljishlarni o‘lchab, \(k_{par}=k_1+k_2\) va \(1/k_{ket}=1/k_1+1/k_2\) formulalarini tekshiring.",
+          r"<b>3D model.</b> \(k=200\) N/m da \(F=\) 25, 50, 75, 100 N uchun deformatsiya energiyasini yozib oling. Siljish ikki marta ortganda energiya necha marta ortadi? \(E_p=kx^2/2\) bilan solishtiring.",
+          r"<b>3D model.</b> «Liftda vazn» sahnasida 70 kg odam uchun \(a=\) −9,81; −2; 0; 2; 5 m/s² da tarozi ko‘rsatishini yozing va \(P(a)\) grafigini chizing. Grafik \(a\) o‘qini qayerda kesib o‘tadi va nima uchun?",
+          r"<b>3D model.</b> «Tortishish» sahnasida massalarni o‘zgarmas qoldirib, masofani 2, 4, 8 m qiling: kuch necha marta kamayadi? Jadvaldagi \(F\), \(m_1\), \(m_2\), \(r\) dan \(G=Fr^2/(m_1m_2)\) ni hisoblang.",
+          r"<b>3D model.</b> «Orbita» sahnasida \(h=\) 400, 2000 va 20 000 km uchun birinchi kosmik tezlikni avval \(v_1=\sqrt{GM/(R+h)}\) formula bilan hisoblang, so‘ng «v = v₁» tugmasi bilan tekshiring. Balandlik ortganda \(v_1\) va aylanish davri qanday o‘zgaradi?"],
  mistakes=[("“Ishqalanish kuchi har doim μN ga teng.”", "Tinch turgan jismga ta’sir etuvchi ishqalanish tashqi kuchga teng; faqat uning maksimal qiymati \\(\\mu_0N\\)."),
            ("“Vazn va og‘irlik kuchi bir xil narsa.”", "Og‘irlik kuchi jismga, vazn esa tayanchga qo‘yilgan; tezlanish bilan harakatda ular farq qiladi."),
            ("“Kosmonavtlar orbitada vaznsiz, chunki u yerda gravitatsiya yo‘q.”", "300 km balandlikda \\(g\\approx8{,}9\\) m/s²; vaznsizlik — erkin tushish holati.")],

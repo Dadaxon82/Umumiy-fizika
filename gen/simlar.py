@@ -39,42 +39,7 @@ SIMX = {}
 
 # SIMX[3] yo‘q: M3 da PhET o‘rniga o‘z 3D modeli — nyuton-modellari.html (gen/lec_mex.py dagi sim3d)
 
-SIMX[4] = dict(
-    title="Virtual laboratoriya: elastiklik kuchi va butun olam tortishish qonuni",
-    text="Prujinaga kuch qo‘yib, Guk qonunini o‘lchang, prujinalarni parallel va ketma-ket ulang, deformatsiya energiyasini hisoblang; "
-         "ikkinchi simulyatsiyada ikki jismning gravitatsion tortishish kuchini massa va masofaga bog‘liq holda tekshiring.",
-    sims=[
-        P("hookes-law", "Guk qonuni", "Hooke's Law", q="initialScreen=1", desc=
-          "Uch ekran: «Kirish» (bitta yoki ikkita prujina), «Sistemalar» (parallel va ketma-ket ulash), «Energiya» (potensial energiya va kuch grafiklari). "
-          "Qo‘yilgan kuch, elastiklik kuchi, siljish va muvozanat nuqtasi ko‘rsatiladi."),
-        P("gravity-force-lab", "Tortishish kuchi", "Gravity Force Lab", desc=
-          "Ikki sharning massasi va ular orasidagi masofani o‘zgartirib, gravitatsion tortishish kuchini o‘lchang; kuch vektorlari va son qiymatlari ko‘rsatiladi."),
-    ],
-    steps=[
-        "«Kirish» ekranida o‘ng paneldagi «Qo‘yilgan kuch», «Elastiklik kuchi», «Siljish» va «Qiymatlar» belgilarini yoqing. Prujina bikirligi ikki yuz nyuton metr.",
-        "«Qo‘yilgan kuch» slayderini ellik nyutonga o‘rnating: prujina nol butun yigirma besh metrga cho‘ziladi. Elastiklik kuchi qo‘yilgan kuchga teng, lekin qarama-qarshi yo‘nalgan.",
-        "Kuchni yuz nyutonga oshiring: siljish ham ikki marta ortadi. Kuchni manfiy qiling — prujina siqiladi. Siljish kuchga to‘g‘ri proporsional: bu Guk qonuni.",
-        "Endi bikirlikni to‘rt yuz nyuton metrga oshiring: xuddi shu kuchda siljish ikki marta kamayadi. Bikirlik prujinaning materiali, o‘ramlar soni va o‘lchamlariga bog‘liq.",
-        "«Sistemalar» ekraniga o‘ting. Avval parallel ulangan ikki prujinaga, so‘ng o‘ngdagi tugma bilan ketma-ket ulangan prujinalarga bir xil kuch qo‘yib, siljishlarni solishtiring. "
-        "Parallel ulanishda bikirliklar qo‘shiladi, ketma-ket ulanishda esa ularning teskari qiymatlari qo‘shiladi.",
-        "«Energiya» ekranida «Energiya grafigi» ni tanlang va siljishni o‘zgartiring: potensial energiya siljish kvadratiga proporsional, grafik — parabola. Siljish ikki marta ortsa, energiya to‘rt marta ortadi.",
-    ],
-    tasks=[
-        r"«Kirish» ekranida \(k=200\) N/m da qo‘yilgan kuchni −100 dan 100 N gacha 20 N qadam bilan o‘zgartirib, \(x(F)\) jadvalini to‘ldiring. Grafik qiyaligidan \(k\) ni toping va sozlangan qiymat bilan solishtiring.",
-        r"«Sistemalar» ekranida \(k_1=200\) va \(k_2=400\) N/m prujinalarni avval parallel, so‘ng ketma-ket ulang. \(F=60\) N da siljishlarni o‘lchab, \(k_{par}=k_1+k_2\) va \(1/k_{ket}=1/k_1+1/k_2\) formulalarini tekshiring.",
-        r"«Energiya» ekranida \(k=100\) N/m da siljish 0,2; 0,4; 0,6; 0,8 m bo‘lganda potensial energiyani yozib oling va \(E_p=kx^2/2\) bilan solishtiring. Energiya grafigi va kuch grafigi orasidagi bog‘lanishni (yuza) tushuntiring.",
-        r"«Tortishish kuchi» simulyatsiyasida massalarni o‘zgarmas qoldirib, masofani 2, 4, 8 m qiling: kuch necha marta kamayadi? O‘lchangan \(F\), \(m_1\), \(m_2\), \(r\) dan gravitatsiya doimiysi \(G=Fr^2/(m_1m_2)\) ni hisoblang.",
-        r"1000 kg li ikki shar markazlari orasidagi masofa 2 m bo‘lganda tortishish kuchini o‘lchang va uni bitta sharning og‘irligi \(mg\) bilan solishtiring. Kundalik hayotda jismlar orasidagi gravitatsion tortishish nima uchun sezilmaydi?",
-        r"Vaščák «Lift» animatsiyasida lift yuqoriga va pastga tezlanish bilan harakatlanganda tarozi ko‘rsatishini kuzating: vazn \(P=m(g\pm a)\) ekanini va erkin tushishda vaznsizlik holatini tushuntiring.",
-    ],
-    links=[
-        V("mf_young", "Cho‘zilish deformatsiyasi", "Sterjenning nisbiy uzayishi va mexanik kuchlanish: Guk qonuni va Yung moduli."),
-        V("mech_treni", "Ishqalanish kuchi", "Sirpanish ishqalanishining normal bosim kuchi va sirt turiga bog‘liqligi."),
-        V("gp_cavendish", "Kavendish tajribasi", "Buralma tarozida gravitatsiya doimiysini o‘lchash."),
-        V("mech_vytah", "Liftdagi vazn", "Tezlanish bilan harakatlanuvchi liftda jism vaznining o‘zgarishi."),
-        V("gp_beztizny", "Vaznsizlik", "Erkin tushayotgan sistemadagi jismlarning vaznsizlik holati."),
-    ],
-)
+# SIMX[4] yo‘q: M4 da PhET o‘rniga o‘z 3D modeli — kuchlar-modellari.html (gen/lec_mex.py dagi sim3d)
 
 SIMX[5] = dict(
     title="Virtual laboratoriya: impuls va energiyaning saqlanishi",
