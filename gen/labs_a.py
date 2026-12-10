@@ -23,7 +23,7 @@ $$L=N+k\Delta$$
 # Silindr o'lchovlari (mm) — o'z natijalaringizni kiriting
 d = np.array([20.1, 20.2, 20.1, 20.2, 20.1])
 h = np.array([45.3, 45.2, 45.3, 45.2, 45.3])
-T95 = {3: 4.30, 4: 3.18, 5: 2.78, 6: 2.57, 7: 2.45, 8: 2.36, 10: 2.26}  # Styudent koeffitsiyenti, P = 0,95
+T95 = {2: 12.71, 3: 4.30, 4: 3.18, 5: 2.78, 6: 2.57, 7: 2.45, 8: 2.36, 9: 2.31, 10: 2.26}  # Styudent koeffitsiyenti, P = 0,95
 D_ASB = 0.1  # asbob (nonius) xatoligi, mm
 
 def natija(x, nom):
@@ -78,7 +78,7 @@ $$\rho_x=\rho_\text{suv}\frac{m_2-m_0}{m_1-m_0}$$
  steps=["Piknometrni yuvib, quriting va bo‘sh holda (tiqini bilan) tortib, m₀ ni yozing.", "Piknometrni distillangan suv bilan belgigacha to‘ldiring, tashqarisini filtr qog‘oz bilan quriting va torting — m₁.", "Suv temperaturasini o‘lchang va jadvaldan ρ_suv ni oling.", "Suvni to‘kib, piknometrni tekshiriladigan suyuqlik bilan chayqang, so‘ng to‘ldirib torting — m₂.", "Har bir tortishni 3 marta takrorlang (piknometrni qaytadan to‘ldirib).", "ρ_x ni va uning xatoligini hisoblang, jadval qiymati bilan solishtiring."],
  table=(["Tajriba", "m₀, g", "m₁ (suv bilan), g", "m₂ (suyuqlik bilan), g", "ρ_x, kg/m³"], [["1", "18,215", "43,180", "37,962", "789,6"], ["2", "18,214", "43,178", "37,958", "789,5"], ["3", "18,216", "43,183", "37,965", "789,6"], ["O‘rtacha", "18,215", "43,180", "37,962", "789,5"]]),
  calc=r"""<p>Har bir tajriba uchun \(\rho_x=\rho_\text{suv}\frac{m_2-m_0}{m_1-m_0}\), \(\rho_\text{suv}(20\,^\circ\text{C})=998{,}2\) kg/m³. Masalan, 1-tajriba: \(\rho_x=998{,}2\cdot\frac{19{,}747}{24{,}965}=789{,}6\) kg/m³.</p>
-<p>O‘rtacha \(\bar\rho_x=789{,}5\) kg/m³; tasodifiy xatolik (\(n=3\), \(t=4{,}30\)): \(\Delta_\text{t}=0{,}13\) kg/m³. Tortish (\(\Delta m=0{,}002\) g) va temperatura (\(\pm0{,}5\) °C) xatoliklaridan \(\varepsilon_\text{B}\approx0{,}02\,\%\), \(\Delta_\text{B}=0{,}16\) kg/m³. To‘liq: \(\Delta\rho=\sqrt{0{,}13^2+0{,}16^2}=0{,}2\) kg/m³.</p>
+<p>O‘rtacha \(\bar\rho_x=789{,}5\) kg/m³; tasodifiy xatolik (\(n=3\), \(t=4{,}30\)): \(\Delta_\text{t}=0{,}14\) kg/m³. Tortish (\(\Delta m=0{,}002\) g; \(m_0\) surat va maxrajda qatnashadi) va temperatura (\(\pm0{,}5\) °C) xatoliklaridan \(\varepsilon_\text{B}\approx0{,}016\,\%\), \(\Delta_\text{B}=0{,}13\) kg/m³. To‘liq: \(\Delta\rho=\sqrt{0{,}14^2+0{,}13^2}=0{,}2\) kg/m³.</p>
 <p><b>Natija:</b> \(\rho_x=(789{,}5\pm0{,}2)\) kg/m³, \(P=0{,}95\). Jadvalda etil spirti uchun 20 °C da 789,3 kg/m³ — natija mos keladi.</p>""",
  code="""import numpy as np
 m0 = np.array([18.215, 18.214, 18.216])   # bo'sh piknometr, g
@@ -88,7 +88,7 @@ rho_w = 998.2                              # suv zichligi (20 °C), kg/m³
 rho = rho_w*(m2 - m0)/(m1 - m0)
 n = len(rho); t95 = {3: 4.30, 4: 3.18, 5: 2.78}[n]
 dt = t95*rho.std(ddof=1)/np.sqrt(n)
-dB = rho.mean()*np.sqrt((0.0028/(m2 - m0).mean())**2 + (0.0028/(m1 - m0).mean())**2 + (0.1/rho_w)**2)
+dB = rho.mean()*np.sqrt((0.002*(1/(m1 - m0).mean() - 1/(m2 - m0).mean()))**2 + (0.002/(m2 - m0).mean())**2 + (0.002/(m1 - m0).mean())**2 + (0.1/rho_w)**2)   # m0 surat va maxrajda: xususiy hosilalar
 print("Har bir tajriba:", np.round(rho, 1))
 print(f"rho = ({rho.mean():.1f} ± {np.hypot(dt, dB):.1f}) kg/m³")""",
  questions=["Piknometr usulining g‘oyasi nimada? Nima uchun hajmni o‘lchash shart emas?", "Suv zichligi temperaturaga qanday bog‘liq va bu natijaga qanday ta’sir qiladi?", "Piknometrda havo pufakchasi qolsa, natija ortadimi yoki kamayadimi?", "Eritma konsentratsiyasini zichlik orqali qanday aniqlash mumkin?", "Piknometr va areometr usullarini aniqlik bo‘yicha taqqoslang."]
@@ -101,12 +101,12 @@ B.append(dict(
  equip=["Gidrostatik tortish moslamasi bo‘lgan tarozi (0,01 g)", "Ingichka ip yoki sim ilmoq", "Distillangan suv solingan stakan", "Tekshiriladigan jismlar (metall bo‘laklari, shisha)", "Termometr"],
  theory=r"""<p>Jism havoda tortilganda tarozi \(m_1\) ni ko‘rsatadi. Suyuqlikka to‘liq botirilganda unga Arximed kuchi \(F_A=\rho_\text{s}gV\) ta’sir qiladi va ko‘rsatish \(m_2=m_1-\rho_\text{s}V\) gacha kamayadi. Bundan jism hajmi \(V=(m_1-m_2)/\rho_\text{s}\) va zichligi:</p>
 $$\rho=\rho_\text{s}\frac{m_1}{m_1-m_2}$$
-<p>Usul noto‘g‘ri shakldagi jismlar uchun qulay. Aniq o‘lchashda havoning Arximed kuchi (\(\rho_\text{havo}\approx1{,}2\) kg/m³) uchun tuzatma kiritiladi: \(\rho=(\rho_\text{s}-\rho_\text{havo})\frac{m_1}{m_1-m_2}+\rho_\text{havo}\). Jism sirtidagi havo pufakchalari \(m_2\) ni oshirib, zichlikni kamaytiradi — ularni yo‘qotish kerak. Shu usulni teskari qo‘llab, zichligi ma’lum jism yordamida noma’lum suyuqlik zichligini topish mumkin: \(\rho_x=\rho_\text{j}(m_1-m_3)/m_1\).</p>""",
+<p>Usul noto‘g‘ri shakldagi jismlar uchun qulay. Aniq o‘lchashda havoning Arximed kuchi (\(\rho_\text{havo}\approx1{,}2\) kg/m³) uchun tuzatma kiritiladi: \(\rho=(\rho_\text{s}-\rho_\text{havo})\frac{m_1}{m_1-m_2}+\rho_\text{havo}\). Jism sirtidagi havo pufakchalari qo‘shimcha Arximed kuchi hosil qilib, \(m_2\) ni kamaytiradi va hisoblangan zichlikni kamaytiradi — ularni yo‘qotish kerak. Shu usulni teskari qo‘llab, zichligi ma’lum jism yordamida noma’lum suyuqlik zichligini topish mumkin: \(\rho_x=\rho_\text{j}(m_1-m_3)/m_1\).</p>""",
  steps=["Tarozini sozlang; ilmoq (ip) massasini alohida tortib, hisobga oling.", "Jismni havoda 3 marta torting — m₁.", "Jismni stakandagi suvga to‘liq botiring (idish devori va tubiga tegmasin) va havo pufakchalarini yo‘qoting.", "Suvdagi ko‘rsatishni 3 marta yozing — m₂.", "Suv temperaturasini o‘lchab, ρ_suv ni jadvaldan oling.", "Zichlik va xatolikni hisoblang, materialni aniqlang.", "Qo‘shimcha: shu jismni noma’lum suyuqlikda tortib (m₃), suyuqlik zichligini toping."],
  table=(["Jism", "m₁ (havoda), g", "m₂ (suvda), g", "m₁ − m₂, g", "V, sm³", "ρ, kg/m³"], [["Metall bo‘lagi", "62,48", "54,52", "7,96", "7,97", "7835"], ["Shisha bo‘lagi", "25,30", "15,18", "10,12", "10,14", "2495"]]),
  calc=r"""<p>\(\rho_\text{suv}=998{,}2\) kg/m³ (20 °C). Metall uchun: \(\rho=998{,}2\cdot\frac{62{,}48}{7{,}96}=7835\) kg/m³.</p>
-<p>Xatolik: \(\Delta m_1=\Delta m_2=0{,}02\) g bo‘lsa, \(\Delta(m_1-m_2)=0{,}028\) g. \(\varepsilon_\rho=\sqrt{\left(\frac{0{,}02}{62{,}48}\right)^2+\left(\frac{0{,}028}{7{,}96}\right)^2}\approx0{,}35\,\%\), \(\Delta\rho\approx28\) kg/m³.</p>
-<p><b>Natija:</b> \(\rho=(7835\pm28)\) kg/m³ — po‘lat (jadvalda 7800–7850 kg/m³). Shisha uchun \(\rho=(2495\pm7)\) kg/m³.</p>
+<p>Xatolik: \(\Delta m_1=\Delta m_2=0{,}02\) g bo‘lsa, \(m_1\) surat va maxrajda qatnashgani uchun xususiy hosilalar bo‘yicha: \(\varepsilon_\rho=\sqrt{\left(\frac{m_2\,\Delta m_1}{m_1(m_1-m_2)}\right)^2+\left(\frac{\Delta m_2}{m_1-m_2}\right)^2}=\sqrt{\left(\frac{54{,}52\cdot0{,}02}{62{,}48\cdot7{,}96}\right)^2+\left(\frac{0{,}02}{7{,}96}\right)^2}\approx0{,}33\,\%\), \(\Delta\rho\approx26\) kg/m³.</p>
+<p><b>Natija:</b> \(\rho=(7835\pm26)\) kg/m³ — po‘lat (jadvalda 7800–7850 kg/m³). Shisha uchun \(\rho=(2495\pm6)\) kg/m³.</p>
 <div class="callout info"><b>E’tibor bering</b>Asosiy xatolik ayirma \(m_1-m_2\) dan keladi: jism hajmi qanchalik kichik bo‘lsa, nisbiy xatolik shunchalik katta.</div>""",
  code="""import numpy as np
 rho_s = 998.2                              # suv zichligi, kg/m³ (20 °C)
@@ -115,7 +115,7 @@ m2 = np.array([54.52, 54.53, 54.51])       # suvda, g
 M1, M2 = m1.mean(), m2.mean()
 rho = rho_s*M1/(M1 - M2)
 dm = 0.02
-eps = np.hypot(dm/M1, np.sqrt(2)*dm/(M1 - M2))
+eps = np.hypot(M2*dm/(M1*(M1 - M2)), dm/(M1 - M2))   # m1 surat va maxrajda: xususiy hosilalar
 print(f"V = {(M1 - M2)/rho_s*1000:.2f} sm³")
 print(f"rho = ({rho:.0f} ± {rho*eps:.0f}) kg/m³")""",
  questions=["Arximed qonunini ta’riflang va gidrostatik tortishda u qanday ishlatiladi?", "Jism sirtida havo pufakchalari qolsa, natija qanday o‘zgaradi?", "Suvdan yengil jismning zichligini bu usulda qanday aniqlash mumkin (cho‘ktiruvchi yuk)?", "Havoning Arximed kuchi uchun tuzatma qachon zarur?", "Bu usul bilan noma’lum suyuqlik zichligi qanday topiladi?"]
@@ -185,7 +185,7 @@ $$T=2\pi\sqrt{\frac lg}\quad\Longrightarrow\quad g=\frac{4\pi^2l}{T^2}$$
 <p>Real mayatnikda uzunlik \(l\) — osish nuqtasidan sharcha markazigacha: \(l=l_\text{ip}+d/2\). Davrni aniqroq o‘lchash uchun \(N=20\) ta tebranish vaqti \(t\) o‘lchanadi: \(T=t/N\); bunda reaksiya vaqti xatoligi (\(\sim0{,}2\) s) \(N\) marta kamayadi. Bir nechta uzunlikda o‘lchab, \(T^2\) ning \(l\) ga bog‘liqligi quriladi: bu to‘g‘ri chiziq, qiyaligi \(k=4\pi^2/g\). Grafik usul osish nuqtasi noaniqligini chetlab o‘tadi, chunki \(l\) dagi doimiy xatolik faqat ozod hadga ta’sir qiladi. Katta amplitudalarda davr ortadi: \(T\approx T_0(1+\varphi_0^2/16)\).</p>""",
  steps=["Sharcha diametrini shtangensirkul bilan o‘lchang; ip uzunligini l ≈ 0,4 m bo‘ladigan qilib tanlang.", "Mayatnikni 4–5° ga og‘dirib qo‘yib yuboring (bir tekislikda tebransin, aylanmasin).", "N = 20 ta to‘liq tebranish vaqtini 3 marta o‘lchang.", "Uzunlikni 0,6; 0,8; 1,0; 1,2 m ga o‘zgartirib, 2–3-bandlarni takrorlang.", "Har bir uzunlik uchun T va g ni hisoblang.", "T²(l) grafigini quring, qiyalikdan g ni toping va ikki usul natijasini solishtiring.", "Qo‘shimcha: amplitudani 20° ga oshirib, davr o‘zgarishini tekshiring."],
  table=(["l, m", "t (N = 20), s", "T, s", "T², s²", "g, m/s²"], [["0,400", "25,36", "1,268", "1,608", "9,82"], ["0,600", "31,10", "1,555", "2,418", "9,80"], ["0,800", "35,87", "1,794", "3,217", "9,82"], ["1,000", "40,15", "2,008", "4,030", "9,80"], ["1,200", "43,94", "2,197", "4,827", "9,81"]]),
- calc=r"""<p>Har bir uzunlik uchun \(g=4\pi^2l/T^2\); masalan, \(l=1{,}000\) m: \(T=40{,}15/20=2{,}0075\) s, \(g=39{,}478/4{,}030=9{,}80\) m/s². Besh qiymat o‘rtachasi \(\bar g=9{,}809\) m/s²; tasodifiy xatolik (\(n=5\), \(t=2{,}78\)) \(\Delta g_\text{t}=0{,}016\) m/s²; uzunlik xatoligi (\(\pm2\) mm) hissasi \(\approx0{,}025\) m/s². <b>Natija:</b> \(g=(9{,}81\pm0{,}03)\) m/s², \(P=0{,}95\).</p>
+ calc=r"""<p>Har bir uzunlik uchun \(g=4\pi^2l/T^2\); masalan, \(l=1{,}000\) m: \(T=40{,}15/20=2{,}0075\) s, \(g=39{,}478/4{,}030=9{,}80\) m/s². Besh qiymat o‘rtachasi \(\bar g=9{,}809\) m/s²; tasodifiy xatolik (\(n=5\), \(t=2{,}78\)) \(\Delta g_\text{t}=0{,}015\) m/s²; uzunlik xatoligi (\(\pm2\) mm) hissasi \(\approx0{,}025\) m/s². <b>Natija:</b> \(g=(9{,}81\pm0{,}03)\) m/s², \(P=0{,}95\).</p>
 <p><b>Grafik usul:</b> \(T^2=kl+b\) to‘g‘ri chizig‘ining qiyaligi \(k=4{,}025\) s²/m, \(g=4\pi^2/k=9{,}808\) m/s²; ozod had \(\approx0\) — osish nuqtasi to‘g‘ri aniqlangan. Ikkala natija jadval qiymati (\(g\approx9{,}80\) m/s²) bilan mos keladi.</p>""",
  code="""import numpy as np
 l = np.array([0.400, 0.600, 0.800, 1.000, 1.200])   # m
@@ -212,7 +212,7 @@ $$T=2\pi\sqrt{\frac{L^2/12+a^2}{ga}},\qquad g=\frac{4\pi^2}{T^2}\left(\frac{L^2}
 <p>Keltirilgan uzunlik \(l_\text{kel}=I/(ma)\) — shu davrga ega matematik mayatnik uzunligi. Davr \(a\) ga bog‘liq va \(a=L/\sqrt{12}\) da minimal. Ag‘darma mayatnikda davrlar teng bo‘ladigan ikki qo‘shma o‘q topiladi; ular orasidagi masofa \(l_\text{kel}\) ga teng va \(g=4\pi^2l_\text{kel}/T^2\) — bu usul inersiya momentini bilishni talab qilmaydi (Kater mayatnigi).</p>""",
  steps=["Sterjen uzunligi L ni o‘lchang va massa markazini (o‘rtasini) belgilang.", "Sterjenni o‘rtasidan a ≈ 0,45 m masofadagi teshikdan osing va a ni aniq o‘lchang.", "Sterjenni 5° gacha og‘dirib, N = 20 ta tebranish vaqtini 3 marta o‘lchang.", "Tajribani a ning yana 4 xil qiymati uchun (0,10–0,35 m) takrorlang.", "Har bir a uchun g ni formuladan hisoblang.", "T(a) grafigini quring, minimal davrni toping va uni nazariy a = L/√12 bilan solishtiring.", "Natijani 8-laboratoriya ishi (matematik mayatnik) natijasi bilan taqqoslang."],
  table=(["a, m", "t (N = 20), s", "T, s", "l_kel = L²/(12a) + a, m", "g, m/s²"], [["0,450", "31,98", "1,599", "0,635", "9,81"], ["0,350", "30,76", "1,538", "0,588", "9,82"], ["0,290", "30,49", "1,525", "0,577", "9,81"], ["0,200", "31,51", "1,576", "0,617", "9,81"], ["0,100", "38,75", "1,938", "0,933", "9,82"]]),
- calc=r"""<p>Sterjen uzunligi \(L=1{,}000\) m. Masalan, \(a=0{,}450\) m: \(T=31{,}98/20=1{,}599\) s, \(l_\text{kel}=\frac{L^2}{12a}+a=0{,}635\) m, \(g=\frac{4\pi^2l_\text{kel}}{T^2}=\frac{39{,}478\cdot0{,}635}{2{,}557}=9{,}81\) m/s².</p>
+ calc=r"""<p>Sterjen uzunligi \(L=1{,}000\) m. Masalan, \(a=0{,}450\) m: \(T=31{,}98/20=1{,}599\) s, \(l_\text{kel}=\frac{L^2}{12a}+a=0{,}6352\) m, \(g=\frac{4\pi^2l_\text{kel}}{T^2}=\frac{39{,}478\cdot0{,}6352}{2{,}557}=9{,}81\) m/s².</p>
 <p>Besh qiymat o‘rtachasi \(\bar g=9{,}811\) m/s², tasodifiy xatolik 0,005 m/s²; \(a\) va \(L\) ni o‘lchash xatoligi (\(\pm1\) mm) hissasi \(\approx0{,}02\) m/s². <b>Natija:</b> \(g=(9{,}81\pm0{,}02)\) m/s².</p>
 <p>\(T(a)\) grafigi \(a\approx0{,}29\) m da minimumga ega — nazariy \(a=L/\sqrt{12}=0{,}289\) m bilan mos keladi.</p>""",
  code="""import numpy as np
@@ -292,7 +292,7 @@ $$(cm_1+C_k)(\theta-t_1)=cm_2(t_2-\theta)\quad\Rightarrow\quad\theta=\frac{(cm_1
  table=(["Tajriba", "m₁, g", "t₁, °C", "m₂, g", "t₂, °C", "θ (o‘lch.), °C", "θ (C_k = 0), °C", "C_k, J/K"], [["1", "150,0", "18,5", "100,0", "70,0", "38,3", "39,1", "42"], ["2", "120,0", "18,6", "130,0", "69,5", "44,0", "45,1", "44"]]),
  calc=r"""<p>1-tajriba: kalorimetr hisobga olinmasa \(\theta=\frac{m_1t_1+m_2t_2}{m_1+m_2}=39{,}1\) °C, o‘lchangan \(\theta=38{,}3\) °C. Farq kalorimetr isishiga ketgan issiqlik bilan izohlanadi:</p>
 $$C_k=\frac{cm_2(t_2-\theta)}{\theta-t_1}-cm_1=\frac{418{,}6\cdot31{,}7}{19{,}8}-627{,}9=42\ \text{J/K}$$
-<p>2-tajribada \(C_k=44\) J/K. Termometrlar xatoligi (\(\pm0{,}1\) °C) har bir tajribada \(\Delta C_k\approx7\) J/K beradi. O‘rtacha: \(C_k=(43\pm5)\) J/K. Bu qiymat L13–L14 da ishlatiladi.</p>""",
+<p>2-tajribada \(C_k=44\) J/K. Termometrlar xatoligi (\(\pm0{,}1\) °C) 1-tajribada \(\Delta C_k\approx7\) J/K, 2-tajribada \(\approx5\) J/K beradi. O‘rtacha: \(C_k=(43\pm5)\) J/K. Bu qiymat L13–L14 da ishlatiladi.</p>""",
  code="""import numpy as np
 c = 4186.0                                   # J/(kg·K)
 m1, t1, m2, t2, th = 0.150, 18.5, 0.100, 70.0, 38.3
@@ -316,7 +316,7 @@ $$cm(t_2-\theta)=(c_\text{s}m_1+C_k)(\theta-t_1)\quad\Rightarrow\quad c=\frac{(c
  table=(["Namuna", "m, g", "t₂, °C", "m₁, g", "t₁, °C", "θ, °C", "c, J/(kg·K)", "C_μ = cM, J/(mol·K)"], [["Alyuminiy", "80,0", "99,5", "150,0", "19,0", "26,7", "887", "23,9"], ["Mis", "120,0", "99,5", "150,0", "19,2", "24,3", "379", "24,1"]]),
  calc=r"""<p>Kalorimetr: \(C_k=43\) J/K (L12), \(c_\text{s}m_1+C_k=4186\cdot0{,}150+43=670{,}9\) J/K.</p>
 $$c_\text{Al}=\frac{670{,}9\cdot(26{,}7-19{,}0)}{0{,}080\cdot(99{,}5-26{,}7)}=887\ \text{J/(kg·K)}$$
-<p>Xatolik asosan \(\theta-t_1\) ayirmasidan (\(\pm0{,}14\) °C, 1,8 %) va \(C_k\) dan (0,7 %): \(\varepsilon_c\approx2\,\%\). <b>Natija:</b> \(c_\text{Al}=(890\pm20)\) J/(kg·K) (jadvalda 900), \(c_\text{Cu}=(380\pm11)\) J/(kg·K) (jadvalda 385). Molyar issiqlik sig‘imlari 23,9 va 24,1 J/(mol·K) — Dyulong–Pti qiymatiga (\(3R=24{,}9\)) yaqin.</p>
+<p>Xatolik asosan \(\theta-t_1\) ayirmasidan (\(\pm0{,}14\) °C, 1,8 %) va \(C_k\) dan (0,7 %): \(\varepsilon_c\approx2\,\%\). <b>Natija:</b> \(c_\text{Al}=(890\pm20)\) J/(kg·K) (jadvalda 900), \(c_\text{Cu}=(379\pm11)\) J/(kg·K) (jadvalda 385). Molyar issiqlik sig‘imlari 23,9 va 24,1 J/(mol·K) — Dyulong–Pti qiymatiga (\(3R=24{,}9\)) yaqin.</p>
 <div class="callout info"><b>Sistematik xatolik</b>Natijalar jadvaldan biroz kichik: namuna kalorimetrga o‘tkazilayotganda soviydi va aralashma atrofga issiqlik beradi — ikkalasi ham c ni kamaytiradi.</div>""",
  code="""import numpy as np
 cs, Ck, dCk = 4186.0, 43.0, 5.0
@@ -337,7 +337,7 @@ B.append(dict(
  goal="Kleman–Dezorm usulida havoning issiqlik sig‘imlari nisbati \\(\\gamma=C_p/C_V\\) ni aniqlash: 1-mashg‘ulotda o‘lchashlar seriyasini bajarish, 2-mashg‘ulotda klapan ochiq turish vaqtini o‘zgartirib, sistematik xatolikni tahlil qilish va natijani ekstrapolyatsiya qilish.",
  equip=["Katta shisha ballon (10–20 L) jo‘mrak va klapan bilan", "Suvli U-simon manometr", "Qo‘l nasosi (rezina nok)", "Sekundomer"],
  theory=r"""<p>Ballonga havo damlanib, ortiqcha bosim hosil qilinadi; temperatura xona temperaturasiga tenglashgach manometr \(h_1\) ni ko‘rsatadi (1-holat: \(p_1=p_0+\rho gh_1\), \(T_0\)). Klapan qisqa vaqtga ochilib, bosim atmosfera bosimigacha tushadi — kengayish tez bo‘lgani uchun <b>adiabatik</b>, havo soviydi (2-holat: \(p_0\), \(T<T_0\)). Klapan yopilgach havo izoxorik ravishda xona temperaturasigacha isiydi va manometr \(h_2\) ni ko‘rsatadi (3-holat: \(p_2=p_0+\rho gh_2\), \(T_0\)). 1→2 adiabata va 1, 3 holatlar bir izotermada yotishidan:</p>
-$$\left(\frac{p_1}{p_0}\right)^{\gamma-1}=\left(\frac{p_1}{p_2}\right)^{\gamma}\quad\Longrightarrow\quad\gamma\approx\frac{h_1}{h_1-h_2}$$
+$$\frac{p_1}{p_0}=\left(\frac{p_1}{p_2}\right)^{\gamma}\quad\Longrightarrow\quad\gamma\approx\frac{h_1}{h_1-h_2}$$
 <p>(taqribiy formula \(h\ll p_0/\rho g\) da o‘rinli). Havo asosan ikki atomli gaz bo‘lgani uchun nazariy \(\gamma=(i+2)/i=1{,}40\). Klapan uzoq ochiq tursa, gaz qisman isishga ulguradi, \(h_2\) kamayib, \(\gamma\) kichik chiqadi; juda qisqa ochilsa, bosim atmosferagacha tushmaydi — shuning uchun 2-mashg‘ulotda ochiq turish vaqtining ta’siri tekshiriladi.</p>""",
  steps=["1-mashg‘ulot. Jo‘mrak orqali ballonga havo damlab, manometrda 20–25 sm farq hosil qiling va jo‘mrakni yoping.", "2–3 daqiqa kuting (temperatura tenglashadi), barqaror farq h₁ ni yozing.", "Klapanni tez ochib, bosim tenglashgan zahoti (≈ 0,5 s) yoping.", "Havo isishini kutib (2–3 daqiqa), barqaror farq h₂ ni yozing.", "Tajribani 6–10 marta takrorlang va γ ni har biri uchun hisoblang.", "2-mashg‘ulot. Klapan ochiq turish vaqti τ = 0,5; 1; 2; 3 s bo‘lgan seriyalarni bajaring.", "γ(τ) grafigini quring, τ → 0 ga ekstrapolyatsiya qiling va natijani nazariy 1,40 bilan solishtiring."],
  table=(["№", "h₁, sm", "h₂, sm", "h₁ − h₂, sm", "γ = h₁/(h₁ − h₂)"], [["1", "22,0", "5,9", "16,1", "1,366"], ["2", "23,5", "6,4", "17,1", "1,374"], ["3", "21,0", "5,6", "15,4", "1,364"], ["4", "24,0", "6,6", "17,4", "1,379"], ["5", "22,5", "6,0", "16,5", "1,364"], ["6", "20,5", "5,6", "14,9", "1,376"], ["O‘rtacha", "", "", "", "1,371"]]),
