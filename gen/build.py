@@ -124,7 +124,7 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M24 — fotometriya-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M24 — fotometriya-modellari.html, M25 — rezerford-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -528,6 +528,9 @@ def sims_page():
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Ko‘rinadigan nurlanish va yorug‘lik manbalari — 3D model</h3>'
            '<p class="muted">To‘rt sahna: ko‘zning spektral sezgirligi (kunduzgi va tungi ko‘rish, 683 lm/W, kolbachalar, ranglarni qo‘shish va ayirish), yorug‘lik manbalari (cho‘g‘lanma, galogen, lyuminessent lampa, yorug‘lik diodi va natriy lampa: spektr va samaradorlik), yoritilganlik (E = I·cos α/r², poldagi yoritilganlik xaritasi, lyuksmetr, me’yorlar) va Bunzen fotometri (noma’lum lampaning yorug‘lik kuchini o‘lchash).</p>'
            '<div class="actions"><a class="primary" href="fotometriya-modellari.html" target="_blank" rel="noopener">▶ Fotometriya modelini ochish</a><a class="secondary" href="lecture24.html#model">M24 · Fotometriya asoslari</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Rezerford tajribasi va vodorod atomi modellari — 3D model</h3>'
+           '<p class="muted">To‘rt sahna: Rezerford tajribasi (alfa zarralarning folgada sochilishi, ZnS ekranda chaqnashlarni sanash, N ∝ 1/sin⁴(θ/2), Tomson modeli bilan solishtirish), alfa zarra traektoriyasi (Kulon giperbolasi, og‘ish burchagi va eng yaqin masofa, yadro va atom o‘lchami), vodorod spektri (E<sub>n</sub> = −13,6 eV/n², Layman, Balmer va Pashen seriyalari, nurlanish va yutilish) va atom modellari (Tomson, klassik sayyora, Bor, de Broyl, Shryodinger — spektrometr bilan tekshirish).</p>'
+           '<div class="actions"><a class="primary" href="rezerford-modellari.html" target="_blank" rel="noopener">▶ Rezerford modelini ochish</a><a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -715,8 +718,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2–M24 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert sorted(SIMX) == list(range(25, 28)), f"simulyatsiya bloklari 25..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2–M25 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert sorted(SIMX) == list(range(26, 28)), f"simulyatsiya bloklari 26..27 ma'ruzalar uchun: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"

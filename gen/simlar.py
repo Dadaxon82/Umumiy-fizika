@@ -85,46 +85,7 @@ SIMX = {}
 
 # SIMX[24] yo‘q: M24 da PhET o‘rniga o‘z 3D modeli — fotometriya-modellari.html (gen/lec_opt.py dagi sim3d)
 
-SIMX[25] = dict(
-    title="Virtual laboratoriya: Rezerford tajribasi va vodorod atomi modellari",
-    text="Alfa zarrachalarning oltin folgada sochilishini Tomson va Rezerford modellari uchun solishtiring, yadro zaryadi va zarrachalar energiyasining sochilishga ta’sirini o‘rganing. "
-         "Ikkinchi simulyatsiyada vodorod atomining turli modellarini tajriba — nurlanish spektri bilan tekshiring.",
-    sims=[
-        P("rutherford-scattering", "Rezerford sochilishi", "Rutherford Scattering", q="initialScreen=1", desc=
-          "Ikki ekran: «Atomning Rezerford modeli» va Tomsonning «olxo‘rili puding» modeli. Alfa zarrachalar oqimini folgaga yo‘naltirib, ularning traektoriyalarini atom va yadro masshtabida kuzating; "
-          "zarrachalar energiyasi, yadrodagi protonlar va neytronlar sonini o‘zgartirish mumkin."),
-        P("models-of-the-hydrogen-atom", "Vodorod atomi modellari", "Models of the Hydrogen Atom", lang="en", desc=
-          "Vodorod atomini yorug‘lik bilan nurlantirib, bilyard shari, olxo‘rili puding, klassik planetar, Bor, de Broyl va Shryodinger modellarining bashoratlarini spektrometr natijasi bilan solishtiring."),
-    ],
-    steps=[
-        "«Atomning Rezerford modeli» ekranida chapdagi «Alfa zarrachalar» manbaidagi qizil tugmani bosing: alfa zarrachalar oqimi kuzatuv oynasiga yo‘naladi. "
-        "O‘ng paneldagi «Izlar» belgisi yoqilgan bo‘lsin — zarrachalarning traektoriyalari chiziladi.",
-        "Chap yuqoridagi birinchi tugma bilan atom miqyosini tanlang: kuzatuv oynasida bir necha oltin atomi ko‘rinadi, ularning yadrolari atom o‘lchamiga nisbatan juda kichik. "
-        "Zarrachalarning aksariyati deyarli og‘masdan o‘tib ketadi, chunki atomning katta qismi bo‘shliqdan iborat.",
-        "Ikkinchi tugma bilan yadro miqyosiga o‘ting: yadroga yaqin o‘tgan zarrachalar katta burchakka og‘adi, ayrimlari esa orqaga qaytadi. "
-        "Bu musbat zaryad va deyarli butun massa juda kichik yadroda to‘planganini ko‘rsatadi.",
-        "«Energiya» slayderini oshiring: zarrachalar yadroning itarishini yengib, kamroq og‘adi. Energiyani kamaytirsangiz, og‘ish burchaklari ortadi.",
-        "«Protonlar» sonini yetmish to‘qqizdan yigirmaga kamaytiring: yadro zaryadi kamayadi va sochilish susayadi; yuzga oshirsangiz — kuchayadi. "
-        "«Neytronlar» sonini o‘zgartiring: sochilish deyarli o‘zgarmaydi, chunki neytronlar zaryadsiz va kulon itarishida qatnashmaydi.",
-        "Pastdagi navigatsiya panelidan ikkinchi ekran — Tomsonning «olxo‘rili puding» modeliga o‘ting va alfa zarrachalarni yuboring. Musbat zaryad atom hajmida tekis taqsimlangan bu modelda "
-        "zarrachalar deyarli og‘maydi va orqaga qaytmaydi. Rezerford tajribasidagi katta burchakli sochilish bu modelni rad etdi.",
-    ],
-    tasks=[
-        r"Rezerford formulasiga ko‘ra \(\theta\) burchakka sochilgan zarrachalar soni \(N(\theta)\propto\dfrac{Z^2}{E^2\sin^4(\theta/2)}\). Protonlar soni 79 dan 40 ga kamaytirilib, energiya ikki marta oshirilsa, katta burchakli sochilishlar soni taxminan necha marta kamayadi? (javob: ≈ 16 marta)",
-        r"5 MeV energiyali alfa zarrachaning oltin yadrosiga (\(Z=79\)) markaziy to‘qnashuvda eng yaqin kelish masofasini \(r_{\min}=k\cdot2Ze^2/E\) bo‘yicha hisoblang (javob: ≈ 45 fm). Bu natija yadro o‘lchami haqida nima deydi?",
-        r"Bor modelida vodorod atomi energiyasi \(E_n=-13{,}6/n^2\) eV. 3-sathdan 2-sathga o‘tishda chiqadigan foton to‘lqin uzunligini hisoblang (javob: ≈ 656 nm — Balmer seriyasining qizil chizig‘i).",
-        r"Layman, Balmer va Pashen seriyalarining chegaraviy to‘lqin uzunliklarini hisoblang (javob: 91,2 nm; 365 nm; 820 nm). Ular spektrning qaysi sohalariga tushadi?",
-        r"«Vodorod atomi modellari» simulyatsiyasida «Billiard Ball» (bilyard shari) va «Plum Pudding» (olxo‘rili puding) modellarini tanlab, atomni yorug‘lik bilan nurlantiring va spektrometr natijasini Bor modeli bilan solishtiring. Qaysi modellar tajribadagi chiziqli spektrni tushuntiradi?",
-        r"Frank–Gers tajribasida simob bug‘i orqali o‘tgan tok anod kuchlanishi har 4,9 V ga ortganda keskin kamayadi. Bu nimani isbotlaydi? Uyg‘ongan simob atomi asosiy holatga qaytganda chiqadigan foton to‘lqin uzunligini toping (javob: ≈ 253 nm).",
-    ],
-    links=[
-        V("atom_modely", "Atom modellari", "Tomson, Rezerford va Bor modellarining taqqoslanishi."),
-        V("atom_rutheford", "Rezerford tajribasi", "Alfa zarrachalarning yupqa folgada sochilishi."),
-        V("atom_vodik", "Atomning Bor modeli", "Statsionar orbitalar va elektronning sathlar orasidagi o‘tishlari."),
-        V("atom_franckhertz", "Frank–Gers tajribasi", "Atom energiyasining diskretligini tajribada isbotlash."),
-        V("atom_spektroskop", "Spektroskop", "Vodorod va boshqa gazlarning chiziqli spektrlari."),
-    ],
-)
+# SIMX[25] yo‘q: M25 da PhET o‘rniga o‘z 3D modeli — rezerford-modellari.html (gen/lec_atom.py dagi sim3d)
 
 SIMX[26] = dict(
     title="Virtual laboratoriya: radioaktiv yemirilish",
