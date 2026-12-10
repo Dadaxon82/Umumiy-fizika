@@ -52,44 +52,7 @@ SIMX = {}
 
 # SIMX[9] yo‘q: M9 da PhET o‘rniga o‘z 3D modeli — gaz-qonunlari-modellari.html (gen/lec_mol.py dagi sim3d)
 
-SIMX[10] = dict(
-    title="Virtual laboratoriya: termodinamikaning birinchi qonuni",
-    text="Gazga issiqlik bering, uni siqing va kengaytiring: ichki energiya, bajarilgan ish va issiqlik miqdori orasidagi bog‘lanishni kuzating; adiabatik siqishda temperatura nima uchun ortishini tushuntiring. "
-         "Ikkinchi simulyatsiyada energiyaning turli shakllarga aylanishi va issiqlik uzatilishini o‘rganing.",
-    sims=[
-        P("gas-properties", "Gaz: issiqlik va ish", "Gas Properties", q="initialScreen=2", desc=
-          "«Tadqiqot» ekranida idish devorini harakatlantirib gazni siqish va kengaytirish, chelak orqali issiqlik berish yoki olish mumkin; temperatura, bosim va devor tezligi kuzatiladi."),
-        P("energy-forms-and-changes", "Energiya shakllari va o‘zgarishlari", "Energy Forms and Changes", desc=
-          "Temir, g‘isht, suv va moyni isitish va sovutish, issiqlik uzatilishi; energiya manbalari, o‘zgartirgichlar va iste’molchilardan energiya zanjirlarini yig‘ish."),
-    ],
-    steps=[
-        "«Tadqiqot» ekranida nasos dastagini bosib, idishga og‘ir zarralar kiriting va temperaturani yozib oling. Bu ekranda hajm, temperatura va bosim o‘zgarmas ushlanmaydi.",
-        "Chelak dastagini yuqoriga suring: gazga issiqlik miqdori beriladi, zarralar tezlashadi, temperatura va ichki energiya ortadi. "
-        "Hajm o‘zgarmagani uchun gaz ish bajarmaydi — barcha issiqlik ichki energiyaga aylanadi.",
-        "Chelakni neytral holatga qaytaring va chap devor dastagini tez o‘ngga suring, ya’ni gazni siqing. Harakatlanayotgan devorga urilgan zarralar kattaroq tezlik bilan qaytadi: "
-        "tashqi kuchlar gaz ustida ish bajaradi va temperatura ortadi. Issiqlik almashinuvisiz bu jarayon adiabatik deyiladi.",
-        "Endi devorni chapga tortib, gazni kengaytiring: zarralar uzoqlashayotgan devorga urilib, sekinlashib qaytadi. Gaz ish bajaradi, ichki energiya va temperatura kamayadi — adiabatik kengayishda gaz soviydi.",
-        "Termodinamikaning birinchi qonunini yodga oling: gazga berilgan issiqlik miqdori ichki energiyaning o‘zgarishi va gaz bajargan ish yig‘indisiga teng. "
-        "Siqishda ish manfiy, kengayishda musbat.",
-        "Devorni juda sekin harakatlantirib, siqish va kengaytirishni takrorlang. Sekin jarayonda zarralarga beriladigan energiya kamroq, lekin temperatura baribir o‘zgaradi — "
-        "adiabatik jarayonda bosim hajmga izotermikdagidan kuchliroq bog‘liq: p V gamma darajada o‘zgarmas.",
-    ],
-    tasks=[
-        r"Gazni o‘zgarmas hajmda isitib, temperaturani \(\Delta T\) ga oshiring. Bir atomli ideal gaz uchun ichki energiya o‘zgarishi \(\Delta U=\tfrac32\nu R\Delta T\) va berilgan issiqlik \(Q=\Delta U\) ekanini tushuntiring.",
-        r"Gazni bir necha marta tez siqib, har gal hajm va temperaturani yozib oling. \(TV^{\gamma-1}=\mathrm{const}\) (bir atomli gaz uchun \(\gamma=5/3\)) bog‘lanishni tekshiring.",
-        r"Xuddi shu hajm o‘zgarishini «Ideal gaz» ekranida o‘zgarmas temperatura rejimida bajaring va bosimni adiabatik holat bilan solishtiring. p–V diagrammada izoterma va adiabata qanday farq qiladi?",
-        r"Gaz kengayganda bajarilgan ish p–V diagrammadagi yuzaga teng ekanini tushuntiring va izobarik kengayish uchun \(A=p\Delta V\), izotermik kengayish uchun \(A=\nu RT\ln(V_2/V_1)\) formulalarini taqqoslang.",
-        r"«Energiya shakllari va o‘zgarishlari» simulyatsiyasida bir xil isitgich bilan temir va suvni isiting: qaysi birining temperaturasi tezroq ortadi? Natijani solishtirma issiqlik sig‘imi \(Q=cm\Delta T\) bilan tushuntiring.",
-        r"Vaščák «To‘rt taktli dvigatel» animatsiyasida har bir takt uchun gaz bajargan ish va olingan issiqlikni ko‘rsating; sikl foydali ish koeffitsienti \(\eta=A/Q_1\) nimaga bog‘liq?",
-    ],
-    links=[
-        V("mf_adiabaticky_dej", "Adiabatik jarayon", "Issiqlik almashinuvisiz siqish va kengayish: p–V diagramma."),
-        V("mf_joule", "Issiqlikning mexanik ekvivalenti", "Joul tajribasi: mexanik ish ichki energiyaga aylanadi."),
-        V("mf_kalorimetr", "Kalorimetr", "Issiqlik balansi tenglamasi va solishtirma issiqlik sig‘imini aniqlash."),
-        V("mf_vnitrni_energie", "Ichki energiya", "Ichki energiyani ish va issiqlik uzatish orqali o‘zgartirish."),
-        V("mf_ctyrtakt", "To‘rt taktli dvigatel", "Ichki yonuv dvigatelining ish sikli."),
-    ],
-)
+# SIMX[10] yo‘q: M10 da PhET o‘rniga o‘z 3D modeli — termodinamika-modellari.html (gen/lec_mol.py dagi sim3d)
 
 SIMX[11] = dict(
     title="Virtual laboratoriya: gidrostatika va Arximed kuchi",
