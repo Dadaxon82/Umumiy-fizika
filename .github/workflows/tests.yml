@@ -1,0 +1,57 @@
+# Avtomatik testlar: generator, havolalar, fizik konstantalar, test savollari, laboratoriya kodlari,
+# statik WCAG/xavfsizlik tekshiruvlari (pytest) va uch brauzerdagi uchdan-uchga test (Playwright + axe-core).
+# Hech qanday pullik xizmat ishlatilmaydi: faqat GitHub Actions ning bepul ubuntu runneri.
+name: Testlar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: Statik testlar (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pytest numpy
+      - run: python -m pytest tests -q -rf
+
+  e2e:
+    name: Brauzer testi (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: axe-core (WCAG tekshiruvi uchun)
+        run: npm install --no-save --no-audit --no-fund axe-core@4.14.1
+      - run: >
+          python tests/e2e_browser.py --browser ${{ matrix.browser }} --pages all
+          --axe node_modules/axe-core/axe.min.js --out e2e-report
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-${{ matrix.browser }}
+          path: e2e-report
+          retention-days: 14

@@ -1,0 +1,350 @@
+"""Brauzerdagi uchdan-uchga (E2E) tekshiruv: Playwright + haqiqiy brauzer.
+
+Ishga tushirish (repozitoriya ildizidan):
+    python tests/e2e_browser.py --browser msedge                  # tizimdagi Microsoft Edge
+    python tests/e2e_browser.py --browser chromium firefox webkit # avval: python -m playwright install
+    python tests/e2e_browser.py --axe axe.min.js                  # qo‘shimcha: axe-core bilan WCAG tekshiruvi
+
+Tekshiruvlar:
+  pages       har bir HTML sahifa xatosiz yuklanadi: console.error, sahifa istisnosi, 4xx/5xx javob yo‘q;
+  tts         o‘zbekcha sahifalardagi nutq matnlari (YAF_TTS.items) uchun MP3 manifestda bor; nutq matnida
+              o‘qib bo‘lmaydigan belgilar (LaTeX qoldig‘i, yunon harfi, daraja belgisi) qolmagan;
+  sims        36 ta 2D simulyator standart, eng kichik va eng katta parametrlarda chekli natija beradi (NaN/∞ yo‘q),
+              shuningdek kadr tezligiga bog‘liqlik (30 va 120 kadr/s) o‘lchanadi;
+  models      3D model sahifalarida WebGL konteksti yaratiladi;
+  bridge      ma’ruza ichidagi 3D iframe «ping → ready» ko‘prigi ishlaydi;
+  audio       bir vaqtda faqat bitta ovoz: sahifani o‘qish paytida namoyish boshlansa, oldingi ovoz to‘xtaydi;
+  responsive  360 px dan 3840 px gacha kengliklarda gorizontal toshib ketish yo‘q;
+  axe         (ixtiyoriy) axe-core: WCAG 2.0/2.1/2.2 A va AA qoidalari bo‘yicha buzilishlar.
+Natija --out papkasiga <brauzer>.json bo‘lib yoziladi; muvaffaqiyatsiz tekshiruv bo‘lsa chiqish kodi 1.
+"""
+import argparse
+import functools
+import http.server
+import json
+import re
+import sys
+import threading
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+KEY_PAGES = ["index.html", "lecture1.html", "lecture12.html", "lecture26.html", "laboratoriya.html", "lab1.html",
+             "simulyatorlar.html", "baholash.html", "glossariy.html", "mustaqil.html", "vositalar.html",
+             "koinot-modellari.html"]
+VIEWPORTS = [(360, 740), (375, 812), (768, 1024), (1366, 768), (1920, 1080), (3840, 2160)]
+HARD_RESIDUE = re.compile(r"[\\{}^_$α-ωΑ-Ω⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺₀₁₂₃₄₅₆₇₈₉½¼¾⅓⅔]")
+# nutq matnida ruxsat etilgan belgilar: lotin va kirill harflari, raqamlar (TTS ularni o‘zi o‘qiydi), tinish belgilari
+OTHER_SYMBOL = re.compile(r"[^A-Za-z0-9\s.,;:!?'‘’ʻ`\"«»“”()\-–—/…ЁёА-Яа-яЎўҚқҒғҲҳ]")
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".mjs": "text/javascript",
+                      ".wasm": "application/wasm", ".webp": "image/webp"}
+
+    def log_message(self, *args):
+        pass
+
+
+def serve(root):
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(root)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, f"http://127.0.0.1:{srv.server_port}/"
+
+
+def pages():
+    return sorted(p.name for p in ROOT.glob("*.html") if not p.name.startswith("_"))
+
+
+def launch(pw, name):
+    if name == "msedge":
+        return pw.chromium.launch(channel="msedge", args=["--autoplay-policy=no-user-gesture-required"])
+    if name == "chromium":
+        return pw.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+    if name == "firefox":
+        return pw.firefox.launch(firefox_user_prefs={"media.autoplay.default": 0})
+    return pw.webkit.launch()
+
+
+def mp3_router(sample):
+    def handle(route):
+        local = ROOT / "audio" / "uz" / route.request.url.rsplit("/", 1)[-1].split("?")[0]
+        if local.exists():
+            route.fulfill(path=str(local), content_type="audio/mpeg")
+        elif sample:
+            route.fulfill(path=str(sample), content_type="audio/mpeg")
+        else:
+            route.continue_()
+    return handle
+
+
+class Watch:
+    """Sahifadagi xatolarni yig‘adi."""
+
+    def __init__(self, page, base):
+        self.console, self.errors, self.bad, self.external = [], [], [], set()
+        page.on("console", lambda m: m.type == "error" and self.console.append(m.text[:300]))
+        page.on("pageerror", lambda e: self.errors.append(str(e)[:300]))
+        page.on("response", self._resp)
+        page.on("requestfailed", lambda r: r.url.startswith(base) and self.bad.append(f"FAILED {r.url[len(base):]}"))
+        self.base = base
+
+    def _resp(self, r):
+        if not r.url.startswith(self.base):
+            self.external.add(r.url.split("/")[2])
+        elif r.status >= 400:
+            self.bad.append(f"{r.status} {r.url[len(self.base):]}")
+
+
+SPEECH_JS = "() => window.YAF_TTS ? YAF_TTS.items().map(o => [o.h, o.t]) : null"
+
+SIMS_JS = r"""async () => {
+  const S = window.YAF_SIMS; if (!S) return {error: 'YAF_SIMS topilmadi'};
+  const BAD = /NaN|Infinity|undefined|null/;
+  const val = (p, w) => { if (p.type === 'sel') return w === 'min' ? p.opts[0] : w === 'max' ? p.opts[p.opts.length - 1] : p.v;
+    const v = w === 'min' ? p.min : w === 'max' ? p.max : p.v; return p.log ? 10 ** v : v; };
+  const mk = () => { const c = document.createElement('canvas'); c.style.cssText = 'width:640px;height:400px;position:fixed;left:-9999px';
+    c.width = 640; c.height = 400; document.body.appendChild(c); return c; };
+  const num = s => { const m = String(s).replace(/−/g, '-').match(/-?\d+(?:[.,]\d+)?(?:\s*[·×]\s*10([⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+))?/);
+    if (!m) return null; let x = parseFloat(m[0].replace(',', '.'));
+    if (m[1]) { const e = m[1].replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]/g, c => '0123456789-+'['⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺'.indexOf(c)]); x *= 10 ** +e; } return x; };
+  const run = (sim, P, frames, dt) => { const c = mk(); let r = null, err = null;
+    try { r = sim.draw(c, P, 0); for (let i = 0; i < frames; i++) r = sim.draw(c, P, dt); } catch (e) { err = String(e); }
+    c.remove(); return {r, err}; };
+  const out = {};
+  for (const [key, sim] of Object.entries(S)) {
+    const def = Object.fromEntries(sim.params.map(p => [p.k, val(p, 'v')]));
+    const sets = [['standart', def]];
+    for (const w of ['min', 'max']) sets.push([`hammasi ${w}`, Object.fromEntries(sim.params.map(p => [p.k, val(p, w)]))]);
+    for (const p of sim.params) for (const w of ['min', 'max']) sets.push([`${p.k}=${w}`, {...def, [p.k]: val(p, w)}]);
+    const fails = []; let readout = null;
+    for (const [name, P] of sets) {
+      const {r, err} = run(sim, P, sim.anim ? 120 : 0, 1 / 60);
+      if (name === 'standart') readout = r;
+      if (err) fails.push(`${name}: istisno ${err}`);
+      else for (const [k, v] of Object.entries(r || {})) if (BAD.test(String(v))) fails.push(`${name}: «${k}» = ${v}`);
+    }
+    let fps = null;
+    if (sim.anim) { const a = run(sim, def, 60, 1 / 30).r || {}, b = run(sim, def, 240, 1 / 120).r || {}; fps = {};
+      for (const k of Object.keys(a)) { const x = num(a[k]), y = num(b[k]); if (x !== null && y !== null && (x || y))
+        fps[k] = {fps30: a[k], fps120: b[k], rel: Math.abs(x - y) / Math.max(Math.abs(x), Math.abs(y))}; } }
+    out[key] = {title: sim.title, anim: !!sim.anim, stat: !!sim.stat, readout, fails, fps};
+  }
+  return out;
+}"""
+
+MODEL_JS = r"""() => { const cs = [...document.querySelectorAll('canvas')].filter(c => c.width > 0 && c.height > 0);
+  for (const c of cs) { let gl = null; try { gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) {}
+    if (gl) return {canvas: cs.length, webgl: !gl.isContextLost(), w: c.width, h: c.height}; }
+  return {canvas: cs.length, webgl: false}; }"""
+
+BRIDGE_JS = r"""async (i) => { const f = document.querySelectorAll('.sim3d iframe')[i]; if (!f) return null;
+  f.scrollIntoView(); const src = f.getAttribute('src');
+  const ok = await new Promise(res => { let n = 0;
+    const on = e => { if (e.source === f.contentWindow && e.data && e.data.k3d === 'ready') { removeEventListener('message', on); clearInterval(t); res(true); } };
+    addEventListener('message', on);
+    const t = setInterval(() => { try { f.contentWindow.postMessage({k3d: 'ping'}, location.origin); } catch (e) {}
+      if (++n > 80) { clearInterval(t); removeEventListener('message', on); res(false); } }, 250); });
+  return {src, ok}; }"""
+
+AUDIO_INIT = r"""(() => { window.__media = new Set(); window.__speak = 0;
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () { window.__media.add(this); return play.apply(this, arguments); };
+  if (window.speechSynthesis) { const sp = speechSynthesis.speak.bind(speechSynthesis);
+    speechSynthesis.speak = u => { window.__speak++; return sp(u); }; } })();"""
+
+AUDIO_STATE = r"""() => ({media: [...window.__media].filter(a => !a.paused && !a.ended).length,
+  speaking: !!(window.speechSynthesis && speechSynthesis.speaking), utterances: window.__speak})"""
+
+OVERFLOW_JS = r"""() => { const W = document.documentElement.clientWidth, sw = document.documentElement.scrollWidth;
+  const wide = sw > W + 1 ? [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect();
+    return r.right > W + 1 && r.width > 0 && getComputedStyle(e).position !== 'fixed'; }).slice(0, 5)
+    .map(e => e.tagName.toLowerCase() + (e.id ? '#' + e.id : '') + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : '')) : [];
+  return {W, sw, wide}; }"""
+
+AXE_JS = r"""async () => { const r = await axe.run(document, {runOnly: {type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']},
+  resultTypes: ['violations']});
+  return {version: axe.version, violations: r.violations.map(v => ({id: v.id, impact: v.impact, help: v.help, n: v.nodes.length,
+    nodes: v.nodes.slice(0, 4).map(n => n.target.join(' '))}))}; }"""
+
+
+def check_pages(ctx, base, names, manifest, report, sample):
+    res, speech = {}, {}
+    for name in names:
+        page = ctx.new_page()
+        page.route("**/audio/uz/*.mp3", mp3_router(sample))
+        w = Watch(page, base)
+        try:
+            page.goto(base + name, wait_until="load", timeout=90000)
+            page.wait_for_timeout(2500 if name.endswith("-modellari.html") else 900)
+            items = page.evaluate(SPEECH_JS)
+        except Exception as e:  # noqa: BLE001
+            w.errors.append(f"yuklanmadi: {e}"[:300])
+            items = None
+        entry = {"console": w.console, "errors": w.errors, "bad": w.bad, "external": sorted(w.external)}
+        if items is not None:
+            missing = sorted({h for h, _ in items if h not in manifest})
+            entry["tts"] = {"items": len(items), "missing": missing}
+            for h, t in items:
+                speech[h] = t
+        res[name] = entry
+        page.close()
+    report["pages"] = res
+    residue = {}
+    for h, t in speech.items():
+        for ch in set(HARD_RESIDUE.findall(t)):
+            residue.setdefault(ch, []).append(t[:160])
+    report["speech"] = {"unique_texts": len(speech), "missing_mp3": sorted(h for h in speech if h not in manifest),
+                        "hard_residue": {k: {"n": len(v), "examples": v[:3]} for k, v in sorted(residue.items())}}
+    other = {}
+    for t in speech.values():
+        for ch in OTHER_SYMBOL.findall(t):
+            ex = other.setdefault(ch, {"n": 0, "examples": []})
+            ex["n"] += 1
+            if len(ex["examples"]) < 3:
+                i = t.index(ch)
+                ex["examples"].append(t[max(0, i - 60):i + 40])
+    report["speech"]["other_symbols"] = dict(sorted(other.items(), key=lambda kv: -kv[1]["n"]))
+    report["speech"]["texts"] = speech
+
+
+def run_browser(pw, name, args, manifest):
+    srv, base = serve(ROOT)
+    browser = launch(pw, name)
+    report = {"browser": name, "version": browser.version, "base": base, "date": time.strftime("%Y-%m-%d %H:%M")}
+    ctx = browser.new_context(viewport={"width": 1366, "height": 768})
+    names = pages() if args.pages == "all" else KEY_PAGES
+    t0 = time.time()
+    if "pages" in args.only:
+        check_pages(ctx, base, names, manifest, report, args.sample_mp3)
+    if "sims" in args.only:
+        page = ctx.new_page()
+        page.goto(base + "simulyatorlar.html", wait_until="load")
+        report["sims"] = page.evaluate(SIMS_JS)
+        page.close()
+    if "models" in args.only:
+        report["models"] = {}
+        for p in sorted(ROOT.glob("*-modellari.html")):
+            page = ctx.new_page()
+            w = Watch(page, base)
+            page.goto(base + p.name, wait_until="load", timeout=90000)
+            page.wait_for_timeout(2500)
+            report["models"][p.name] = {**page.evaluate(MODEL_JS), "errors": w.errors + w.console}
+            page.close()
+    if "bridge" in args.only:
+        report["bridge"] = {}
+        for p in sorted(ROOT.glob("lecture*.html"), key=lambda x: int(re.sub(r"\D", "", x.name))):
+            page = ctx.new_page()
+            page.goto(base + p.name, wait_until="load", timeout=90000)
+            n = page.evaluate("() => document.querySelectorAll('.sim3d iframe').length")
+            report["bridge"][p.name] = [page.evaluate(BRIDGE_JS, i) for i in range(n)]
+            page.close()
+    if "audio" in args.only:
+        page = ctx.new_page()
+        page.add_init_script(AUDIO_INIT)
+        page.route("**/audio/uz/*.mp3", mp3_router(args.sample_mp3))
+        page.goto(base + "lecture1.html", wait_until="load")
+        page.click(".voice-btn[data-read]")
+        page.wait_for_timeout(2500)
+        reading = page.evaluate(AUDIO_STATE)
+        page.locator("[data-tour]").first.scroll_into_view_if_needed()
+        page.click("[data-tour]")
+        page.wait_for_timeout(2500)
+        both = page.evaluate(AUDIO_STATE)
+        page.click("[data-tour]")
+        page.wait_for_timeout(800)
+        stopped = page.evaluate(AUDIO_STATE)
+        report["audio"] = {"reading": reading, "after_tour_start": both, "after_tour_stop": stopped,
+                           "ok": (both["media"] + int(both["speaking"])) <= 1 and stopped["media"] == 0 and not stopped["speaking"]
+                           and (reading["media"] + int(reading["speaking"])) >= 1}
+        page.close()
+    if "responsive" in args.only:
+        report["responsive"] = {}
+        shots = Path(args.out) / f"shots-{name}"
+        shots.mkdir(parents=True, exist_ok=True)
+        for w_, h_ in VIEWPORTS:
+            c2 = browser.new_context(viewport={"width": w_, "height": h_})
+            for pg in KEY_PAGES:
+                page = c2.new_page()
+                page.goto(base + pg, wait_until="load", timeout=90000)
+                page.wait_for_timeout(600)
+                report["responsive"][f"{pg}@{w_}x{h_}"] = page.evaluate(OVERFLOW_JS)
+                if pg in ("index.html", "lecture1.html", "simulyatorlar.html") and w_ in (375, 1366):
+                    page.screenshot(path=str(shots / f"{pg[:-5]}-{w_}.png"))
+                page.close()
+            c2.close()
+    if args.axe and "axe" in args.only:
+        report["axe"] = {}
+        for pg in KEY_PAGES + ["lecture5.html", "lab14.html", "annotatsiya.html", "oqituvchi.html", "404.html"]:
+            page = ctx.new_page()
+            page.goto(base + pg, wait_until="load", timeout=90000)
+            page.wait_for_timeout(800)
+            page.add_script_tag(path=str(args.axe))
+            report["axe"][pg] = page.evaluate(AXE_JS)
+            page.close()
+    report["seconds"] = round(time.time() - t0, 1)
+    browser.close()
+    srv.shutdown()
+    return report
+
+
+def summarize(r, strict_audio):
+    fails = []
+    for name, e in r.get("pages", {}).items():
+        bad = [b for b in e["bad"] if not (b.startswith("404 audio/uz/") and not strict_audio)]
+        if e["console"] or e["errors"] or bad:
+            fails.append(f"pages {name}: {(e['errors'] + e['console'] + bad)[:3]}")
+    sp = r.get("speech", {})
+    if sp.get("hard_residue"):
+        fails.append(f"speech: o‘qilmaydigan belgilar {list(sp['hard_residue'])}")
+    if strict_audio and sp.get("missing_mp3"):
+        fails.append(f"tts: {len(sp['missing_mp3'])} ta matnning MP3 si yo‘q")
+    for k, s in (r.get("sims") or {}).items():
+        if isinstance(s, dict) and s.get("fails"):
+            fails.append(f"sims {k}: {s['fails'][:3]}")
+    for k, m in (r.get("models") or {}).items():
+        if not m.get("webgl") or m.get("errors"):
+            fails.append(f"models {k}: webgl={m.get('webgl')} {m.get('errors', [])[:2]}")
+    for k, lst in (r.get("bridge") or {}).items():
+        for b in lst:
+            if b and not b["ok"]:
+                fails.append(f"bridge {k}: {b['src']}")
+    if "audio" in r and not r["audio"]["ok"]:
+        fails.append(f"audio: {r['audio']}")
+    for k, o in (r.get("responsive") or {}).items():
+        if o["sw"] > o["W"] + 1:
+            fails.append(f"responsive {k}: scrollWidth {o['sw']} > {o['W']} {o['wide']}")
+    for k, a in (r.get("axe") or {}).items():
+        for v in a["violations"]:
+            fails.append(f"axe {k}: {v['id']} ({v['impact']}, {v['n']} ta) {v['nodes'][:2]}")
+    return fails
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--browser", nargs="+", default=["msedge"], choices=["msedge", "chromium", "firefox", "webkit"])
+    ap.add_argument("--pages", choices=["all", "key"], default="all")
+    ap.add_argument("--only", nargs="+", default=["pages", "sims", "models", "bridge", "audio", "responsive", "axe"])
+    ap.add_argument("--axe", type=Path, help="axe.min.js fayli (axe-core)")
+    ap.add_argument("--sample-mp3", type=Path, help="sparse nusxada MP3 bo‘lmasa, audio testida shu fayl beriladi")
+    ap.add_argument("--strict-audio", action="store_true", help="MP3 si yo‘q nutq matnini xato deb hisoblash")
+    ap.add_argument("--out", default=str(ROOT / "e2e-report"))
+    args = ap.parse_args()
+    from playwright.sync_api import sync_playwright
+    manifest = set(json.loads((ROOT / "audio" / "uz" / "manifest.json").read_text(encoding="utf-8"))["files"])
+    Path(args.out).mkdir(parents=True, exist_ok=True)
+    total = 0
+    with sync_playwright() as pw:
+        for b in args.browser:
+            r = run_browser(pw, b, args, manifest)
+            r["fails"] = summarize(r, args.strict_audio)
+            (Path(args.out) / f"{b}.json").write_text(json.dumps(r, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"[{b} {r['version']}] {len(r['fails'])} ta muammo, {r['seconds']} s")
+            for f in r["fails"][:60]:
+                print("  -", f)
+            total += len(r["fails"])
+    sys.exit(1 if total else 0)
+
+
+if __name__ == "__main__":
+    main()
