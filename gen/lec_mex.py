@@ -58,7 +58,7 @@ $$v=v_0+at,\qquad x=x_0+v_0t+\frac{at^2}{2},\qquad v^2-v_0^2=2a(x-x_0)$$
 <p>Grafik ma’no: \(x(t)\) grafigiga o‘tkazilgan urinmaning qiyaligi — tezlik, \(v(t)\) grafigi ostidagi yuza — ko‘chish. Erkin tushish — \(a=g\approx9{,}81\) m/s² bo‘lgan tekis tezlanuvchan harakat.</p>"""),
   ("Fizik kattaliklar va SI birliklari", r"""<p>Fizik kattalik son qiymati va birligi bilan beriladi. Xalqaro birliklar tizimi (SI) yettita asosiy birlikka ega: metr (m), kilogramm (kg), sekund (s), amper (A), kelvin (K), mol (mol), kandela (cd). 2019-yildan boshlab ular fundamental doimiylarning aniq qiymatlari orqali ta’riflanadi: metr — yorug‘likning vakuumdagi tezligi \(c=299\,792\,458\) m/s orqali, kilogramm — Plank doimiysi \(h\) orqali, mol — Avogadro doimiysi \(N_A\) orqali.</p>
 <p><b>O‘lchamlilik tahlili:</b> tenglamaning ikki tomoni bir xil birlikka ega bo‘lishi shart. Masalan, \([v_0t]=\text{m/s}\cdot\text{s}=\text{m}\) va \([at^2/2]=\text{m/s}^2\cdot\text{s}^2=\text{m}\) — formula to‘g‘ri. Ko‘p ishlatiladigan old qo‘shimchalar: kilo (10³), santi (10⁻²), milli (10⁻³), mikro (10⁻⁶), nano (10⁻⁹).</p>""")],
- chem=["Reaksiya tezligi \\(v=dc/dt\\) — kinematik tezlikning kimyoviy o‘xshashi: konsentratsiyaning vaqt bo‘yicha hosilasi; u ham \\(c(t)\\) grafigiga urinmaning qiyaligi orqali topiladi.",
+ chem=["Reaksiya tezligi \\(v=\\pm dc/dt\\) (mahsulot uchun musbat, reagent uchun manfiy ishora olinadi) — kinematik tezlikning kimyoviy o‘xshashi: konsentratsiyaning vaqt bo‘yicha hosilasi; u ham \\(c(t)\\) grafigiga urinmaning qiyaligi orqali topiladi.",
        "Kimyoviy hisoblarda birliklarni tekshirish (masalan, mol/(L·s)) — o‘lchamlilik tahlilining aynan o‘zi.",
        "Xromatografiyada modda kolonka bo‘ylab o‘rtacha tezlik bilan ko‘chadi: ushlanish vaqti \\(t_R=L/v\\)."],
  example=[("Tormozlanayotgan avtomobil", r"Avtomobil 72 km/soat tezlik bilan harakatlanib, tormozlay boshladi va 4 s da to‘xtadi. Tezlanish, tormozlanish yo‘li va to‘xtashdan 1 s oldingi tezlikni toping.",
@@ -238,7 +238,7 @@ L.append(dict(
  plan=["Nyutonning birinchi qonuni. Inersial sanoq sistemasi", "Massa va kuch. Jism impulsi", "Nyutonning ikkinchi qonuni — ilgarilanma harakat dinamikasining asosiy tenglamasi", "Nyutonning uchinchi qonuni", "Galiley almashtirishlari va nisbiylik prinsipi"],
  terms=["inersiya", "inersial sanoq sistemasi", "massa m", "kuch \\(\\vec F\\)", "impuls \\(\\vec p=m\\vec v\\)", "kuch impulsi", "Galiley almashtirishlari"],
  theory=[
-  ("Nyutonning birinchi qonuni va inersial sanoq sistemalari", r"""<p>Agar jismga boshqa jismlar ta’sir etmasa yoki ta’sirlar o‘zaro muvozanatlashsa, jism tinch holatini yoki to‘g‘ri chiziqli tekis harakatini saqlaydi. Bu qonun bajariladigan sanoq sistemalari <b>inersial</b> deyiladi. Yer bilan bog‘langan sistemani ko‘pchilik texnik masalalarda inersial deb hisoblash mumkin: Yer aylanishi bilan bog‘liq tezlanishlar \(\sim0{,}03\) m/s², ya’ni \(g\) ning 0,3 % idan kichik.</p>"""),
+  ("Nyutonning birinchi qonuni va inersial sanoq sistemalari", r"""<p>Agar jismga boshqa jismlar ta’sir etmasa yoki ta’sirlar o‘zaro muvozanatlashsa, jism tinch holatini yoki to‘g‘ri chiziqli tekis harakatini saqlaydi. Bu qonun bajariladigan sanoq sistemalari <b>inersial</b> deyiladi. Yer bilan bog‘langan sistemani ko‘pchilik texnik masalalarda inersial deb hisoblash mumkin: Yer aylanishi bilan bog‘liq tezlanishlar \(0{,}034\) m/s² dan oshmaydi, ya’ni \(g\) ning 0,35 % idan kichik.</p>"""),
   ("Massa, kuch va impuls", r"""<p><b>Massa</b> — jismning inertlik o‘lchovi (kg). <b>Kuch</b> — boshqa jismlar ta’sirining o‘lchovi bo‘lgan vektor kattalik (N). Jism <b>impulsi</b> \(\vec p=m\vec v\) (kg·m/s). Bir nechta kuch ta’sir etganda ularning vektor yig‘indisi — teng ta’sir etuvchi kuch olinadi (kuchlar superpozitsiyasi prinsipi).</p>"""),
   ("Nyutonning ikkinchi va uchinchi qonunlari", r"""<p>Ilgarilanma harakat dinamikasining asosiy tenglamasi:</p>
 $$\frac{d\vec p}{dt}=\vec F\qquad\Longrightarrow\qquad m\vec a=\sum_i\vec F_i\quad(m=\text{const})$$
@@ -249,7 +249,7 @@ $$x=x'+ut,\qquad y=y',\qquad z=z',\qquad t=t'$$
 <p>Bundan tezlanish barcha inersial sistemalarda bir xil: \(\vec a=\vec a\,'\). Demak, mexanika qonunlari barcha inersial sanoq sistemalarida bir xil ko‘rinishga ega — <b>Galileyning nisbiylik prinsipi</b>. Yorug‘lik tezligiga yaqin tezliklarda bu almashtirishlar Lorens almashtirishlari bilan almashtiriladi (maxsus nisbiylik nazariyasi).</p>""")],
  chem=["Molekulalarning idish devoriga urilishidagi impuls o‘zgarishi gaz bosimini hosil qiladi: \\(F=\\Delta p/\\Delta t\\) — molekulyar-kinetik nazariyaning asosi (M8).",
        "Analitik tarozida massa og‘irlik kuchlari orqali taqqoslanadi; bunga inert va gravitatsion massalarning tengligi asos bo‘ladi.",
-       "Raketa va reaktiv dvigatellarda yonilg‘i yonishining kimyoviy energiyasi gazlar impulsiga aylanadi."],
+       "Raketa va reaktiv dvigatellarda yonilg‘i yonishining kimyoviy energiyasi gazlar oqimining kinetik energiyasiga aylanadi; gazlar orqaga olib ketgan impuls raketaga oldinga teng impuls beradi."],
  example=[("Atvud mashinasi", r"Vaznsiz blok orqali o‘tkazilgan ip uchlariga \(m_1=3\) kg va \(m_2=2\) kg yuklar osilgan. Tezlanish va ip tarangligini toping (g = 9,8 m/s², ishqalanish yo‘q).",
            r"Yuklar uchun: \(m_1a=m_1g-T\), \(m_2a=T-m_2g\). Qo‘shsak: \(a=\frac{m_1-m_2}{m_1+m_2}g=1{,}96\) m/s². \(T=m_2(g+a)=23{,}5\) N. Tekshiruv: \(m_1g=29{,}4\) N \(>T>m_2g=19{,}6\) N — mantiqiy."),
           ("Kuch impulsi", r"Massasi 0,15 kg bo‘lgan to‘p 20 m/s tezlik bilan devorga perpendikulyar urilib, 15 m/s tezlik bilan qaytdi. Zarba 0,01 s davom etdi. Devorning to‘pga o‘rtacha ta’sir kuchini toping.",
@@ -293,7 +293,7 @@ L.append(dict(
         # «Ovozli namoyish»: (iframe ichidagi modelga buyruq, izoh matni) — app.js dagi [data-tour3d]; buyruqlar kuchlar-modellari.html dagi command() da
         "steps": [
                   ({"s": "prujina", "mode": "bir", "k1": 200, "F": 0, "slow": 1},
-                   "Guk qonunidan boshlaymiz. Bikrligi ikki yuz nyuton metr bo‘lgan prujina devorga mahkamlangan, unga hali kuch qo‘yilmagan: prujina deformatsiyalanmagan, elastiklik kuchi nolga teng."),
+                   "Guk qonunidan boshlaymiz. Bikrligi ikki yuz nyuton taqsim metr bo‘lgan prujina devorga mahkamlangan, unga hali kuch qo‘yilmagan: prujina deformatsiyalanmagan, elastiklik kuchi nolga teng."),
                   ({"F": 50},
                    "Prujinaga ellik nyuton kuch qo‘ydik. U nol butun yigirma besh metrga cho‘zildi. Yashil strelka — elastiklik kuchi: u qo‘yilgan kuchga teng va qarama-qarshi yo‘nalgan."),
                   ({"F": 100},
@@ -302,9 +302,9 @@ L.append(dict(
                   ({"F": -60},
                    "Kuchni manfiy qilsak, prujina siqiladi: siljish nol butun uch metr, elastiklik kuchi endi devordan uzoqqa yo‘nalgan."),
                   ({"mode": "par", "k1": 200, "k2": 400, "F": 60},
-                   "Endi bikrligi ikki yuz va to‘rt yuz nyuton metr bo‘lgan ikki prujinani parallel ulaymiz. Ularning bikrliklari qo‘shiladi: olti yuz nyuton metr. Oltmish nyuton kuchda siljish atigi nol butun bir metr."),
+                   "Endi bikrligi ikki yuz va to‘rt yuz nyuton taqsim metr bo‘lgan ikki prujinani parallel ulaymiz. Ularning bikrliklari qo‘shiladi: olti yuz nyuton taqsim metr. Oltmish nyuton kuchda siljish atigi nol butun bir metr."),
                   ({"mode": "ket"},
-                   "Xuddi shu prujinalarni ketma-ket ulaymiz. Endi bikrliklarning teskari qiymatlari qo‘shiladi va umumiy bikrlik taxminan yuz o‘ttiz uch nyuton metr. "
+                   "Xuddi shu prujinalarni ketma-ket ulaymiz. Endi bikrliklarning teskari qiymatlari qo‘shiladi va umumiy bikrlik taxminan yuz o‘ttiz uch nyuton taqsim metr. "
                    "Har bir prujinaga bir xil oltmish nyuton kuch ta’sir qiladi, shuning uchun yumshoqroq prujina ikki marta ko‘p cho‘ziladi."),
                   ({"s": "lift", "lm": 70, "la": 0, "stop": True, "slow": 0.5},
                    "Endi og‘irlik kuchi va vaznni solishtiramiz. Yetmish kilogrammli odam tinch turgan liftda tarozida turibdi. Tarozi taxminan olti yuz sakson yetti nyuton ko‘rsatmoqda: vazn og‘irlik kuchiga teng."),
@@ -317,7 +317,7 @@ L.append(dict(
                    "Tros uzilib, lift erkin tushayotgan bo‘lsin: tezlanish g ga teng va pastga yo‘nalgan. Tarozi nolni ko‘rsatmoqda — bu vaznsizlik holati. "
                    "Og‘irlik kuchi yo‘qolmadi: u odamga ham, liftga ham bir xil tezlanish beradi."),
                   ({"s": "tortish", "m1": 1000, "m2": 1000, "r": 2, "slow": 1},
-                   "Butun olam tortishish qonuni. Massasi ming kilogrammdan bo‘lgan ikki shar markazlari orasidagi masofa ikki metr. Ular bir-birini taxminan o‘n olti mikronyuton kuch bilan tortadi — "
+                   "Butun olam tortishish qonuni. Massasi ming kilogrammdan bo‘lgan ikki shar markazlari orasidagi masofa ikki metr. Ular bir-birini taxminan o‘n yetti mikronyuton kuch bilan tortadi — "
                    "bu bir sharning og‘irlik kuchidan qariyb olti yuz million marta kichik. Shuning uchun kundalik jismlar orasidagi tortishishni sezmaymiz."),
                   ({"r": 4},
                    "Masofani ikki marta oshirdik — kuch to‘rt marta kamaydi: tortishish kuchi masofa kvadratiga teskari proporsional. Ikkala sharga ta’sir etuvchi kuchlar teng va qarama-qarshi yo‘nalgan."),
@@ -340,7 +340,7 @@ L.append(dict(
   ("Kuchlarning tabiati", r"""<p>Tabiatda to‘rt fundamental o‘zaro ta’sir mavjud: gravitatsion, elektromagnit, kuchli va kuchsiz. Mexanikada uchraydigan elastiklik va ishqalanish kuchlari mohiyatan atom va molekulalar orasidagi <b>elektromagnit</b> o‘zaro ta’sirning makroskopik namoyon bo‘lishidir; og‘irlik kuchi esa gravitatsion tabiatga ega.</p>"""),
   ("Elastiklik kuchi. Guk qonuni", r"""<p>Kichik deformatsiyalarda elastiklik kuchi deformatsiyaga proporsional va unga qarama-qarshi yo‘nalgan:</p>
 $$F_x=-kx,\qquad \sigma=E\varepsilon,\quad \sigma=\frac FS,\quad \varepsilon=\frac{\Delta l}{l_0}$$
-<p>Bu yerda \(k\) — bikrlik (N/m), \(E\) — Yung moduli (Pa), materialning xossasi: po‘lat uchun \(\approx2\cdot10^{11}\) Pa, mis \(\approx1{,}2\cdot10^{11}\) Pa, alyuminiy \(\approx7\cdot10^{10}\) Pa. Sterjen uchun \(k=ES/l_0\). Guk qonuni proporsionallik chegarasigacha bajariladi; undan keyin plastik deformatsiya va oquvchanlik boshlanadi. Egilish deformatsiyasida ham Yung moduli ishtirok etadi: ikki tayanchli sterjen o‘rtasiga \(F\) kuch qo‘yilganda egilish strelasi \(f=\dfrac{Fl^3}{48EI}\) (L6–L7).</p>"""),
+<p>Bu yerda \(k\) — bikrlik (N/m), \(E\) — Yung moduli (Pa), materialning xossasi: po‘lat uchun \(\approx2\cdot10^{11}\) Pa, mis \(\approx1{,}2\cdot10^{11}\) Pa, alyuminiy \(\approx7\cdot10^{10}\) Pa. Sterjen uchun \(k=ES/l_0\). Guk qonuni proporsionallik chegarasigacha bajariladi; elastiklik chegarasidan keyin esa plastik deformatsiya va oquvchanlik boshlanadi. Egilish deformatsiyasida ham Yung moduli ishtirok etadi: ikki tayanchli sterjen o‘rtasiga \(F\) kuch qo‘yilganda egilish strelasi \(f=\dfrac{Fl^3}{48EI}\) (L6–L7).</p>"""),
   ("Ishqalanish kuchlari", r"""<p><b>Tinchlikdagi ishqalanish</b> kuchi tashqi kuchga teng va qarama-qarshi bo‘lib, maksimal qiymatgacha o‘zgaradi: \(F_\text{t}\le\mu_0N\). <b>Sirpanish ishqalanish</b> kuchi \(F=\mu N\), bu yerda \(N\) — tayanch reaksiyasi, \(\mu\) — sirtlar materiali va holatiga bog‘liq koeffitsiyent (odatda \(\mu<\mu_0\)). <b>Dumalash ishqalanishi</b> sirpanishnikidan ancha kichik — shuning uchun g‘ildirak va podshipniklar ishlatiladi. Suyuqlik va gazlarda harakatlanayotgan jismga qarshilik kuchi ta’sir qiladi: kichik tezliklarda \(F\propto v\), kattalarida \(F\propto v^2\).</p>"""),
   ("Butun olam tortishish qonuni, og‘irlik kuchi va vazn", r"""<p>Ikki moddiy nuqta bir-biriga quyidagi kuch bilan tortiladi:</p>
 $$F=G\frac{m_1m_2}{r^2},\qquad G=6{,}674\cdot10^{-11}\ \text{N·m}^2/\text{kg}^2$$
@@ -351,7 +351,7 @@ $$F=G\frac{m_1m_2}{r^2},\qquad G=6{,}674\cdot10^{-11}\ \text{N·m}^2/\text{kg}^2
  example=[("Simning uzayishi", r"Uzunligi 2 m, diametri 1 mm bo‘lgan po‘lat simga 100 N yuk osildi (E = 2·10¹¹ Pa). Mexanik kuchlanish, nisbiy va absolyut uzayishni toping.",
            r"\(S=\pi d^2/4=7{,}85\cdot10^{-7}\) m². \(\sigma=F/S=1{,}27\cdot10^8\) Pa \(=127\) MPa. \(\varepsilon=\sigma/E=6{,}4\cdot10^{-4}\). \(\Delta l=\varepsilon l_0=1{,}27\) mm."),
           ("Yer sun’iy yo‘ldoshi", r"Yer sirtidan 300 km balandlikda aylana orbita bo‘ylab uchayotgan yo‘ldoshning tezligi va aylanish davrini toping (\(R_\text{Y}=6370\) km, \(g_0=9{,}8\) m/s²).",
-           r"Gravitatsiya markazga intilma kuchni ta’minlaydi: \(v=\sqrt{g_0R^2/(R+h)}=\sqrt{9{,}8\cdot(6{,}37\cdot10^6)^2/6{,}67\cdot10^6}\approx7{,}73\) km/s. \(T=2\pi(R+h)/v\approx5420\) s \(\approx90\) min.")],
+           r"Gravitatsiya markazga intilma kuchni ta’minlaydi: \(v=\sqrt{g_0R^2/(R+h)}=\sqrt{9{,}8\cdot(6{,}37\cdot10^6)^2/6{,}67\cdot10^6}\approx7{,}72\) km/s. \(T=2\pi(R+h)/v\approx5430\) s \(\approx90\) min.")],
  simtask=["1-misoldagi qiymatlarni (F = 100 N, L₀ = 2 m, d = 1 mm, po‘lat) o‘rnating va uzayishni hisob bilan solishtiring.", "Bir xil kuchda to‘rt materialni taqqoslang: uzayish Yung moduliga qanday bog‘liq?", "Diametrni ikki marta oshiring — uzayish necha marta kamayadi va nima uchun?",
           r"<b>3D model.</b> «Prujina» sahnasida \(k=200\) N/m da kuchni −100 dan 100 N gacha 20 N qadam bilan o‘zgartirib, siljishni «Yozib olish» tugmasi bilan jadvalga yozing. \(x(F)\) grafigini chizing va uning qiyaligidan \(k\) ni toping.",
           r"<b>3D model.</b> \(k_1=200\) va \(k_2=400\) N/m prujinalarni avval parallel, so‘ng ketma-ket ulang. \(F=60\) N da siljishlarni o‘lchab, \(k_{par}=k_1+k_2\) va \(1/k_{ket}=1/k_1+1/k_2\) formulalarini tekshiring.",
@@ -433,7 +433,7 @@ $$u_1=\frac{(m_1-m_2)v_1+2m_2v_2}{m_1+m_2},\qquad u_2=\frac{(m_2-m_1)v_2+2m_1v_1
 <p><b>Mutlaq noelastik</b> to‘qnashuvda jismlar birlashadi: \(u=\dfrac{m_1v_1+m_2v_2}{m_1+m_2}\); kinetik energiyaning \(\Delta E=\dfrac{m_1m_2(v_1-v_2)^2}{2(m_1+m_2)}\) qismi ichki energiyaga aylanadi.</p>""")],
  chem=["Kimyoviy reaksiyalarda energiya saqlanish qonuni termokimyoviy tenglamalar va Gess qonuni ko‘rinishida qo‘llaniladi.",
        "Molekulalar to‘qnashuvi reaksiya kinetikasining asosi: energiyasi aktivatsiya energiyasidan katta bo‘lgan to‘qnashuvlargina reaksiyaga olib keladi.",
-       "Kimyoviy bog‘ning potensial energiya egri chizig‘i (Morze potensiali) — potensial o‘raning muhim namunasi; o‘ra chuqurligi bog‘ uzilish energiyasiga teng."],
+       "Kimyoviy bog‘ning potensial energiya egri chizig‘i (Morze potensiali) — potensial o‘raning muhim namunasi; o‘ra chuqurligi \\(D_e\\) bog‘ uzilish energiyasidan nolinchi tebranishlar energiyasi qadar katta: \\(D_0\\approx D_e-h\\nu/2\\)."],
  example=[("Ballistik mayatnik", r"Massasi 10 g bo‘lgan o‘q 400 m/s tezlik bilan osilgan 2 kg massali qum qopiga tegib, unda tiqilib qoldi. Qop qanday balandlikka ko‘tariladi? Energiyaning qancha qismi issiqlikka aylanadi?",
            r"Noelastik zarba: \(u=\frac{0{,}01\cdot400}{2{,}01}=1{,}99\) m/s. Ko‘tarilish: \(h=u^2/(2g)=0{,}20\) m. Boshlang‘ich \(E_k=800\) J, zarbadan keyin \(\approx3{,}98\) J — energiyaning 99,5 % i issiqlikka aylandi."),
           ("Elastik to‘qnashuv", r"1 kg massali shar 3 m/s tezlik bilan tinch turgan 2 kg massali sharga markaziy elastik uriladi. To‘qnashuvdan keyingi tezliklarni toping.",
@@ -533,14 +533,14 @@ $$I\varepsilon=\sum M_i,\qquad \frac{d\vec L}{dt}=\vec M$$
           r"<b>3D model.</b> «Yaxlit disk (blok)» rejimida \(M=2\) kg, \(m=1\) kg uchun tezlanish va ip tarangligini avval hisoblang (ma’ruzadagi 1-misol: \(a=mg/(m+M/2)\), \(T=Ma/2\)), so‘ng modelda tekshiring. Disk massasini 0,5 dan 5 kg gacha o‘zgartirsangiz, \(a\) va \(T\) qanday o‘zgaradi? \(M\to0\) chegaraviy holatni izohlang.",
           r"<b>3D model.</b> «Dumalash» sahnasida \(L=3\) m, \(\alpha=20^\circ\) da poygani o‘tkazing va har bir jismning tushish vaqtini \(t=\sqrt{2L(1+k)/(g\sin\alpha)}\), \(k=I/(mR^2)\) formula bilan solishtiring. Massa va radiusni o‘zgartirib, natija o‘zgarmasligini tekshiring. Aylanma energiya ulushi \(k/(1+k)\) qaysi jismda eng katta?",
           r"<b>3D model.</b> «Impuls momenti» sahnasida \(\nu_0=2\) ayl/s da qo‘llarni yig‘ib, ma’ruzadagi 2-misol natijalarini tekshiring (\(I\): 4 → 1,6 kg·m², \(\nu\): 2 → 5 ayl/s, \(E_k\): 316 → 790 J) va mushaklar bajargan ishni toping. Ishqalanishni yoqib, impuls momentining kamayish tezligidan ishqalanish kuch momentini aniqlang: \(M=-\Delta L/\Delta t\)."],
- mistakes=[("“Inersiya momenti faqat massaga bog‘liq.”", "U massaning o‘qqa nisbatan taqsimlanishiga bog‘liq: bir xil massali halqaning I si diskdan ikki marta katta."),
+ mistakes=[("“Inersiya momenti faqat massaga bog‘liq.”", "U massaning o‘qqa nisbatan taqsimlanishiga bog‘liq: massasi va radiusi bir xil bo‘lgan halqaning I si diskdan ikki marta katta."),
            ("“Kuch qancha katta bo‘lsa, aylantiruvchi ta’sir shuncha katta.”", "Aylantiruvchi ta’sir kuch momenti \\(M=Fd\\) bilan aniqlanadi; o‘qdan o‘tuvchi kuch aylantirmaydi."),
            ("“Dumalab tushayotgan jismlar bir vaqtda tushadi.”", "Tushish vaqti \\(I/(mR^2)\\) ga bog‘liq: shar diskdan, disk halqadan tezroq tushadi.")],
  ai=AI.format(t="aylanma harakat dinamikasi", b="1) Yaxlit disk va halqa inersiya momentlarini integral orqali keltirib chiqarishga yordam ber.\n2) Python’da qiya tekislikdan dumalab tushayotgan to‘rt shakl uchun x(t) ni hisoblab, bitta grafikda solishtir."),
  quiz=[("Massasi 2 kg, radiusi 0,5 m bo‘lgan yaxlit diskning inersiya momenti:", ["0,25 kg·m²", "0,5 kg·m²", "1 kg·m²", "0,2 kg·m²"], 0, "mR²/2."),
        ("Shteyner teoremasi:", [r"\(I=I_c+ma^2\)", r"\(I=I_c-ma^2\)", r"\(I=ma^2\)", r"\(I=I_c a^2\)"], 0, "Parallel o‘qlar teoremasi."),
        ("Kuch momentining SI birligi:", ["N·m", "N/m", "J/s", "kg·m²"], 0, "M = Fd."),
-       ("Impuls momentining saqlanishi qachon bajariladi?", ["tashqi kuchlar momenti nolga teng bo‘lganda", "kuchlar umuman bo‘lmaganda", "faqat ω o‘zgarmaganda", "har doim"], 0, r"\(d\vec L/dt=\vec M\)."),
+       ("Impuls momentining saqlanishi qachon bajariladi?", ["tashqi kuchlar momenti nolga teng bo‘lganda", "faqat kuchlar umuman bo‘lmaganda", "faqat ω o‘zgarmaganda", "har doim"], 0, r"\(d\vec L/dt=\vec M\)."),
        ("Aylanma harakat kinetik energiyasi:", [r"\(I\omega^2/2\)", r"\(I\omega/2\)", r"\(m\omega^2/2\)", r"\(I^2\omega/2\)"], 0, "mv²/2 ning o‘xshashi."),
        ("Qiya tekislikdan bir xil balandlikdan qaysi jism eng tez tushadi?", ["shar", "yaxlit disk", "halqa", "barchasi bir vaqtda"], 0, "I/(mR²) eng kichik."),
        ("Uzunligi l bo‘lgan sterjenning uchidan o‘tgan o‘qqa nisbatan inersiya momenti:", [r"\(ml^2/3\)", r"\(ml^2/12\)", r"\(ml^2/2\)", r"\(ml^2\)"], 0, "Shteyner teoremasi."),
@@ -604,7 +604,7 @@ $$x=A\cos(\omega_0t+\varphi_0),\qquad \ddot x+\omega_0^2x=0$$
 <p>\(A\) — amplituda, \(\omega_0=2\pi/T=2\pi\nu\) — siklik chastota, \(\omega_0t+\varphi_0\) — faza. Tezlik \(v=-A\omega_0\sin(\omega_0t+\varphi_0)\), tezlanish \(a=-\omega_0^2x\). Garmonik tebranish qaytaruvchi kuch siljishga proporsional bo‘lganda (\(F=-kx\)) yuzaga keladi.</p>"""),
   ("Mayatniklar", r"""<p>Prujinali tebrangich: \(T=2\pi\sqrt{m/k}\). Matematik mayatnik (kichik burchaklarda, \(\sin\varphi\approx\varphi\)): \(T=2\pi\sqrt{l/g}\) — davr massa va amplitudaga bog‘liq emas. Fizik mayatnik — o‘qqa osilgan ixtiyoriy jism:</p>
 $$T=2\pi\sqrt{\frac{I}{mga}}=2\pi\sqrt{\frac{l_\text{kel}}{g}},\qquad l_\text{kel}=\frac{I}{ma}$$
-<p>bu yerda \(a\) — osish nuqtasidan massa markazigacha masofa, \(l_\text{kel}\) — keltirilgan uzunlik. Uchidan osilgan sterjen uchun \(l_\text{kel}=2l/3\). Katta amplitudalarda davr ortadi: \(T\approx T_0(1+\varphi_0^2/16)\). Mayatnik davrini o‘lchab \(g\) ni aniqlash — L8 va L9 laboratoriya ishlarining asosi.</p>"""),
+<p>bu yerda \(a\) — osish nuqtasidan massa markazigacha masofa, \(l_\text{kel}\) — keltirilgan uzunlik. Uchidan osilgan sterjen uchun \(l_\text{kel}=2l/3\). Katta amplitudalarda davr ortadi: \(T\approx T_0(1+\theta_0^2/16)\), bu yerda \(\theta_0\) — radianlarda ifodalangan burchak amplitudasi. Mayatnik davrini o‘lchab \(g\) ni aniqlash — L8 va L9 laboratoriya ishlarining asosi.</p>"""),
   ("Energiya, so‘nish va rezonans", r"""<p>Garmonik tebranishning to‘liq energiyasi \(E=kA^2/2=m\omega_0^2A^2/2\) doimiy: kinetik va potensial energiya bir-biriga aylanadi. Qarshilik kuchi \(F=-rv\) bo‘lsa, tebranishlar so‘nadi: \(x=A_0e^{-\beta t}\cos(\omega t+\varphi_0)\), \(\beta=r/(2m)\), \(\omega=\sqrt{\omega_0^2-\beta^2}\). Davriy tashqi kuch ta’sirida majburiy tebranishlar yuzaga keladi; kuch chastotasi xususiy chastotaga yaqinlashganda amplituda keskin ortadi — <b>rezonans</b>.</p>"""),
   ("Mexanik to‘lqinlar va tovush", r"""<p>To‘lqin — tebranishlarning muhitda tarqalishi; bunda energiya ko‘chadi, modda esa ko‘chmaydi. Zarralar tarqalish yo‘nalishiga perpendikulyar tebransa — <b>ko‘ndalang</b>, bo‘ylab tebransa — <b>bo‘ylama</b> to‘lqin. Yassi garmonik to‘lqin tenglamasi va asosiy bog‘lanish:</p>
 $$\xi(x,t)=A\cos(\omega t-kx),\qquad k=\frac{2\pi}{\lambda},\qquad v=\lambda\nu$$
