@@ -69,46 +69,7 @@ SIMX = {}
 
 # SIMX[17] yo‘q: M17 da PhET o‘rniga o‘z 3D modeli — kontur-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[18] = dict(
-    title="Virtual laboratoriya: o‘zgaruvchan tok zanjirlari va rezonans",
-    text="O‘zgaruvchan tok manbaiga rezistor, kondensator va induktiv g‘altakni navbat bilan ulab, tok va kuchlanish orasidagi faza siljishini, sig‘im va induktiv qarshiliklarning chastotaga bog‘liqligini o‘rganing; "
-         "ketma-ket RLC zanjirda kuchlanishlar rezonansini toping. Ikkinchi simulyatsiyada o‘zgaruvchan tok generatorining ishlashini kuzating.",
-    sims=[
-        P("circuit-construction-kit-ac", "O‘zgaruvchan tok zanjirlari", "Circuit Construction Kit: AC", q="initialScreen=2", desc=
-          "«RLC zanjir» ekranida o‘zgaruvchan tok manbai (amplitudasi 0–120 V, chastotasi 0,1–2 Hz), rezistor, kondensator va induktiv g‘altakdan zanjir yig‘ib, "
-          "kuchlanish va tok kuchining vaqtga bog‘liq grafiklarini bir vaqtda kuzating."),
-        P("generator", "Generator", "Generator", lang="en", desc=
-          "Suv oqimi aylantirayotgan magnit g‘altakda o‘zgaruvchan EYuK hosil qiladi; aylanish tezligi, magnit kuchi va o‘ramlar sonining ta’sirini lampochka va voltmetr orqali kuzating."),
-    ],
-    steps=[
-        "«RLC zanjir» ekranida chapdagi ro‘yxatdan ichida sinusoida tasvirlangan o‘zgaruvchan tok manbaini, «Rezistor» ni va simlarni sudrab chiqarib, yopiq zanjir yig‘ing. O‘ng panelda «Qiymatlar» ni yoqing. "
-        "Manbani bossangiz, pastda «Kuchlanish» va «Chastota» slayderlari chiqadi: amplituda to‘qqiz volt, chastota nol butun besh gers.",
-        "«Kuchlanish jadvali» ning uchlarini rezistorga tekkizing, «Tok kuchi jadvali» datchigini simga qo‘ying. Rezistorda tok va kuchlanish bir fazada o‘zgaradi: ikkalasi bir vaqtda eng katta qiymatga va nolga yetadi. "
-        "Tok amplitudasi kuchlanish amplitudasining qarshilikka nisbatiga teng.",
-        "Rezistor o‘rniga «Capacitor» ni ulang: endi tok kuchlanishdan chorak davr oldinda boradi. Manba chastotasini oshiring — tok amplitudasi ortadi, "
-        "chunki kondensatorning sig‘im qarshiligi chastotaga teskari proporsional.",
-        "Kondensator o‘rniga «Induktor» ni ulang: tok kuchlanishdan chorak davr orqada qoladi. Chastotani oshirsangiz, tok kamayadi — induktiv qarshilik chastotaga to‘g‘ri proporsional.",
-        "Endi rezistor, kondensator va induktorni manbaga ketma-ket ulang. Chastotani nol butun bir gersdan boshlab asta-sekin oshirib, tok amplitudasini kuzating: taxminan nol butun yigirma ikki gersda tok eng katta bo‘ladi "
-        "va kuchlanish bilan bir fazaga keladi. Bu kuchlanishlar rezonansi: induktiv va sig‘im qarshiliklari tenglashadi.",
-        "Rezonansda kondensator va induktordagi kuchlanishlarni «Kuchlanish jadvali» bilan alohida o‘lchang: ular amplituda bo‘yicha teng va qarama-qarshi fazada, shuning uchun bir-birini yo‘qotadi. "
-        "Rezistor qarshiligini ikki omga kamaytiring: tok ortadi, kondensator va induktordagi kuchlanishlar esa manba kuchlanishidan uch yarim marta katta bo‘ladi — rezonans o‘tkirlashadi.",
-    ],
-    tasks=[
-        r"\(R=10\) Ω, \(L=5\) H, \(C=0{,}1\) F ketma-ket zanjir uchun \(f=0{,}5\) Hz da \(X_L\), \(X_C\), to‘la qarshilik \(Z=\sqrt{R^2+(X_L-X_C)^2}\) va tok amplitudasini hisoblang (javob: \(X_L\approx15{,}7\) Ω, \(X_C\approx3{,}2\) Ω, \(Z\approx16\) Ω, \(I_0\approx0{,}56\) A). Grafikdagi qiymat bilan solishtiring.",
-        r"Rezonans chastotasini \(f_0=1/(2\pi\sqrt{LC})\) bo‘yicha hisoblang (javob: ≈ 0,225 Hz) va tajribada toping. Chastotaning 6–8 qiymati uchun \(I_0(f)\) rezonans egri chizig‘ini \(R=10\) Ω va \(R=2\) Ω da chizib, solishtiring.",
-        r"Tok va kuchlanish grafiklaridagi vaqt siljishi \(\Delta t\) dan faza farqini \(\varphi=2\pi f\Delta t\) bo‘yicha toping va \(\tan\varphi=(X_L-X_C)/R\) bilan solishtiring.",
-        r"Kuchlanish amplitudasi 9 V bo‘lsa, ta’sir etuvchi qiymat \(U=U_0/\sqrt2\) nimaga teng? 1-topshiriq sharoitida zanjirdagi o‘rtacha quvvat \(P=UI\cos\varphi\) ni hisoblang (javob: \(U\approx6{,}4\) V, \(P\approx1{,}6\) Vt).",
-        r"Transformatorning birlamchi chulg‘amida 1100 o‘ram bo‘lib, unga 220 V berilgan; ikkilamchi chulg‘amda 55 o‘ram bor. Chiqish kuchlanishini toping (javob: 11 V). Elektr energiyasini uzoqqa uzatishda kuchlanish nima uchun oshiriladi? Liniyadagi isrof \(P_{\text{isrof}}=(P/U)^2R\) bilan asoslang.",
-        r"«Generator» simulyatsiyasida aylanish tezligi, magnit kuchi va o‘ramlar sonini o‘zgartirib, voltmetr ko‘rsatishini kuzating. Aylanayotgan ramkadagi EYuK formulasi \(\varepsilon=NBS\omega\sin\omega t\) bu natijalarni qanday tushuntiradi?",
-    ],
-    links=[
-        V("ac_rlc_ser", "Ketma-ket RLC zanjir", "Vektor diagramma, to‘la qarshilik va kuchlanishlar rezonansi."),
-        V("ac_rlc_par", "Parallel RLC zanjir", "Toklar rezonansi va tarmoqlardagi toklar."),
-        V("mag_alternator", "Generator va dinamo", "O‘zgaruvchan va o‘zgarmas tok generatorlarining tuzilishi."),
-        V("mag_generator", "Uch fazali generator", "Uch fazali tok va fazalar siljishi."),
-        V("ac_transformator", "Transformator", "O‘ramlar soni nisbati va kuchlanishning o‘zgarishi."),
-    ],
-)
+# SIMX[18] yo‘q: M18 da PhET o‘rniga o‘z 3D modeli — ozgaruvchan-modellari.html (gen/lec_el.py dagi sim3d)
 
 # ============================ IV. OPTIKA ============================
 SIMX[19] = dict(
