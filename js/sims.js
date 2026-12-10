@@ -1009,7 +1009,7 @@
       const { X, py, ph } = plot(c, [0, 0, w, h], { xr: [100, 3000], yr: [0, ym], xl: 'λ, nm', yl: 'B_λ, kW/(sr·m²·nm)', series: [{ pts: ls.map(l => [l, B(l * 1e-9, T3)]), c: '#64748b', dash: [5, 4], w: 1.2 }, { pts: ls.map(l => [l, B(l * 1e-9, T2)]), c: '#475569', dash: [5, 4], w: 1.2 }, { pts: ls.map(l => [l, B(l * 1e-9, P.T)]), c: C.amber, w: 2.8 }], vl: [{ x: 2.898e6 / P.T, l: 'λ_max', c: C.green }], legend: [{ c: C.amber, l: `T = ${P.T} K` }, { c: '#64748b', l: '1,25T va 0,75T' }] });
       for (let l = 380; l <= 750; l += 2) { c.fillStyle = wl2rgb(l, .8); c.fillRect(X(l), py + ph - 8, X(l + 2) - X(l) + 1, 8); }
       const lm = 2.898e-3 / P.T * 1e9;
-      return { 'Vin qonuni λ_max = b/T, nm': fx(lm, 0), 'Stefan–Bolsman R = σT⁴, MW/m²': fx(sSB * P.T ** 4 / 1e6, 2), 'Ko‘rinadigan sohadagi ulush (taxm.)': fx((() => { let s = 0, t = 0; for (let l = 100; l < 20000; l += 5) { const v = B(l * 1e-9, P.T); t += v; if (l >= 380 && l <= 750) s += v; } return s / t; })(), 3), 'Nurlanish rangi': P.T < 3500 ? A('qizg‘ish') : P.T < 5000 ? A('to‘q sariq') : P.T < 6500 ? A('oq') : A('havorang-oq') };
+      return { 'Vin qonuni λ_max = b/T, nm': fx(lm, 0), 'Stefan–Bolsman R = σT⁴, MW/m²': fx(sSB * P.T ** 4 / 1e6, 2), 'Ko‘rinadigan sohadagi ulush (380–760 nm)': fx((() => { let s = 0; for (let l = 380.5; l < 760; l++) s += B(l * 1e-9, P.T); return s / (sSB * P.T ** 4 / Math.PI / 1e3); })(), 3), 'Nurlanish rangi': P.T < 3500 ? A('qizg‘ish') : P.T < 5000 ? A('to‘q sariq') : P.T < 6500 ? A('oq') : A('havorang-oq') };
     }
   };
 
