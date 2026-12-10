@@ -54,45 +54,7 @@ SIMX = {}
 
 # SIMX[10] yo‘q: M10 da PhET o‘rniga o‘z 3D modeli — termodinamika-modellari.html (gen/lec_mol.py dagi sim3d)
 
-SIMX[11] = dict(
-    title="Virtual laboratoriya: gidrostatika va Arximed kuchi",
-    text="Turli materialdan yasalgan jismlarni suyuqlikka botirib, Arximed kuchini siqib chiqarilgan suyuqlik og‘irligi bilan solishtiring; suzish shartini va zichlikni aniqlash usulini o‘rganing. "
-         "Ikkinchi simulyatsiyada suyuqlik ichidagi bosimning chuqurlik, zichlik va atmosfera bosimiga bog‘liqligini o‘lchang.",
-    sims=[
-        P("buoyancy", "Suzuvchanlik (Arximed qonuni)", "Buoyancy", q="initialScreen=3", desc=
-          "Besh ekran: «Taqqoslash», «O‘rganish», «Laboratoriya», «Shakllar», «Ilovalar». Jism massasi, hajmi va materialini, suyuqlik zichligi va erkin tushish tezlanishini o‘zgartirib, "
-          "og‘irlik, suzuvchanlik va kontakt kuchlarini, siqib chiqarilgan suyuqlik hajmi va og‘irligini kuzating."),
-        P("under-pressure", "Suyuqlikdagi bosim", "Under Pressure", lang="en", desc=
-          "Turli shakldagi idishlarda suyuqlik bosimini manometr bilan o‘lchang; chuqurlik, suyuqlik zichligi, erkin tushish tezlanishi va atmosfera bosimini o‘zgartirish mumkin."),
-    ],
-    steps=[
-        "«Laboratoriya» ekranida chap pastdagi «Kuchlar» panelida «Gravitatsiya», «Suzuvchanlik» va «Kontakt» belgilari hamda «Kuch qiymati» yoqilgan bo‘lsin. "
-        "Hovuz ustida ikki kilogramm massali, besh litr hajmli yog‘och jism turibdi.",
-        "Jismni sichqoncha bilan suvga botirib qo‘yib yuboring: u qisman botgan holda suzadi. Muvozanatda suzuvchanlik kuchi og‘irlik kuchiga teng — taxminan o‘n to‘qqiz butun olti nyuton.",
-        "Chapdagi «Siqib chiqarilgan suyuqlik» panelini kuzating: jism siqib chiqargan suv idishga oqib tushadi va tarozida tortiladi. "
-        "Siqib chiqarilgan suvning og‘irligi Arximed kuchiga teng — bu Arximed qonuni.",
-        "O‘ng yuqoridagi ro‘yxatdan boshqa materialni, masalan g‘ishtni tanlang: jism zichligi suvnikidan katta bo‘lgani uchun u cho‘kadi. "
-        "Endi jismni to‘liq botib turganda ham Arximed kuchi siqib chiqarilgan hajmdagi suv og‘irligiga teng — u faqat hajmga bog‘liq, massaga emas.",
-        "Pastdagi «Suyuqlik zichligi» ni oshiring yoki ro‘yxatdan boshqa suyuqlikni tanlang: zichroq suyuqlikda xuddi shu jism kamroq botadi, chunki bir xil Arximed kuchi uchun kamroq hajm kerak.",
-        "Chapdagi dinamometrni jismga ilib, uni havoda va suvda torting. Ikki ko‘rsatish ayirmasi Arximed kuchini beradi; bundan jism hajmini va zichligini hisoblash mumkin.",
-    ],
-    tasks=[
-        r"Yog‘och jism uchun suzib yurganda botgan hajm ulushini o‘lchang («% Suv ostida» panelidan) va uni \(\rho_{jism}/\rho_{suyuqlik}\) bilan solishtiring. Turli materiallar uchun takrorlang.",
-        r"Dinamometr bilan jismning havodagi og‘irligi \(P_1\) va suvdagi og‘irligi \(P_2\) ni o‘lchang. Jism zichligini \(\rho=\rho_s\,P_1/(P_1-P_2)\) formula bilan hisoblang va jadvaldagi qiymat bilan solishtiring.",
-        r"Bir xil hajmdagi, lekin turli massali jismlar uchun to‘liq botganda Arximed kuchini o‘lchang: u massaga bog‘liqmi? Suyuqlik zichligini 0,7; 1,0; 1,3 kg/L qilib, \(F_A=\rho gV\) bog‘lanishni tekshiring.",
-        r"Erkin tushish tezlanishini o‘zgartiring (masalan, Oy yoki Yupiter): suzayotgan jismning botish chuqurligi o‘zgaradimi? Javobingizni kuchlar tenglamasi bilan asoslang.",
-        r"«Suyuqlikdagi bosim» simulyatsiyasida manometrni turli chuqurliklarga qo‘yib, \(p(h)\) grafigini chizing. Grafik qiyaligidan suyuqlik zichligini toping va atmosfera bosimi yoqilgan/o‘chirilgan holatlarni solishtiring: \(p=p_0+\rho gh\).",
-        r"Turli shakldagi idishlarda bir xil chuqurlikdagi bosimni solishtiring (gidrostatik paradoks) va Vaščák «Bernulli qonuni» animatsiyasida quvur torayganda oqim tezligi va bosim qanday o‘zgarishini \(p+\rho v^2/2=\mathrm{const}\) bilan tushuntiring.",
-    ],
-    links=[
-        V("mech_pascal", "Paskal qonuni", "Suyuqlikka berilgan bosimning barcha yo‘nalishda bir xil uzatilishi; gidravlik press."),
-        V("mech_hydrotlak", "Gidrostatik bosim", "Bosimning chuqurlik va suyuqlik zichligiga bog‘liqligi."),
-        V("mech_paradox", "Gidrostatik paradoks", "Idish shakliga bog‘liq bo‘lmagan tub bosimi."),
-        V("mech_bernoulli", "Bernulli qonuni", "Quvurning tor joyida tezlik ortadi, statik bosim kamayadi."),
-        V("mech_kridlo", "Ko‘taruvchi kuch", "Samolyot qanoti atrofidagi oqim va ko‘tarish kuchining hosil bo‘lishi."),
-        V("mf_kapilarni_tlak", "Kapillyar bosim", "Sirt taranglik va kapillyar naychada suyuqlikning ko‘tarilishi."),
-    ],
-)
+# SIMX[11] yo‘q: M11 da PhET o‘rniga o‘z 3D modeli — gidrostatika-modellari.html (gen/lec_mol.py dagi sim3d)
 
 # ============================ III. ELEKTR VA MAGNETIZM ============================
 SIMX[12] = dict(

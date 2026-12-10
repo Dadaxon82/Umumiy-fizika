@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gidrostatika va Arximed kuchi — 3D model</title>
+<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi ilovasi: suyuqlikdagi gidrostatik bosim va manometr, Paskal qonuni va gidravlik domkrat, Arximed kuchi va jismlarning suzish sharti bo‘yicha interaktiv 3D model.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>(function(d,q){var c=d.classList;c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');})(document.documentElement,location.search);</script>
+<script src="js/alifbo.js?v=23"></script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=23">
+<style>
+:root{
+  --bg:#02040b; --panel:rgba(7,13,30,.8); --line:rgba(120,170,255,.17);
+  --text:#e8eefc; --muted:#90a0c2; --gold:#f5c45e; --green:#4ef2b0; --blue:#5fb4ff;
+  --red:#ff5d5d; --violet:#a98bff; --orange:#ff9f43;
+  --serif:'STIX Two Text','Times New Roman',Times,serif;
+  --sans:Inter,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%);z-index:1}
+.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.ui{transition:opacity .8s ease}
+body.intro .ui{opacity:0;pointer-events:none}
+
+#side{position:fixed;top:10px;bottom:10px;right:10px;width:min(370px,40%);z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#sideInner{overflow:auto;padding:16px 16px 20px;flex:1}
+#sideInner::-webkit-scrollbar{width:6px}
+#sideInner::-webkit-scrollbar-thumb{background:rgba(120,170,255,.25);border-radius:6px}
+#side h2{font-family:var(--serif);font-size:23px;line-height:1.15;margin-bottom:4px;font-weight:600}
+.kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+#side p{font-size:13px;line-height:1.55;color:#c9d4ec;margin:8px 0}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px;margin:11px 0}
+.card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;font-weight:700}
+.btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s;line-height:1.2}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.gold{background:linear-gradient(180deg,rgba(245,196,94,.3),rgba(245,196,94,.1));border-color:rgba(245,196,94,.6);color:#ffe8b4}
+.btn.on{background:rgba(245,196,94,.2);border-color:var(--gold);color:#fff3d0;box-shadow:0 0 14px rgba(245,196,94,.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1 1 auto}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg .btn{flex:1 1 auto;padding:7px 6px;font-size:12px}
+label.lbl{font-size:11.5px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;margin:9px 0 4px}
+label.lbl b{color:#fff;font-family:var(--serif);font-size:14px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(95,180,255,.5),rgba(245,196,94,.5));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:none;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd9ef;margin:6px 0;cursor:pointer;user-select:none}
+.chk input{accent-color:#f5c45e;width:15px;height:15px;flex:none}
+.chk i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+table.sci{width:100%;border-collapse:collapse;font-size:12px}
+table.sci th{text-align:left;color:var(--gold);font-weight:700;padding:5px 4px;border-bottom:1px solid rgba(245,196,94,.35);font-size:10.5px;letter-spacing:.04em}
+table.sci td{padding:5px 4px;border-bottom:1px solid var(--line);color:#d5def3;font-variant-numeric:tabular-nums}
+table.facts td:first-child{color:var(--muted);width:52%}
+table.facts td:last-child{color:#fff}
+canvas.plot{width:100%;height:120px;display:block;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.bars .r{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font-size:12px;margin:6px 0;color:#cfd9ef}
+.bars .t{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:6px;transition:width .1s linear}
+.bars .r b{font-weight:600;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+
+#scenes{position:fixed;left:56px;top:12px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:12px;max-width:calc(60% - 70px);flex-wrap:wrap}
+#scenes .btn{padding:7px 11px;font-size:12.5px}
+#scenes .btn small{font-size:inherit}
+@media (max-width:1100px){#scenes .btn small{display:none}}
+#hud{position:fixed;left:12px;bottom:12px;z-index:14;padding:7px 12px;border-radius:12px;font-size:12px;line-height:1.55;max-width:calc(60% - 30px);pointer-events:none;color:#cfd9ef;font-variant-numeric:tabular-nums}
+#hud .k{color:var(--gold);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+#hud b{color:#fff;font-weight:600}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:600 12px var(--sans);text-shadow:0 1px 3px #000,0 0 7px #000;will-change:transform;transform-origin:0 0}
+#toast{position:fixed;top:56px;left:12px;transform:translateY(-14px);opacity:0;z-index:70;padding:10px 16px;border-radius:12px;background:rgba(8,16,38,.9);border:1px solid rgba(245,196,94,.5);color:#ffe7b0;font-weight:600;font-size:13.5px;transition:.4s;pointer-events:none;max-width:calc(60% - 30px)}
+#toast.show{opacity:1;transform:none}
+#soloFull{display:grid;place-items:center;position:fixed;left:12px;top:12px;z-index:20;width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line);background:rgba(7,13,30,.6);backdrop-filter:blur(8px)}
+#soloFull:hover,#soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
+#introTitle{position:fixed;left:0;right:0;top:16%;z-index:25;text-align:center;padding:0 24px;opacity:0;transition:opacity 1s ease;pointer-events:none}
+body.intro #introTitle{opacity:1}
+#introTitle .big{font-family:var(--serif);font-size:clamp(24px,4vw,58px);letter-spacing:.05em;line-height:1.12;background:linear-gradient(180deg,#ffffff,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,94,.45));font-weight:600}
+#introTitle .sub{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,21px);color:#cfe0ff;margin-top:10px;text-shadow:0 1px 8px #000}
+#loader{position:fixed;inset:0;z-index:100;background:#02040b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1s}
+#loader .ring{width:66px;height:66px;border-radius:50%;border:2px solid rgba(245,196,94,.2);border-top-color:var(--gold);animation:spin 1s linear infinite}
+#loader .lt{font-family:var(--serif);letter-spacing:.14em;color:#cfd9ef;font-size:15px;text-align:center;padding:0 20px}
+#loader .err{color:#ff9a9a;max-width:520px;text-align:center;font-size:14px;line-height:1.6}
+@keyframes spin{to{transform:rotate(360deg)}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media (max-aspect-ratio:1/1),(max-width:520px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:48%}#side h2{font-size:19px}#sideInner{padding:12px}#toast{max-width:calc(100% - 70px)}#hud{bottom:auto;top:96px;max-width:calc(100% - 24px)}#scenes{max-width:calc(100% - 70px)}}
+</style>
+</head>
+<body class="intro">
+<div id="loader" role="status" aria-live="polite"><div class="ring" aria-hidden="true"></div><div class="lt">3D MODEL TAYYORLANMOQDA…</div></div>
+<div id="stage" role="img" aria-label="Gidrostatika va Arximed kuchi — interaktiv 3D model. Klaviatura: 1–4 — sahnalar; probel — tajribani boshlash; R — qaytadan; F — to‘liq ekran." aria-describedby="hud"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<aside id="side" class="glass ui" aria-label="Model boshqaruvi va o‘lchov natijalari"><div id="sideInner"></div></aside>
+<div id="scenes" class="glass ui" role="group" aria-label="Sahnalar"><button type="button" class="btn" data-s="bosim">1 · <small>Gidrostatik </small>bosim</button><button type="button" class="btn" data-s="paskal">2 · Paskal<small> qonuni</small></button><button type="button" class="btn" data-s="arximed">3 · Arximed<small> kuchi</small></button><button type="button" class="btn" data-s="suzish">4 · Suzish<small> sharti</small></button></div>
+<div id="hud" class="glass ui"></div>
+<button id="soloFull" type="button" title="To‘liq ekran (F)" aria-label="To‘liq ekran"><span aria-hidden="true">⛶</span></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="introTitle" aria-hidden="true"><div class="big">Gidrostatika</div><div class="sub">bosim · Paskal qonuni · Arximed kuchi · suzish sharti</div></div>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+// =====================================================================
+//  GIDROSTATIKA VA ARXIMED KUCHI — 3D model (11-ma'ruza). Dunyo birligi = 1 m; g = 9,8 m/s², p₀ = 101,3 kPa.
+//  Sahna 1 «bosim»: shisha idishdagi membranali datchik + U-manometr, p = p₀ + ρgh, Paskal qonuni; «gidrostatik paradoks» — uch xil idish.
+//  Sahna 2 «paskal»: gidravlik domkrat — F₂ = F₁S₂/S₁, bir bosishda h₂ = h₁S₁/S₂, F₁h₁ = F₂h₂.
+//  Sahna 3 «arximed»: dinamometrga osilgan jism, to'kilish idishi va tarozidagi stakan — F_A = ρgV_b, gidrostatik tortish.
+//  Sahna 4 «suzish»: akvariumga tashlangan jismlar (so'nuvchi vertikal harakat): suzadi / cho'kadi / muallaq; po'lat kema, aysberg.
+//  ?embed=1 — ma'ruza ichida; #bosim, #paskal, #arximed, #suzish — introsiz shu sahnadan.
+//  Ota sahifa postMessage orqali boshqaradi (ma'ruzadagi «Ovozli namoyish»): command() pastda.
+// =====================================================================
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const INFRAME=window.parent!==window;
+const AL=s=>window.YAF_ALIF?YAF_ALIF.A(String(s)):String(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f=(v,d=2)=>{let s=(+v).toFixed(d);if(/^-0(\.0*)?$/.test(s))s=s.slice(1);return s.replace('.',',').replace('-','−');};
+const fi=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ').replace('-','−'); // butun son, minglar ajratilgan
+const fN=v=>Math.abs(v)<100?f(v,Math.abs(v)<10?2:1):fi(v);
+const g0=9.8, P0=101300, RW=1000;
+const COL={mg:0x5fb4ff,FA:0xf5c45e,N:0x4ef2b0,F1:0xff9f43,F2:0x4ef2b0,p:0xff7a6b,atm:0xff9f43};
+const HEX=c=>'#'+c.toString(16).padStart(6,'0');
+const SCN=['bosim','paskal','arximed','suzish'];
+const LIQ={benzin:{n:'Benzin',da:'benzinda',r:700,c:0xf2dc7a,o:.3},suv:{n:'Suv',da:'suvda',r:1000,c:0x3d8fd9,o:.32},dengiz:{n:'Dengiz suvi',da:'dengiz suvida',r:1030,c:0x1f9e8f,o:.36},
+  glitserin:{n:'Glitserin',da:'glitserinda',r:1260,c:0xc9dbe6,o:.4},simob:{n:'Simob',da:'simobda',r:13600,c:0xb9c0cc,o:.68,met:1}};
+const MAT={yogoch:{n:'Yog‘och',r:600,c:0xa8743f},muz:{n:'Muz',r:900,c:0xcfeefa,o:.88},plast:{n:'Plastmassa',r:950,c:0x4ed1a0},alyuminiy:{n:'Alyuminiy',r:2700,c:0xc8ced8,met:.7},
+  temir:{n:'Temir',r:7800,c:0x5c6270,met:.6},mis:{n:'Mis',r:8900,c:0xc8733f,met:.8},qorgoshin:{n:'Qo‘rg‘oshin',r:11300,c:0x6d7385,met:.5}};
+const LQ4=[['benzin','Benzin'],['suv','Suv'],['dengiz','Dengiz suvi'],['glitserin','Glitserin']],LQ5=LQ4.concat([['simob','Simob']]);
+const MAT3=['yogoch','muz','alyuminiy','temir','mis','qorgoshin'].map(k=>[k,MAT[k].n]);
+
+// ---------------- holat ----------------
+const P={slow:1};
+const B1={liq:'suv',h:.5,hv:.5,dir:'yuqori',atm:true,par:false,sweep:false,rec:[]};
+const B2={S1:10,S2:500,F1:200,mc:1500,H:0,pump:false,ph:0,n:0,low:false,blk:false};
+const B3={mat:'alyuminiy',V:102,liq:'suv',d:-2,dv:-2,sweep:false,rec:[]};
+const B4={set:'kub',liq:'suv',rx:1000,t:6,sel:4,bodies:[]};
+let SCENE='bosim', paused=false, READY=false, introT=null;
+const OBJ={B1,B2,B3,B4};
+
+// ---------------- three.js ----------------
+const stage=$('#stage');
+let renderer,scene,camera,controls,SUN,STARS;
+const G=SCN.map(()=>new THREE.Group());
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);renderer.domElement.tabIndex=0;
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x050a18);scene.fog=new THREE.Fog(0x050a18,30,120);
+  camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.02,5000);camera.position.set(1,2.5,7);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;
+  controls.minDistance=.3;controls.maxDistance=30;controls.addEventListener('start',()=>{camAnim=null;});
+  scene.add(new THREE.HemisphereLight(0xbfd6ff,0x0b1020,.8));
+  SUN=new THREE.DirectionalLight(0xfff1d6,.9);SUN.position.set(-6,14,9);SUN.castShadow=true;
+  SUN.shadow.mapSize.set(2048,2048);Object.assign(SUN.shadow.camera,{left:-6,right:6,top:6,bottom:-6,far:40});scene.add(SUN);
+  const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1800;i++){const u=Math.random()*2*Math.PI,v=Math.random()*2-1,r=2000;sp.push(r*Math.cos(u)*Math.sqrt(1-v*v),r*v,r*Math.sin(u)*Math.sqrt(1-v*v));}
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));STARS=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e8,size:3,sizeAttenuation:false,fog:false}));scene.add(STARS);
+  G.forEach(g=>scene.add(g));buildBosim();buildPaskal();buildArximed();buildSuzish();
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;renderer.setSize(innerWidth,innerHeight);viewOffset();});viewOffset();
+}
+// sahna markazini panel egallamagan qismga suradi (panel o'ngda yoki telefonda pastda)
+function viewOffset(){const W=innerWidth,H=innerHeight,r=$('#side').getBoundingClientRect(),right=r.left>W*.4&&r.top<H*.3;
+  const ox=right?(W-r.left)/2:0,oy=right?0:Math.max(0,H-r.top)/2;camera.setViewOffset(W,H,ox,oy,W,H);camera.updateProjectionMatrix();}
+// kuch strelkasi: silindr + konus; jism ichidan ham ko'rinadi (depthTest yo'q)
+function Arrow(color){
+  const g=new THREE.Group(),m=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.5,roughness:.5,depthTest:false,transparent:true});
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,12),m),hd=new THREE.Mesh(new THREE.ConeGeometry(1,1,16),m);sh.renderOrder=hd.renderOrder=10;g.add(sh,hd);
+  g.set=(o,v,w)=>{const L=v.length();if(L<1e-4){g.visible=false;return;}g.visible=true;g.position.copy(o);
+    const hl=Math.min(L*.45,w*5),r=w;sh.scale.set(r,Math.max(L-hl,1e-4),r);sh.position.y=(L-hl)/2;hd.scale.set(r*2.6,hl,r*2.6);hd.position.y=L-hl/2;
+    g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),v.clone().normalize());};
+  return g;
+}
+const arr=(a,on,o,v,w)=>{if(on)a.set(o,v,w);else a.visible=false;};
+const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+function std(c,o={}){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));}
+function cast(m){m.castShadow=m.receiveShadow=true;return m;}
+function floor(g,size=80){const fl=new THREE.Mesh(new THREE.PlaneGeometry(size,size),std(0x0b1426,{roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl);
+  const gh=new THREE.GridHelper(size/2,size/2,0x1c3460,0x132546);gh.position.y=.004;g.add(gh);}
+function dashed(color,op=.7,ds=.03,gs=.02){return new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color,dashSize:ds,gapSize:gs,transparent:true,opacity:op}));}
+function setLine(l,pts){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(l.material.isLineDashedMaterial)l.computeLineDistances();}
+function cvTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;}
+function glassMat(o=.12){return new THREE.MeshStandardMaterial({color:0xcfe6ff,transparent:true,opacity:o,roughness:.08,metalness:.1,depthWrite:false,side:THREE.DoubleSide});}
+function liqMat(){return new THREE.MeshStandardMaterial({color:0x3d8fd9,transparent:true,opacity:.32,roughness:.2,depthWrite:false});}
+function setLiq(m,k,dO=0){const L=LIQ[k];m.color.setHex(L.c);m.opacity=Math.min(.9,L.o+dO);m.metalness=L.met?.85:.05;m.roughness=L.met?.25:.2;}
+// ochiq tepali shisha idish: tub + 4 devor, qirralari chiziq bilan
+function glassBox(g,w,h,d,x,y,z){const m=glassMat(),t=.01;
+  [[w+2*t,t,d+2*t,0,-h/2-t/2,0],[t,h,d,-w/2-t/2,0,0],[t,h,d,w/2+t/2,0,0],[w,h,t,0,0,-d/2-t/2],[w,h,t,0,0,d/2+t/2]].forEach(([a,b,c,px,py,pz])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);p.position.set(x+px,y+py,z+pz);g.add(p);});
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+2*t,h+t,d+2*t)),new THREE.LineBasicMaterial({color:0x9cc4ff,transparent:true,opacity:.5}));e.position.set(x,y-t/2,z);g.add(e);}
+function openCyl(r,h,o=.16){return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,40,1,true),glassMat(o));}
+
+// ---- 1-sahna: shisha idish, membranali datchik va U-manometr; gidrostatik paradoks ----
+const TK={W:.7,D:.45,y0:.12,H:1.15,top:1.37,XP:.1,yT:1.5,key:''};TK.yS=TK.y0+TK.H; // suyuqlik 1,15 m: datchik 1 m chuqurlikda ham tubdan yuqorida
+const MN={x1:.9,x2:1.1,yb:.3,yt:1.8,yr:1.05,r:.016,bb:.12,bt:1.82,key:''};
+const PD={R0:Math.sqrt(.05/Math.PI),Hv:1.05,y0:.16,x:[-.66,0,.68],key:''};
+const PRF=[()=>PD.R0,y=>PD.R0+(.3-PD.R0)*y/PD.Hv,y=>y<.4?PD.R0+(.05-PD.R0)*y/.4:.05];
+const PDN=['Silindr','Kengayuvchi','Toraygan'];
+function pdVol(i,h){let v=0;const n=200;for(let k=0;k<n;k++){const r=PRF[i]((k+.5)*h/n);v+=Math.PI*r*r*h/n;}return v;}
+const NRM={yuqori:V3(0,1,0),yon:V3(0,0,1),past:V3(0,-1,0)};
+function depthTex(){return cvTex(96,1024,(x,w,h)=>{x.fillStyle='rgba(19,37,70,.8)';x.fillRect(0,0,w,h);x.fillStyle='#cfe0ff';x.font='bold 22px Inter,Arial';
+  for(let i=0;i<=100;i++){const y=4+i/100*(h-8),mj=i%10===0;x.fillRect(0,y-1,mj?40:(i%5?14:26),mj?3:2);if(mj&&i)x.fillText(String(i),44,y+8);}x.fillText('sm',46,30);});}
+function manoTex(){return cvTex(256,1024,(x,w,h)=>{x.fillStyle='#e9edf4';x.fillRect(0,0,w,h);x.fillStyle='#1a2233';x.font='bold 22px Inter,Arial';x.textAlign='center';
+  for(let c=-95;c<=80;c++){const y=MN.yr+c/100;if(y<MN.bb||y>MN.bt)continue;const py=(1-(y-MN.bb)/(MN.bt-MN.bb))*h,mj=c%10===0;
+    x.fillRect(mj?52:(c%5?98:82),py-1,mj?152:(c%5?60:92),mj?3:2);if(mj)x.fillText(String(Math.abs(c)),128,py-7);}});}
+function buildBosim(){
+  const g=G[0];floor(g);TK.g=new THREE.Group();PD.g=new THREE.Group();g.add(TK.g,PD.g);const t=TK.g;
+  const plat=cast(new THREE.Mesh(new THREE.BoxGeometry(1.75,TK.y0,.8),std(0x56637f,{metalness:.4,roughness:.5})));plat.position.set(.32,TK.y0/2,0);t.add(plat);
+  glassBox(t,TK.W,TK.top-TK.y0,TK.D,0,(TK.top+TK.y0)/2,0);
+  TK.liq=new THREE.Mesh(new THREE.BoxGeometry(TK.W-.004,TK.H,TK.D-.004),liqMat());TK.liq.position.y=TK.y0+TK.H/2;t.add(TK.liq);
+  TK.surf=new THREE.Mesh(new THREE.PlaneGeometry(TK.W-.004,TK.D-.004),liqMat());TK.surf.rotation.x=-Math.PI/2;TK.surf.position.y=TK.yS;t.add(TK.surf);
+  const ru=new THREE.Mesh(new THREE.PlaneGeometry(.07,1),new THREE.MeshBasicMaterial({map:depthTex(),transparent:true}));ru.position.set(-TK.W/2+.045,TK.yS-.5,TK.D/2-.006);t.add(ru);
+  const met=std(0xb9c5da,{metalness:.8,roughness:.25});TK.head=new THREE.Group(); // guruh boshi — membrana markazi, mahalliy +y — membrana normali
+  const fun=new THREE.Mesh(new THREE.CylinderGeometry(.045,.016,.05,24,1,true),std(0x9aa8c6,{metalness:.7,roughness:.3,side:THREE.DoubleSide}));fun.position.y=-.025;
+  const mem=new THREE.Mesh(new THREE.CircleGeometry(.045,32),std(0xd2322d,{roughness:.8,side:THREE.DoubleSide}));mem.rotation.x=-Math.PI/2;mem.position.y=-.001;
+  const nk=new THREE.Mesh(new THREE.CylinderGeometry(.01,.01,.05,10),met);nk.position.y=-.075;TK.head.add(fun,mem,nk);t.add(TK.head);
+  TK.rod=new THREE.Mesh(new THREE.BufferGeometry(),met);TK.hose=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0xffe3b0,transparent:true,opacity:.8,roughness:.4}));t.add(TK.rod,TK.hose);
+  TK.ar=Arrow(COL.p);t.add(TK.ar);
+  TK.atm=[[-.22,TK.yS],[-.08,TK.yS],[MN.x2,MN.yt]].map(([x,y])=>{const a=Arrow(COL.atm);a.set(V3(x,y+.27,0),V3(0,-.23,0),.008);t.add(a);return a;});
+  // U-manometr (rangli suv): chap tirsak datchikka ulangan, o'ng tirsak ochiq
+  const board=new THREE.Mesh(new THREE.PlaneGeometry(.42,MN.bt-MN.bb),new THREE.MeshStandardMaterial({map:manoTex(),roughness:.8}));board.position.set((MN.x1+MN.x2)/2,(MN.bt+MN.bb)/2,-.035);t.add(board);
+  const gm=glassMat(.22),lm=new THREE.MeshStandardMaterial({color:0xe0484f,roughness:.35,emissive:0x3a0a0c});
+  [MN.x1,MN.x2].forEach(x=>{const tb=new THREE.Mesh(new THREE.CylinderGeometry(MN.r,MN.r,MN.yt-MN.yb,16,1,true),gm);tb.position.set(x,(MN.yt+MN.yb)/2,0);t.add(tb);});
+  const R=(MN.x2-MN.x1)/2,bend=new THREE.Mesh(new THREE.TorusGeometry(R,MN.r*.8,10,24,Math.PI),lm);bend.rotation.z=Math.PI;bend.position.set((MN.x1+MN.x2)/2,MN.yb,0);t.add(bend);
+  MN.col=[MN.x1,MN.x2].map(x=>{const c=new THREE.Mesh(new THREE.CylinderGeometry(MN.r*.8,MN.r*.8,1,16),lm);c.position.x=x;t.add(c);return c;});
+  MN.lv=[0,1].map(()=>{const l=dashed(0xffffff,.85,.02,.015);t.add(l);return l;});
+  // gidrostatik paradoks: tub yuzi bir xil (S = 500 sm²) uch idish, tagida bosim datchiklari
+  const pg=PD.g,bench=cast(new THREE.Mesh(new THREE.BoxGeometry(2.1,.14,.7),std(0x56637f,{metalness:.4})));bench.position.set(0,.07,0);pg.add(bench);PD.liq=[];
+  PD.x.forEach((x,i)=>{const pts=[];for(let k=0;k<=30;k++){const y=PD.Hv*k/30;pts.push(new THREE.Vector2(PRF[i](y)+.006,y));}
+    const w=new THREE.Mesh(new THREE.LatheGeometry(pts,40),glassMat(.16));w.position.set(x,PD.y0,0);pg.add(w);
+    const s=cast(new THREE.Mesh(new THREE.CylinderGeometry(PD.R0+.03,PD.R0+.03,.03,40),std(0x2a2f3a,{metalness:.6,roughness:.4})));s.position.set(x,PD.y0-.015,0);pg.add(s);
+    const m=new THREE.Mesh(new THREE.BufferGeometry(),liqMat());m.position.set(x,PD.y0,0);pg.add(m);PD.liq.push(m);});
+}
+function updProbe(h,dir){const k=dir+h.toFixed(3);if(TK.key===k)return;TK.key=k;
+  const c=V3(TK.XP,TK.yS-h,0),n=NRM[dir];TK.head.position.copy(c);TK.head.quaternion.setFromUnitVectors(V3(0,1,0),n);
+  const q=c.clone().addScaledVector(n,-.1),pts=dir==='yuqori'?[q,V3(q.x,q.y-.04,0),V3(q.x+.09,q.y-.04,0),V3(q.x+.09,TK.yT,0)]:[q,V3(q.x,TK.yT,q.z)];
+  const cp=new THREE.CurvePath();for(let i=1;i<pts.length;i++)cp.add(new THREE.LineCurve3(pts[i-1],pts[i]));
+  TK.rod.geometry.dispose();TK.rod.geometry=new THREE.TubeGeometry(cp,40,.008,8,false);
+  const e=pts[pts.length-1],cr=new THREE.CatmullRomCurve3([e,V3(e.x+.03,TK.yT+.12,e.z*.6),V3(.5,1.82,0),V3(MN.x1-.07,1.95,0),V3(MN.x1,MN.yt+.01,0)]);
+  TK.hose.geometry.dispose();TK.hose.geometry=new THREE.TubeGeometry(cr,48,.011,8,false);}
+function pdFill(h,liq){const k=h.toFixed(3)+liq;if(PD.key===k)return;PD.key=k;const H=Math.max(h,.002);
+  PD.liq.forEach((m,i)=>{const pts=[new THREE.Vector2(0,0)];for(let j=0;j<=24;j++){const y=H*j/24;pts.push(new THREE.Vector2(PRF[i](y),y));}pts.push(new THREE.Vector2(0,H));
+    m.geometry.dispose();m.geometry=new THREE.LatheGeometry(pts,40);setLiq(m.material,liq);});}
+
+// ---- 2-sahna: gidravlik domkrat ----
+const PJ={XS:-1.15,XB:.75,yb:.14,top:.98,ys:.78,h1:.2,y2:.46,Hmax:.38,T:1.2,k:2.2};
+function gaugeTex(){return cvTex(256,256,(x)=>{x.fillStyle='#f4f6fb';x.beginPath();x.arc(128,128,124,0,7);x.fill();x.strokeStyle=x.fillStyle='#1a2233';x.font='bold 21px Inter,Arial';x.textAlign='center';
+  for(let v=0;v<=1000;v+=50){const a=(225-.27*v)*Math.PI/180,mj=v%200===0,r0=mj?92:104;x.lineWidth=mj?4:2;x.beginPath();x.moveTo(128+r0*Math.cos(a),128-r0*Math.sin(a));x.lineTo(128+116*Math.cos(a),128-116*Math.sin(a));x.stroke();
+    if(mj)x.fillText(String(v),128+70*Math.cos(a),136-70*Math.sin(a));}x.font='bold 20px Inter,Arial';x.fillText('kPa',128,196);});}
+function Car(){const o=new THREE.Group(),paint=std(0xd2322d,{metalness:.45,roughness:.35}),dark=std(0x1a1f2b,{roughness:.6}),gl=std(0x6f8fb8,{metalness:.3,roughness:.15});
+  const b=cast(new THREE.Mesh(new THREE.BoxGeometry(2.1,.3,.95),paint));b.position.y=.32;o.add(b);
+  const c=cast(new THREE.Mesh(new THREE.BoxGeometry(1.05,.28,.86),gl));c.position.set(-.1,.61,0);o.add(c);
+  const rf=cast(new THREE.Mesh(new THREE.BoxGeometry(.95,.04,.88),paint));rf.position.set(-.1,.77,0);o.add(rf);
+  [[-.68,-.45],[.68,-.45],[-.68,.45],[.68,.45]].forEach(([x,z])=>{const w=cast(new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.12,20),dark));w.rotation.x=Math.PI/2;w.position.set(x,.17,z);o.add(w);});
+  return o;}
+function buildPaskal(){
+  const g=G[1];floor(g);const steel=std(0x56637f,{metalness:.5,roughness:.4}),bright=std(0xb9c5da,{metalness:.8,roughness:.25});
+  PJ.oilM=new THREE.MeshStandardMaterial({color:0xd99a1b,transparent:true,opacity:.6,roughness:.3,depthWrite:false});
+  const base=cast(new THREE.Mesh(new THREE.BoxGeometry(2.9,PJ.yb,.8),steel));base.position.set(-.28,PJ.yb/2,0);g.add(base);
+  PJ.cyl=[PJ.XS,PJ.XB].map(x=>{const m=openCyl(1,PJ.top-PJ.yb,.18);m.position.set(x,(PJ.top+PJ.yb)/2,0);g.add(m);return m;});
+  PJ.oil=[PJ.XS,PJ.XB].map(x=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40),PJ.oilM);m.position.x=x;g.add(m);return m;});
+  PJ.pis=[PJ.XS,PJ.XB].map(x=>{const m=cast(new THREE.Mesh(new THREE.CylinderGeometry(1,1,.04,40),bright));m.position.x=x;g.add(m);return m;});
+  const L=PJ.XB-PJ.XS,pipe=new THREE.Mesh(new THREE.CylinderGeometry(.026,.026,L,16),PJ.oilM);pipe.rotation.z=Math.PI/2;pipe.position.set((PJ.XS+PJ.XB)/2,.2,0);g.add(pipe);
+  const pg=openCyl(.034,L,.2);pg.rotation.z=Math.PI/2;pg.position.copy(pipe.position);g.add(pg);
+  const res=new THREE.Mesh(new THREE.BoxGeometry(.2,.22,.24),glassMat(.18));res.position.set(PJ.XS-.42,PJ.yb+.11,0);g.add(res); // moy idishi (klapan orqali)
+  const ro=new THREE.Mesh(new THREE.BoxGeometry(.19,.15,.23),PJ.oilM);ro.position.set(PJ.XS-.42,PJ.yb+.075,0);g.add(ro);
+  const rp=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.3,10),PJ.oilM);rp.rotation.z=Math.PI/2;rp.position.set(PJ.XS-.2,PJ.yb+.04,0);g.add(rp);
+  PJ.rod1=cast(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.5,12),bright));g.add(PJ.rod1);
+  PJ.hdl=cast(new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.3,16),std(0xf5c45e,{roughness:.5})));PJ.hdl.rotation.x=Math.PI/2;g.add(PJ.hdl);
+  PJ.rod2=cast(new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,1,20),bright));g.add(PJ.rod2);
+  PJ.plat=new THREE.Group();PJ.plat.add(cast(new THREE.Mesh(new THREE.BoxGeometry(2.3,.06,1.05),steel)));const car=Car();car.position.y=.03;PJ.plat.add(car);g.add(PJ.plat);
+  const ft=gaugeTex(),nm=std(0xd2322d,{roughness:.4});
+  PJ.gs=[PJ.XS+.3,-.28,.2].map(x=>{const o=new THREE.Group(),bd=cast(new THREE.Mesh(new THREE.CylinderGeometry(.068,.068,.03,32),steel));bd.rotation.x=Math.PI/2;o.add(bd);
+    const fc=new THREE.Mesh(new THREE.CircleGeometry(.06,32),new THREE.MeshBasicMaterial({map:ft}));fc.position.z=.016;o.add(fc);
+    const ng=new THREE.BoxGeometry(.005,.052,.003);ng.translate(0,.021,0);const nd=new THREE.Mesh(ng,nm);nd.position.z=.019;o.add(nd);
+    const st=cast(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.2,8),steel));st.position.set(0,-.13,-.02);o.add(st);
+    o.position.set(x,.44,.05);g.add(o);o.nd=nd;return o;});
+  PJ.ar={F1:Arrow(COL.F1),F2:Arrow(COL.F2),mg:Arrow(COL.mg)};Object.values(PJ.ar).forEach(a=>g.add(a));
+}
+
+// ---- 3-sahna: dinamometr, to'kilish idishi, tarozidagi stakan ----
+const AJ={ty:.78,rbk:.068,by:.79,ys:.96,btop:.995,cx:.2,cr:.045,ch:.1,cy:.823,L:.06,sx:.165,sy:.934,flow:0,vb:0,lt:''};
+function buildArximed(){
+  const g=G[2];floor(g);const wood=std(0x6b4423,{roughness:.6}),met=std(0xb9c5da,{metalness:.8,roughness:.25}),dark=std(0x2a2f3a,{metalness:.6,roughness:.4});
+  const top=cast(new THREE.Mesh(new THREE.BoxGeometry(1.3,.04,.7),wood));top.position.set(0,AJ.ty-.02,0);g.add(top);
+  [[-.6,-.3],[.6,-.3],[-.6,.3],[.6,.3]].forEach(([x,z])=>{const l=cast(new THREE.Mesh(new THREE.BoxGeometry(.05,AJ.ty-.04,.05),wood));l.position.set(x,(AJ.ty-.04)/2,z);g.add(l);});
+  const bp=cast(new THREE.Mesh(new THREE.BoxGeometry(.2,.02,.16),dark));bp.position.set(-.2,AJ.ty+.01,0);g.add(bp);
+  const rod=cast(new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.75,12),met));rod.position.set(-.22,AJ.ty+.375,0);g.add(rod);
+  AJ.arm=cast(new THREE.Mesh(new THREE.CylinderGeometry(.005,.005,.22,10),met));AJ.arm.rotation.z=Math.PI/2;AJ.arm.position.x=-.11;g.add(AJ.arm);
+  AJ.boss=cast(new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.03),dark));AJ.boss.position.x=-.22;g.add(AJ.boss);
+  // to'kilish idishi: suyuqlik sathi nay balandligida o'zgarmas
+  const bk=openCyl(AJ.rbk,AJ.btop-AJ.by+.005,.16);bk.position.set(0,(AJ.btop+AJ.by)/2-.0025,0);g.add(bk);
+  const bb=new THREE.Mesh(new THREE.CylinderGeometry(AJ.rbk,AJ.rbk,.006,40),glassMat(.25));bb.position.y=AJ.by-.003;g.add(bb);
+  AJ.liq=new THREE.Mesh(new THREE.CylinderGeometry(AJ.rbk-.002,AJ.rbk-.002,AJ.ys-AJ.by,40),liqMat());AJ.liq.position.y=(AJ.ys+AJ.by)/2;g.add(AJ.liq);
+  const sp=openCyl(.008,.1,.3);sp.position.set(.115,AJ.ys-.016,0);sp.rotation.z=Math.PI/2+.17;g.add(sp);
+  AJ.stream=new THREE.Mesh(new THREE.CylinderGeometry(.0035,.0035,1,8),liqMat());g.add(AJ.stream);
+  const bal=cast(new THREE.Mesh(new THREE.BoxGeometry(.2,.04,.18),dark));bal.position.set(AJ.cx,.8,0);g.add(bal);
+  const pan=cast(new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.004,32),met));pan.position.set(AJ.cx,.822,0);g.add(pan);
+  const c=document.createElement('canvas');c.width=256;c.height=80;AJ.lx=c.getContext('2d');AJ.ltex=new THREE.CanvasTexture(c);
+  const lcdm=new THREE.Mesh(new THREE.PlaneGeometry(.12,.0375),new THREE.MeshBasicMaterial({map:AJ.ltex}));lcdm.position.set(AJ.cx,.8,.0905);g.add(lcdm);
+  const cup=openCyl(AJ.cr,AJ.ch,.2);cup.position.set(AJ.cx,AJ.cy+AJ.ch/2,0);g.add(cup);
+  const cb=new THREE.Mesh(new THREE.CylinderGeometry(AJ.cr,AJ.cr,.004,32),glassMat(.25));cb.position.set(AJ.cx,AJ.cy+.002,0);g.add(cb);
+  AJ.cup=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,32),liqMat());AJ.cup.position.x=AJ.cx;g.add(AJ.cup);
+  // prujinali dinamometr: korpus, undan chiqadigan sterjen, ilgak
+  AJ.house=new THREE.Mesh(new THREE.CylinderGeometry(.016,.016,.16,20),std(0xeef2f8,{transparent:true,opacity:.75,roughness:.4}));g.add(AJ.house);
+  AJ.inner=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,1,14),std(0xf5c45e,{roughness:.5}));g.add(AJ.inner);
+  AJ.hook=new THREE.Mesh(new THREE.TorusGeometry(.007,.0018,6,16),met);g.add(AJ.hook);
+  AJ.body=cast(new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,40),std(0xc8ced8)));g.add(AJ.body);
+  AJ.loop=new THREE.Mesh(new THREE.TorusGeometry(.007,.0018,6,16),met);g.add(AJ.loop);
+  const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(39),3));AJ.thr=new THREE.Line(tg,new THREE.LineBasicMaterial({color:0xece4cc}));g.add(AJ.thr);
+  AJ.ar={mg:Arrow(COL.mg),FA:Arrow(COL.FA),T:Arrow(COL.N)};Object.values(AJ.ar).forEach(a=>g.add(a));
+}
+function lcd(t){if(AJ.lt===t)return;AJ.lt=t;const x=AJ.lx;x.fillStyle='#0d1f14';x.fillRect(0,0,256,80);x.fillStyle='#7dff9e';x.font='bold 50px Inter,Arial';x.textAlign='right';x.fillText(t,244,60);AJ.ltex.needsUpdate=true;}
+function body3(){const M=MAT[B3.mat],V=B3.V*1e-6,rb=Math.cbrt(V/(2*Math.PI));return{M,V,rb,hb:2*rb,mg:M.r*V*g0};}
+// d — jism tagining sirtdan chuqurligi (m): botgan balandlik, suzish (ip bo'shashadi), F_A, dinamometr P
+function imm3(d,b,L){let s=clamp(d,0,b.hb);const sf=b.M.r<L.r?b.hb*b.M.r/L.r:1/0,fl=s>sf;if(fl)s=sf;
+  const Vb=Math.PI*b.rb*b.rb*s,FA=L.r*g0*Vb;return{s,fl,Vb,FA,P:Math.max(0,b.mg-FA),db:fl?sf:d};}
+const capOf=mg=>[1,2,5,10,20,50,100].find(c=>c>=mg*1.05)||100;
+
+// ---- 4-sahna: akvarium va suzuvchi jismlar ----
+const SJ={X:4.4,Z:1.6,yb:.1,yS:1.35,yt:1.55};
+function buildSuzish(){
+  const g=G[3];floor(g);
+  const st=cast(new THREE.Mesh(new THREE.BoxGeometry(SJ.X+.3,SJ.yb,SJ.Z+.3),std(0x56637f,{metalness:.4})));st.position.y=SJ.yb/2;g.add(st);
+  glassBox(g,SJ.X,SJ.yt-SJ.yb,SJ.Z,0,(SJ.yt+SJ.yb)/2+.005,0);
+  SJ.liq=new THREE.Mesh(new THREE.BoxGeometry(SJ.X-.004,SJ.yS-SJ.yb,SJ.Z-.004),liqMat());SJ.liq.position.y=(SJ.yS+SJ.yb)/2;g.add(SJ.liq);
+  SJ.surf=new THREE.Mesh(new THREE.PlaneGeometry(SJ.X-.004,SJ.Z-.004),liqMat());SJ.surf.rotation.x=-Math.PI/2;SJ.surf.position.y=SJ.yS;g.add(SJ.surf);
+  SJ.bg=new THREE.Group();g.add(SJ.bg);
+  SJ.ar={mg:Arrow(COL.mg),FA:Arrow(COL.FA),N:Arrow(COL.N)};Object.values(SJ.ar).forEach(a=>g.add(a));
+}
+function cube(k,x){const a=.3,M=k==='x'?{n:'ρₓ kub',r:B4.rx,c:0xa98bff}:MAT[k];
+  const o=cast(new THREE.Mesh(new THREE.BoxGeometry(a,a,a),std(M.c,{metalness:(M.met||0)*.35,roughness:M.met?.4:.6,transparent:!!M.o,opacity:M.o||1})));
+  return{name:M.n,key:k,rho:M.r,o,A:a*a,H:a,m:M.r*a*a*a,x,oy:a/2,zf:a/2+.03,kind:'kub'};}
+function hull(x){const t=B4.t/1000,L=.9,W=.5,H=.3,o=new THREE.Group(),mt=std(0x9aa6bc,{metalness:.3,roughness:.45});
+  [[L,t,W,0,t/2,0],[t,H,W,-L/2+t/2,H/2,0],[t,H,W,L/2-t/2,H/2,0],[L-2*t,H,t,0,H/2,-W/2+t/2],[L-2*t,H,t,0,H/2,W/2-t/2]].forEach(([a,b,c,px,py,pz])=>{const m=cast(new THREE.Mesh(new THREE.BoxGeometry(a,b,c),mt));m.position.set(px,py,pz);o.add(m);});
+  const Vs=L*W*H-(L-2*t)*(W-2*t)*(H-t),wat=new THREE.Mesh(new THREE.BoxGeometry(L-2*t-.004,H-t-.004,W-2*t-.004),liqMat());wat.position.y=t+(H-t)/2;wat.visible=false;o.add(wat);
+  return{name:'Po‘lat kema',key:'kema',rho:7800,o,A:L*W,H,m:7800*Vs,Vs,x,oy:0,zf:W/2+.03,kind:'hull',wat,fl:false};}
+function block(m,x){const c=Math.cbrt(m/7800),o=cast(new THREE.Mesh(new THREE.BoxGeometry(c,c,c),std(0x9aa6bc,{metalness:.3,roughness:.45})));
+  return{name:'Yaxlit po‘lat bo‘lagi',key:'bolak',rho:7800,o,A:c*c,H:c,m,x,oy:c/2,zf:c/2+.03,kind:'kub'};}
+function berg(x){const pts=[],n=13;for(let i=0;i<n;i++){const a=i/n*2*Math.PI,r=1+.16*Math.sin(3*a+1)+.1*Math.cos(5*a+2);pts.push(new THREE.Vector2(.8*r*Math.cos(a),.46*r*Math.sin(a)));}
+  const H=1,geo=new THREE.ExtrudeGeometry(new THREE.Shape(pts),{depth:H,bevelEnabled:false});geo.rotateX(-Math.PI/2);
+  let A=0;for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];A+=p.x*q.y-q.x*p.y;}A=Math.abs(A)/2;
+  const o=cast(new THREE.Mesh(geo,std(0xe6f6ff,{roughness:.35,emissive:0x16324a,emissiveIntensity:.35,flatShading:true})));
+  return{name:'Aysberg',key:'aysberg',rho:900,o,A,H,m:900*A*H,x,oy:0,zf:.62,kind:'kub'};}
+function build4(){
+  SJ.bg.children.slice().forEach(o=>{SJ.bg.remove(o);o.traverse(c=>{if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose();});});
+  const B=[];
+  if(B4.set==='kub')[['yogoch',-1.75],['muz',-1.05],['plast',-.35],['alyuminiy',.35],['temir',1.05],['x',1.75]].forEach(([k,x])=>B.push(cube(k,x)));
+  else if(B4.set==='kema'){B.push(hull(-.9));B.push(block(B[0].m,1));}
+  else B.push(berg(0));
+  B.forEach(b=>SJ.bg.add(b.o));B4.bodies=B;B4.sel=clamp(B4.sel,0,B.length-1);liq4();drop4();}
+function drop4(){B4.bodies.forEach(b=>{b.y=SJ.yS+.3;b.v=0;if(b.kind==='hull'){b.fl=false;b.wat.visible=false;}});}
+function liq4(){setLiq(SJ.liq.material,B4.liq);setLiq(SJ.surf.material,B4.liq,.15);B4.bodies.forEach(b=>{if(b.wat)setLiq(b.wat.material,B4.liq);});}
+function updX(){const b=B4.bodies.find(b=>b.key==='x');if(b){b.rho=B4.rx;b.m=B4.rx*b.A*b.H;}}
+const sub4=b=>clamp(SJ.yS-b.y,0,b.H), vb4=(b,s)=>b.fl?b.Vs*s/b.H:b.A*s;
+const rho4=b=>b.kind==='hull'?(b.fl?7800:b.m/(b.A*b.H)):b.rho;
+// so'nuvchi vertikal harakat: m·a = F_A − mg − c·v (qarshilik botgan qismga proporsional), tubda tayanch reaksiyasi
+function step4(b,h,rs){const s=sub4(b),FA=rs*g0*vb4(b,s),c=.7*Math.sqrt(rs*g0*b.A*b.m)*(s/b.H);
+  b.v+=(FA-b.m*g0-c*b.v)/b.m*h;b.y+=b.v*h;if(b.y<=SJ.yb){b.y=SJ.yb;if(b.v<0)b.v=0;}
+  if(b.kind==='hull'&&!b.fl&&SJ.yS-b.y>=b.H-.002&&rs*b.A*b.H<b.m){b.fl=true;b.wat.visible=true;toast('Kema to‘liq botdi va ichiga suyuqlik kirdi: endi u cho‘kadi.');}}
+function stat4(b,rs){const rj=rho4(b),s=sub4(b);
+  if(b.y>SJ.yS+.002&&Math.abs(b.v)>.01)return{t:'',c:'#cfd9ef'};
+  if(b.kind==='hull'&&b.fl)return{t:'suv to‘ldi — cho‘kdi',c:'#ff8a8a'};
+  if(Math.abs(rj-rs)<.5)return{t:'muallaq',c:'#ffd98a'};
+  if(rj<rs)return{t:`suzadi, ${f(s/b.H*100,0)} % botgan`,c:'#7dffc4'};
+  return{t:b.y<=SJ.yb+1e-4?'cho‘kdi':'cho‘kmoqda',c:'#ff8a8a'};}
+
+// ---------------- kamera ----------------
+let camAnim=null;
+function flyTo(target,pos,dur=1.4){camAnim={t0:performance.now()/1000,dur,ft:controls.target.clone(),fp:camera.position.clone(),tt:target,tp:pos};}
+const FAR=()=>camera.aspect<1?1.7:1; // telefonda (tik ekran) kamera uzoqroq
+function frame(s){const k=FAR();
+  if(s==='bosim'){if(B1.par)flyTo(V3(0,.72,0),V3(0,.72+.6*k,3.3*k));else flyTo(V3(.38,1.05,0),V3(.48,1.35+.4*k,3.5*k));controls.minDistance=.5;controls.maxDistance=12;}
+  else if(s==='paskal'){flyTo(V3(.1,1.08,0),V3(.25,1.8+.6*k,5.8*k));controls.minDistance=.6;controls.maxDistance=15;}
+  else if(s==='arximed'){flyTo(V3(.03,.99,0),V3(.08,1.15+.12*k,1.1*k));controls.minDistance=.25;controls.maxDistance=5;}
+  else{flyTo(V3(0,.85,0),V3(0,1.6+.8*k,7.4*k));controls.minDistance=1;controls.maxDistance=20;}}
+
+// ---------------- kadr ----------------
+const lbs={};
+function label(id,txt,col,pos,lft){let e=lbs[id];if(!e){e=lbs[id]=document.createElement('div');e.className='lb';$('#labels').appendChild(e);}
+  if(!pos||!txt){e.style.display='none';return;}const v=pos.clone().project(camera);if(v.z>1){e.style.display='none';return;}
+  e.style.display='block';e.style.color=col;const t=AL(txt);if(e._t!==t){e._t=t;if(t.includes('_'))e.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/_([A-Za-z]+)/g,'<sub>$1</sub>');else e.textContent=t;}e.style.transform=lft?`translate(${(v.x+1)/2*innerWidth-8}px,${(1-v.y)/2*innerHeight-8}px) translateX(-100%)`:`translate(${(v.x+1)/2*innerWidth+8}px,${(1-v.y)/2*innerHeight-8}px)`;}
+const lbOff=(...ids)=>ids.forEach(k=>label(k,''));
+function hideLabels(keep){for(const k in lbs)if(!k.startsWith(keep))lbs[k].style.display='none';}
+let tick=0;
+function hud(h){const e=$('#hud');if(e._h!==h){e._h=h;e.innerHTML=h;}}
+function draw1(dt){
+  const L=LIQ[B1.liq],rho=L.r;
+  if(B1.sweep&&!paused){B1.h=Math.min(1,B1.h+dt*P.slow*.2);setSl('bh',B1.h);if(B1.h>=1){B1.sweep=false;toast('Datchik bir metr chuqurlikka yetdi: p(h) grafigi to‘g‘ri chiziq — bosim chuqurlikka proporsional.');}}
+  B1.hv+=(B1.h-B1.hv)*Math.min(1,dt*6);if(Math.abs(B1.h-B1.hv)<1e-4)B1.hv=B1.h;
+  const h=B1.hv,pg=rho*g0*h,pa=P0+pg,par=B1.par;TK.g.visible=!par;PD.g.visible=par;
+  if(!par){
+    updProbe(h,B1.dir);setLiq(TK.liq.material,B1.liq);setLiq(TK.surf.material,B1.liq,.15);
+    const n=NRM[B1.dir],c=V3(TK.XP,TK.yS-h,0),la=.06+.2*pg/12400;TK.ar.set(c.clone().addScaledVector(n,.012+la),n.clone().multiplyScalar(-la),.008);
+    const D=rho*h/RW,ys=[MN.yr-D/2,MN.yr+D/2],mk=D.toFixed(4);if(MN.key!==mk){MN.key=mk;ys.forEach((y,i)=>{const m=MN.col[i];m.scale.y=y-MN.yb;m.position.y=(y+MN.yb)/2;setLine(MN.lv[i],[V3(MN.x1-.06,y,.025),V3(MN.x2+.06,y,.025)]);});}
+    TK.atm.forEach(a=>a.visible=B1.atm);
+    label('b_h',`h = ${f(h*100,0)} sm`,'#ffffff',V3(-TK.W/2+.11,TK.yS-h,TK.D/2));
+    label('b_p',B1.atm?`p = ${f(pa/1000,1)} kPa`:`ρgh = ${f(pg/1000,1)} kPa`,HEX(COL.p),c.clone().addScaledVector(n,.03+la).add(V3(.04,.02,0)));
+    label('b_d',D>.004?`Δh = ${f(D*100,1)} sm`:'','#ff9a9a',V3(MN.x2+.05,MN.yr,0));
+    label('b_0',B1.atm?`p₀ = ${f(P0/1000,1)} kPa`:'',HEX(COL.atm),V3(-.33,TK.yS+.33,0));
+    label('b_l',`${L.n}: ρ = ${fi(rho)} kg/m³`,'#cfe0ff',V3(-TK.W/2,TK.top+.08,0));
+    lbOff('b_v0','b_v1','b_v2','b_q0','b_q1','b_q2');
+  }else{
+    pdFill(h,B1.liq);
+    PD.x.forEach((x,i)=>{label('b_v'+i,`${PDN[i]}: G = ${fi(rho*pdVol(i,h)*g0)} N`,'#cfe0ff',V3(x-.25,PD.y0+PD.Hv+.12,0));
+      label('b_q'+i,`p = ${f(pg/1000,1)} kPa · F = ${fi(pg*.05)} N`,HEX(COL.p),V3(x-.3,.02,.4));});
+    label('b_l',`${L.n}: h = ${f(h*100,0)} sm, tub yuzi S = 500 sm²`,'#cfe0ff',V3(-1,PD.y0+PD.Hv+.32,0));lbOff('b_h','b_p','b_d','b_0');
+  }
+  hud(`<div class="k">${par?'Gidrostatik paradoks':'Gidrostatik bosim'} · ${L.n}</div>ρ = <b>${fi(rho)} kg/m³</b> · h = <b>${f(h,2)} m</b> · ρgh = <b>${f(pg/1000,1)} kPa</b>`+(B1.atm?` · p = p₀ + ρgh = <b>${f(pa/1000,1)} kPa</b>`:'')+
+    (par?`<br>tubdagi bosim kuchi F = ρghS = <b>${fi(pg*.05)} N</b> — uchala idishda bir xil`:`<br>manometr: Δh = ρh/ρ<sub>suv</sub> = <b>${f(rho*h/RW*100,1)} sm</b>`));
+  if(tick%6===0){live1();plot1();}
+}
+function draw2(dt){
+  const S1=B2.S1/1e4,S2=B2.S2/1e4,p=B2.F1/S1,F2=p*S2,mg=B2.mc*g0,h2=PJ.h1*S1/S2,T=PJ.T;
+  if(!paused){const h=dt*P.slow;
+    if(B2.low&&!B2.pump){B2.H=Math.max(0,B2.H-h*.08);if(B2.H<=0)B2.low=false;}
+    if(B2.pump){
+      if(B2.ph===0&&F2<=mg){B2.pump=false;B2.blk=true;toast(`F₂ = ${fi(F2)} N, avtomobil og‘irligi esa ${fi(mg)} N: kuch yetarli emas, avtomobil ko‘tarilmaydi.`);renderPanel();}
+      else{B2.blk=false;const a=B2.ph,b=Math.min(T,a+h),dn=Math.max(0,Math.min(b,T/2)-Math.min(a,T/2))/(T/2);B2.H=Math.min(PJ.Hmax,B2.H+dn*h2);
+        if(b>=T){B2.ph=0;B2.n++;}else B2.ph=b;
+        if(B2.H>=PJ.Hmax){B2.pump=false;B2.ph=0;toast('Katta porshen eng yuqori holatga yetdi.');renderPanel();}}}}
+  const ph=B2.ph,u=B2.pump?(ph<T/2?ph/(T/2):1-(ph-T/2)/(T/2)):0,y1=PJ.ys-PJ.h1*u,yP2=PJ.y2+B2.H;
+  const r1=PJ.k*Math.sqrt(S1/Math.PI),r2=PJ.k*Math.sqrt(S2/Math.PI); // ko'rinish uchun radiuslar 2,2 marta kattalashtirilgan
+  PJ.cyl[0].scale.set(r1+.008,1,r1+.008);PJ.cyl[1].scale.set(r2+.008,1,r2+.008);
+  PJ.oil[0].scale.set(r1,y1-PJ.yb,r1);PJ.oil[0].position.y=(y1+PJ.yb)/2;PJ.oil[1].scale.set(r2,yP2-PJ.yb,r2);PJ.oil[1].position.y=(yP2+PJ.yb)/2;
+  PJ.pis[0].scale.set(r1,1,r1);PJ.pis[0].position.y=y1+.02;PJ.pis[1].scale.set(r2,1,r2);PJ.pis[1].position.y=yP2+.02;
+  PJ.rod1.position.set(PJ.XS,y1+.29,0);PJ.hdl.position.set(PJ.XS,y1+.54,0);
+  const pt=PJ.top+.33+B2.H;PJ.rod2.scale.y=pt-(yP2+.04);PJ.rod2.position.set(PJ.XB,(pt+yP2+.04)/2,0);PJ.plat.position.set(PJ.XB,pt,0);
+  const pk=p/1000;PJ.gs.forEach(o=>{o.nd.rotation.z=(225-.27*clamp(pk,0,1000))*Math.PI/180-Math.PI/2;});
+  const A=PJ.ar,l1=.12+.3*B2.F1/500,l2=clamp(.6*F2/mg,.04,1),hy=y1+.58;
+  A.F1.set(V3(PJ.XS,hy+l1,.0),V3(0,-l1,0),.016);A.F2.set(V3(PJ.XB+.12,yP2+.06,0),V3(0,l2,0),.024);A.mg.set(V3(PJ.XB-.12,pt+.68,.6),V3(0,-.6,0),.024);
+  label('p_F1',`F₁ = ${fi(B2.F1)} N`,HEX(COL.F1),V3(PJ.XS+.05,hy+l1+.02,0));
+  label('p_F2',`F₂ = pS₂ = ${fi(F2)} N`,HEX(COL.F2),V3(PJ.XB+.16,yP2+.06+l2*.6,0));
+  label('p_mg',`mg = ${fi(mg)} N`,HEX(COL.mg),V3(PJ.XB-.16,pt+.5,.6),1);
+  PJ.gs.forEach((o,i)=>label('p_g'+i,i?`${fi(pk)} kPa`:`p = ${fi(pk)} kPa`,'#ffd98a',V3(o.position.x-.07,o.position.y+.1,.1)));
+  label('p_S1',`S₁ = ${fi(B2.S1)} sm²`,'#cfe0ff',V3(PJ.XS-.12,PJ.yb+.04,.3));label('p_S2',`S₂ = ${fi(B2.S2)} sm²`,'#cfe0ff',V3(PJ.XB-.12,PJ.yb+.04,.45));
+  label('p_H',B2.H>5e-4?`ko‘tarilish ${f(B2.H*1000,0)} mm`:'','#7dffc4',V3(PJ.XB-1.2,pt+.03,.5),1);
+  const rt=B2.S2/B2.S1;
+  hud(`<div class="k">Gidravlik domkrat · ${B2.pump?'nasos ishlamoqda':B2.blk?'kuch yetarli emas':B2.low?'tushirilmoqda':'tayyor'}</div>p = F₁/S₁ = <b>${fi(pk)} kPa</b> · F₂ = pS₂ = <b>${fi(F2)} N</b> · mg = <b>${fi(mg)} N</b><br>kuchdan yutuq S₂/S₁ = <b>${rt%1?f(rt,1):fi(rt)}</b> · bir bosishda h₂ = <b>${f(h2*1000,1)} mm</b> · bosishlar <b>${B2.n}</b> · ko‘tarilish <b>${f(B2.H*1000,0)} mm</b>`);
+  if(tick%6===0)live2();
+}
+function draw3(dt){
+  const L=LIQ[B3.liq],b=body3();
+  if(B3.sweep&&!paused){B3.d=Math.min(12,B3.d+dt*P.slow*2);setSl('ad',B3.d);if(B3.d>=12)B3.sweep=false;}
+  B3.dv+=(B3.d-B3.dv)*Math.min(1,dt*5);if(Math.abs(B3.d-B3.dv)<1e-3)B3.dv=B3.d;
+  const r=imm3(B3.dv/100,b,L),yB=AJ.ys-r.db,yT=yB+b.hb;
+  setLiq(AJ.liq.material,B3.liq);setLiq(AJ.cup.material,B3.liq,.1);setLiq(AJ.stream.material,B3.liq,.2);
+  const M=b.M,bm=AJ.body.material;if(AJ.mk!==B3.mat){AJ.mk=B3.mat;bm.color.setHex(M.c);bm.metalness=(M.met||0)*.35;bm.roughness=M.met?.4:.6;bm.transparent=!!M.o;bm.opacity=M.o||1;}
+  AJ.body.scale.set(b.rb,b.hb,b.rb);AJ.body.position.set(0,yB+b.hb/2,0);AJ.loop.position.set(0,yT+.007,0);
+  const cap=capOf(b.mg),ext=.09*r.P/cap,yH=Math.max((r.fl?AJ.ys-B3.dv/100+b.hb:yT)+AJ.L,yT+.02),yIn=yH+.012,yHb=yIn+ext,yArm=yHb+.172;
+  AJ.hook.position.set(0,yH,0);AJ.inner.scale.y=ext+.03;AJ.inner.position.set(0,yIn+(ext+.03)/2,0);AJ.house.position.set(0,yHb+.08,0);AJ.arm.position.y=yArm;AJ.boss.position.y=yArm;
+  const pa=AJ.thr.geometry.attributes.position,y0=yH-.007,y1=yT+.014,dd=y0-y1,bl=dd<AJ.L-.001?.5*Math.sqrt(AJ.L*AJ.L-dd*dd):0;
+  for(let i=0;i<=12;i++){const u=i/12;pa.setXYZ(i,bl*4*u*(1-u),y0+(y1-y0)*u,0);}pa.needsUpdate=true;
+  const hc=r.Vb/(Math.PI*AJ.cr*AJ.cr);AJ.cup.visible=hc>2e-4;AJ.cup.scale.set(AJ.cr-.002,Math.max(hc,1e-4),AJ.cr-.002);AJ.cup.position.y=AJ.cy+.004+hc/2;
+  if(r.Vb>AJ.vb+1e-9)AJ.flow=.35;AJ.vb=r.Vb;AJ.flow=Math.max(0,AJ.flow-dt);AJ.stream.visible=AJ.flow>0;
+  const yb=AJ.cy+.004+hc;AJ.stream.scale.y=Math.max(.001,AJ.sy-yb);AJ.stream.position.set(AJ.sx,(AJ.sy+yb)/2,0);
+  lcd(`${f(L.r*r.Vb*1000,1)} g`);
+  const s=.1/b.mg,A=AJ.ar,cy=yB+b.hb/2,z=b.rb+.012;
+  A.mg.set(V3(-.012,cy,z),V3(0,-b.mg*s,0),.0032);arr(A.FA,r.FA>1e-6,V3(.012,cy,z),V3(0,r.FA*s,0),.0032);arr(A.T,r.P>1e-6,V3(0,y1,.004),V3(0,r.P*s,0),.0032);
+  label('a_P',`dinamometr: P = ${f(r.P,2)} N`,'#7dffc4',V3(.025,yHb+.1,0));
+  label('a_mg',`mg = ${f(b.mg,2)} N`,HEX(COL.mg),V3(-.11,cy-b.mg*s,z));
+  label('a_FA',r.FA>1e-6?`F_A = ${f(r.FA,2)} N`:'',HEX(COL.FA),V3(.02,cy+r.FA*s,z));
+  label('a_c',`stakanda ${f(r.Vb*1e6,0)} sm³ · ${f(r.FA,2)} N`,'#cfe0ff',V3(AJ.cx-.03,AJ.cy+AJ.ch+.03,0));
+  label('a_d',`d = ${f(B3.dv,1)} sm`,'#ffffff',V3(-.075,AJ.ys,0),1);
+  hud(`<div class="k">Arximed qonuni · ${M.n}, ${L.da}</div>botgan hajm V<sub>b</sub> = <b>${f(r.Vb*1e6,0)} sm³</b> · F<sub>A</sub> = ρgV<sub>b</sub> = <b>${f(r.FA,2)} N</b><br>dinamometr: P = mg − F<sub>A</sub> = <b>${f(r.P,2)} N</b>${r.fl?' · jism suzmoqda, ip bo‘shashdi':''}`);
+  if(tick%6===0)live3();
+}
+function draw4(dt){
+  const L=LIQ[B4.liq];
+  if(!paused){const h=dt*P.slow,n=Math.max(1,Math.ceil(h/.003)),hs=h/n;for(let i=0;i<n;i++)B4.bodies.forEach(b=>step4(b,hs,L.r));}
+  B4.bodies.forEach((b,i)=>{b.o.position.set(b.x,b.y+b.oy,0);const st=stat4(b,L.r);label('s_'+i,st.t?`${b.name}: ${st.t}`:b.name,st.c,V3(b.x-.28,Math.max(b.y+b.H,SJ.yS)+.18+(i%3)*.24,0));});
+  for(let i=B4.bodies.length;i<6;i++)label('s_'+i,'');
+  const b=B4.bodies[B4.sel];if(!b)return;
+  const s=sub4(b),FA=L.r*g0*vb4(b,s),mg=b.m*g0,onB=b.y<=SJ.yb+1e-4,N=onB?Math.max(0,mg-FA):0,k=.6/mg,cx=b.x,cy=b.y+b.H/2,z=b.zf,rj=rho4(b);
+  SJ.ar.mg.set(V3(cx-.05,cy,z),V3(0,-mg*k,0),.02);arr(SJ.ar.FA,FA>1e-6,V3(cx+.05,cy,z),V3(0,FA*k,0),.02);arr(SJ.ar.N,N>1e-6,V3(cx+.14,b.y,z),V3(0,N*k,0),.02);
+  label('s_mg',`mg = ${fN(mg)} N`,HEX(COL.mg),V3(cx-.08,cy-mg*k,z),1);label('s_FA',FA>1e-6?`F_A = ${fN(FA)} N`:'',HEX(COL.FA),V3(cx+.02,cy+FA*k,z),1);
+  label('s_N',N>1e-6?`N = ${fN(N)} N`:'',HEX(COL.N),V3(cx+.18,b.y+N*k,z));
+  const hl=b.kind==='hull',vd=hl&&b.fl?'ichiga suyuqlik kirdi — cho‘kadi':Math.abs(rj-L.r)<.5?'muallaq turadi':rj<L.r?'suzadi':'cho‘kadi';
+  hud(`<div class="k">Suzish sharti · ${L.n}</div>ρ<sub>s</sub> = <b>${fi(L.r)} kg/m³</b> · ${b.name}: ${hl?'o‘rtacha zichlik':'ρ<sub>j</sub>'} = <b>${fi(hl?b.m/(b.A*b.H):rj)} kg/m³</b> → <b>${vd}</b><br>mg = <b>${fN(mg)} N</b> · F<sub>A</sub> = <b>${fN(FA)} N</b>${N>1e-6?` · N = <b>${fN(N)} N</b>`:''}`);
+  if(tick%6===0)live4();
+}
+
+// ---------------- grafiklar va jadvallar ----------------
+function plotBase(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);return{x,w:r.width,h:r.height};}
+function plotXY(id,x0,x1,y0,y1,xl,yl,series,dots){const cv=$('#'+id);if(!cv)return;const o=plotBase(cv);if(!o)return;const{x,w,h}=o,pl=36,pb=16,dg=v=>Math.abs(v)>=100?0:Math.abs(v)>=10?1:2;
+  const X=v=>pl+(v-x0)/(x1-x0)*(w-pl-8),Y=v=>h-pb-(v-y0)/(y1-y0)*(h-pb-8);
+  x.strokeStyle='rgba(140,170,220,.25)';x.lineWidth=1;x.beginPath();x.moveTo(pl,6);x.lineTo(pl,h-pb);x.lineTo(w-4,h-pb);if(x0<0&&x1>0){x.moveTo(X(0),6);x.lineTo(X(0),h-pb);}x.stroke();
+  x.font='10px Inter,Arial';x.fillStyle='#90a0c2';x.fillText(f(y1,dg(y1)),2,13);x.fillText(f(y0,dg(y0)),2,h-pb);x.fillText(f(x0,dg(x0)),pl-6,h-3);const xs=f(x1,dg(x1));x.fillText(xs,w-6-x.measureText(xs).width,h-3);
+  x.fillText(AL(yl),pl+5,15);x.fillText(AL(xl),(w+pl)/2-12,h-3);
+  series.forEach(([pts,c,lw])=>{x.strokeStyle=c;x.lineWidth=lw||2;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(X(a),Y(b)):x.moveTo(X(a),Y(b)));x.stroke();});
+  (dots||[]).forEach(([a,b,c])=>{x.fillStyle=c;x.beginPath();x.arc(X(a),Y(b),4,0,7);x.fill();});}
+function plot1(){const o=B1.atm?P0/1000:0,S=[];
+  LQ4.forEach(([k])=>{if(k!==B1.liq)S.push([[[0,o],[1,o+LIQ[k].r*g0/1000]],'rgba(160,180,220,.45)',1.2]);});S.push([[[0,o],[1,o+LIQ[B1.liq].r*g0/1000]],'#f5c45e',2.4]);
+  plotXY('pl1',0,1,B1.atm?o-1:0,o+13.5,'h, m',B1.atm?'p, kPa':'ρgh, kPa',S,[[B1.hv,o+LIQ[B1.liq].r*g0*B1.hv/1000,'#ffffff']]);}
+function plot3(){const L=LIQ[B3.liq],b=body3(),A=[],Pp=[];for(let i=0;i<=75;i++){const d=-3+15*i/75,r=imm3(d/100,b,L);A.push([d,r.FA]);Pp.push([d,r.P]);}
+  const r=imm3(B3.dv/100,b,L);plotXY('pl3',-3,12,0,b.mg*1.1,'d, sm','F, N',[[A,'#f5c45e'],[Pp,'#4ef2b0']],[[B3.dv,r.FA,'#f5c45e'],[B3.dv,r.P,'#4ef2b0']]);}
+function bars(id,rows,sc,u){const el=$('#'+id);if(!el)return;if(el.children.length!==rows.length)el.innerHTML=rows.map(r=>`<div class="r"><span>${r[0]}</span><div class="t"><i style="background:${r[2]}"></i></div><b></b></div>`).join('');
+  rows.forEach((r,i)=>{const d=el.children[i];d.querySelector('i').style.width=clamp(Math.abs(r[1])/sc*100,0,100)+'%';d.querySelector('b').textContent=AL(fN(r[1])+' '+u);});}
+function live1(){const tb=$('#t1');if(!tb)return;const L=LIQ[B1.liq],h=B1.hv,pg=L.r*g0*h;
+  let s=`<tr><td>Suyuqlik zichligi ρ</td><td>${fi(L.r)} kg/m³</td></tr><tr><td>Chuqurlik h</td><td>${f(h,2)} m</td></tr><tr><td>Ortiqcha bosim ρgh</td><td>${fi(pg)} Pa = ${f(pg/1000,1)} kPa</td></tr><tr><td>To‘liq bosim p = p₀ + ρgh</td><td>${f((P0+pg)/1000,1)} kPa</td></tr>`;
+  if(B1.par){PD.x.forEach((x,i)=>{s+=`<tr><td>${PDN[i]} idish: suyuqlik og‘irligi</td><td>${fi(L.r*pdVol(i,h)*g0)} N</td></tr>`;});s+=`<tr><td>Tubdagi bosim kuchi F = ρghS (har birida)</td><td><b>${fi(pg*.05)} N</b></td></tr>`;}
+  else s+=`<tr><td>Manometr sathlari farqi Δh = ρh/ρ<sub>suv</sub></td><td>${f(L.r*h/RW*100,1)} sm</td></tr>`;
+  tb.innerHTML=s;}
+function live2(){const tb=$('#t2');if(!tb)return;const S1=B2.S1/1e4,S2=B2.S2/1e4,p=B2.F1/S1,F2=p*S2,mg=B2.mc*g0,h2=PJ.h1*S1/S2;
+  tb.innerHTML=`<tr><td>Suyuqlikdagi bosim p = F₁/S₁</td><td>${fi(p/1000)} kPa</td></tr><tr><td>Katta porshenga kuch F₂ = pS₂</td><td>${fi(F2)} N</td></tr><tr><td>Avtomobil og‘irligi mg</td><td>${fi(mg)} N</td></tr>`+
+   `<tr><td>Ko‘tarish uchun eng kichik F₁ = mgS₁/S₂</td><td>${f(mg*S1/S2,1)} N</td></tr><tr><td>Bir bosishda: h₁ → h₂ = h₁S₁/S₂</td><td>${f(PJ.h1*100,0)} sm → ${f(h2*1000,1)} mm</td></tr>`+
+   `<tr><td>Bir bosishdagi ish F₁h₁ va F₂h₂</td><td>${f(B2.F1*PJ.h1,1)} J va ${f(F2*h2,1)} J</td></tr><tr><td>Bosishlar soni; ko‘tarilish</td><td>${B2.n}; ${f(B2.H*1000,0)} mm</td></tr>`;
+  bars('p2bars',[['F₁ (qo‘l)',B2.F1,'#ff9f43'],['F₂ = pS₂',F2,'#4ef2b0'],['mg (avtomobil)',mg,'#5fb4ff']],Math.max(F2,mg),'N');}
+function live3(){const tb=$('#t3');if(!tb)return;const L=LIQ[B3.liq],b=body3(),r=imm3(B3.dv/100,b,L),full=imm3(1,b,L),P1=b.mg,P2=full.P;
+  tb.innerHTML=`<tr><td>Jism: ρ<sub>j</sub>; V</td><td>${fi(b.M.r)} kg/m³; ${fi(B3.V)} sm³</td></tr><tr><td>O‘lchami (diametr × balandlik)</td><td>${f(b.rb*200,1)} × ${f(b.hb*100,1)} sm</td></tr><tr><td>Havodagi og‘irlik P₁ = mg</td><td>${f(P1,2)} N</td></tr>`+
+   `<tr><td>Botgan qismi</td><td>${f(r.s/b.hb*100,0)} % (${f(r.Vb*1e6,1)} sm³)</td></tr><tr><td>Arximed kuchi F<sub>A</sub> = ρ<sub>s</sub>gV<sub>b</sub></td><td>${f(r.FA,2)} N</td></tr>`+
+   `<tr><td>Dinamometr P = mg − F<sub>A</sub></td><td>${f(r.P,2)} N</td></tr><tr><td>Stakandagi suyuqlik</td><td>${f(L.r*r.Vb*1000,1)} g, og‘irligi ${f(r.FA,2)} N</td></tr><tr><td>Dinamometr shkalasi</td><td>0 – ${capOf(b.mg)} N</td></tr>`;
+  const t2=$('#t3b');if(t2)t2.innerHTML=full.fl?`<tr><td colspan="2">ρ<sub>j</sub> &lt; ρ<sub>s</sub>: jism suzadi — uni ip bilan to‘liq botirib bo‘lmaydi.</td></tr>`:
+   `<tr><td>P₁ (havoda)</td><td>${f(P1,2)} N</td></tr><tr><td>P₂ (to‘liq botganda)</td><td>${f(P2,2)} N</td></tr><tr><td>F<sub>A</sub> = P₁ − P₂</td><td>${f(P1-P2,2)} N</td></tr><tr><td>V = F<sub>A</sub>/(ρ<sub>s</sub>g)</td><td>${f((P1-P2)/(L.r*g0)*1e6,1)} sm³</td></tr><tr><td>ρ<sub>j</sub> = ρ<sub>s</sub>P₁/(P₁ − P₂)</td><td><b>${fi(L.r*P1/(P1-P2))} kg/m³</b></td></tr>`;
+  plot3();}
+function live4(){const tb=$('#t4');if(!tb)return;const L=LIQ[B4.liq],b=B4.bodies[B4.sel];if(!b)return;const s=sub4(b),FA=L.r*g0*vb4(b,s),mg=b.m*g0,N=b.y<=SJ.yb+1e-4?Math.max(0,mg-FA):0,rj=rho4(b),V=b.A*b.H;
+  const ver=b.kind==='hull'&&b.fl?'ichiga suyuqlik kirgan: po‘lat zichligi 7800 kg/m³ — cho‘kadi':Math.abs(rj-L.r)<.5?'ρ<sub>j</sub> = ρ<sub>s</sub>: suyuqlik ichida muallaq turadi':rj<L.r?`ρ<sub>j</sub> &lt; ρ<sub>s</sub>: suzadi, muvozanatda ${f(rj/L.r*100,1)} % botadi`:'ρ<sub>j</sub> &gt; ρ<sub>s</sub>: cho‘kadi';
+  tb.innerHTML=`<tr><td>${b.kind==='hull'?'O‘rtacha zichlik m/V (ichidagi havo bilan)':'Jism zichligi ρ<sub>j</sub>'}</td><td>${fi(b.kind==='hull'?b.m/V:rj)} kg/m³</td></tr><tr><td>Suyuqlik zichligi ρ<sub>s</sub></td><td>${fi(L.r)} kg/m³</td></tr>`+
+   `<tr><td>Hajm V; massa m</td><td>${f(V*1000,1)} L; ${f(b.m,1)} kg</td></tr><tr><td>Og‘irlik kuchi mg</td><td>${fN(mg)} N</td></tr><tr><td>Hozir botgan qismi</td><td>${f(s/b.H*100,1)} %</td></tr>`+
+   `<tr><td>Arximed kuchi F<sub>A</sub></td><td>${fN(FA)} N</td></tr><tr><td>Tubning reaksiya kuchi N</td><td>${fN(N)} N</td></tr><tr><td>Suzish sharti</td><td>${ver}</td></tr>`;}
+
+// ---------------- panel ----------------
+const dec=st=>st<1?(st<.01?3:st<.1?2:1):0;
+function slider(id,lab,min,max,step,o,key,unit){const val=OBJ[o][key];return`<label class="lbl" for="${id}">${lab}<b id="${id}V">${f(val,dec(step))}${unit?' '+unit:''}</b></label><input type="range" id="${id}" data-o="${o}" data-k="${key}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${val}">`;}
+function setSl(id,v){const e=$('#'+id);if(e){e.value=v;$('#'+id+'V').textContent=AL(f(v,dec(+e.step))+(e.dataset.u?' '+e.dataset.u:''));}}
+// surgich: qiymatni yozadi va yorlig'ini yangilaydi (panel qayta chizilmaydi — sudrash uzilmasin)
+function bindSliders(el,fn){$$('input[type=range]',el).forEach(e=>e.oninput=()=>{const v=+e.value,k=e.dataset.k;OBJ[e.dataset.o][k]=v;$('#'+e.id+'V').textContent=AL(f(v,dec(+e.step))+(e.dataset.u?' '+e.dataset.u:''));fn&&fn(k,v);});}
+const slowSeg=()=>`<label class="lbl">Vaqt oqimi</label><div class="seg">${[0.25,0.5,1].map(v=>`<button type="button" class="btn${P.slow===v?' on':''}" data-slow="${v}">${f(v,2).replace(/,?0+$/,'')}×</button>`).join('')}</div>`;
+const seg=(a,list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button type="button" class="btn${String(cur)===String(k)?' on':''}" data-${a}="${k}">${t}</button>`).join('')}</div>`;
+const goRow=t=>`<div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="bgo">▶ ${t} <small>(probel)</small></button><button type="button" class="btn" id="brs">↺ Qaytadan <small>(R)</small></button></div>`;
+const recCard=(head,rows,n)=>`<div class="card"><h4>O‘lchovlar jadvali</h4><table class="sci"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows||`<tr><td colspan="${n}">Hali yozilmagan</td></tr>`}</table>
+  <div class="row" style="margin-top:8px"><button type="button" class="btn" id="brec">Yozib olish</button><button type="button" class="btn" id="brecc">Tozalash</button></div></div>`;
+function renderPanel(){
+  const el=$('#sideInner');
+  if(SCENE==='bosim'){
+    const rows=B1.rec.map(r=>`<tr><td>${r.n}</td><td>${f(r.h,2)}</td><td>${fi(r.p)}</td><td>${f(r.D,1)}</td></tr>`).join('');
+    el.innerHTML=`<div class="kicker">1-sahna · gidrostatik bosim</div><h2>Suyuqlik ichidagi bosim</h2>
+    <p>Tinch suyuqlikda h chuqurlikdagi bosim p = p₀ + ρgh. Ortiqcha (manometrik) bosim ρgh ustidagi suyuqlik ustunining og‘irligi hisobiga hosil bo‘ladi: u chuqurlikka va suyuqlik zichligiga proporsional. Paskal qonuniga ko‘ra, berilgan nuqtada bosim barcha yo‘nalishlarda bir xil.</p>
+    <div class="card"><h4>Parametrlar</h4>${seg('liq',LQ4,B1.liq)}${slider('bh','Datchik chuqurligi h',0,1,.01,'B1','h','m')}
+    <label class="lbl">Membrana qaragan tomon</label>${seg('dir',[['yuqori','Yuqoriga'],['yon','Yon tomonga'],['past','Pastga']],B1.dir)}
+    <label class="chk"><input type="checkbox" id="ckatm"${B1.atm?' checked':''}><i style="background:#ff9f43"></i>Atmosfera bosimi p₀ (to‘liq bosimni ko‘rsatish)</label>
+    <label class="chk"><input type="checkbox" id="ckpar"${B1.par?' checked':''}><i style="background:#5fb4ff"></i>Gidrostatik paradoks: tub yuzi bir xil uch idish</label>
+    ${goRow('Datchikni tushirish')}</div>
+    <div class="card"><h4>Natija</h4><table class="sci facts"><tbody id="t1"></tbody></table></div>
+    <div class="card"><h4>p(h) grafigi</h4><canvas class="plot" id="pl1"></canvas><div class="legend"><span><i style="background:#f5c45e"></i>tanlangan suyuqlik</span><span><i style="background:rgba(160,180,220,.6)"></i>boshqa suyuqliklar</span></div>
+    <p class="note">Manometr (rangli suv) datchikdagi ortiqcha bosimni o‘lchaydi: tirsaklardagi sathlar farqi Δh = ρh/ρ<sub>suv</sub>. Normal atmosfera bosimi p₀ = 101,3 kPa, g = 9,8 m/s². Paradoksda idishlardagi suyuqlik og‘irligi turlicha, tubdagi bosim kuchi esa bir xil: F = ρghS.</p></div>
+    ${recCard(['Suyuqlik','h, m','ρgh, Pa','Δh, sm'],rows,4)}`;
+    bindSliders(el,()=>{B1.sweep=false;});
+    $$('[data-liq]',el).forEach(b=>b.onclick=()=>{B1.liq=b.dataset.liq;renderPanel();});
+    $$('[data-dir]',el).forEach(b=>b.onclick=()=>{B1.dir=b.dataset.dir;renderPanel();});
+    $('#ckatm').onchange=e=>{B1.atm=e.target.checked;};$('#ckpar').onchange=e=>{B1.par=e.target.checked;frame('bosim');};
+    live1();
+  }else if(SCENE==='paskal'){
+    el.innerHTML=`<div class="kicker">2-sahna · Paskal qonuni</div><h2>Gidravlik domkrat</h2>
+    <p>Suyuqlik yoki gazga berilgan tashqi bosim uning har bir nuqtasiga o‘zgarishsiz uzatiladi (Paskal qonuni). Kichik porshenga F₁ kuch qo‘yilsa, suyuqlikda p = F₁/S₁ bosim hosil bo‘ladi va katta porshenga F₂ = pS₂ = F₁·S₂/S₁ kuch ta’sir qiladi.</p>
+    <div class="card"><h4>Parametrlar</h4>${slider('pS1','Kichik porshen yuzi S₁',5,20,1,'B2','S1','sm²')}${slider('pS2','Katta porshen yuzi S₂',100,1000,10,'B2','S2','sm²')}
+    ${slider('pF1','Kichik porshenga kuch F₁',50,500,5,'B2','F1','N')}${slider('pmc','Avtomobil massasi m',1000,2000,50,'B2','mc','kg')}
+    <div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="bgo">${B2.pump?'⏸ To‘xtatish':'▶ Nasosni ishlatish'} <small>(probel)</small></button><button type="button" class="btn" id="blow">Tushirish</button><button type="button" class="btn" id="brs">↺ <small>(R)</small></button></div>
+    ${slowSeg()}</div>
+    <div class="card"><h4>Kuchlar va ish</h4><div class="bars" id="p2bars"></div><table class="sci facts"><tbody id="t2"></tbody></table>
+    <p class="note">Har bir bosishda kichik porshen h₁ = 20 sm pastga tushadi, katta porshen esa h₂ = h₁S₁/S₂ ga ko‘tariladi. Kuchdan necha marta yutilsa, yo‘ldan shuncha marta yutqaziladi: F₁h₁ = F₂h₂ — gidravlik mashina ishdan yutuq bermaydi. Porshenlar og‘irligi va ishqalanish hisobga olinmaydi; ko‘rinish uchun porshenlar radiusi 2,2 marta kattalashtirilgan.</p></div>`;
+    bindSliders(el,()=>{B2.blk=false;live2();});
+    $('#blow').onclick=()=>{B2.pump=false;B2.ph=0;B2.low=true;renderPanel();};
+    live2();
+  }else if(SCENE==='arximed'){
+    const rows=B3.rec.map(r=>`<tr><td>${r.n}</td><td>${fi(r.V)}</td><td>${r.l}</td><td>${f(r.P1,2)}</td><td>${f(r.P2,2)}</td><td>${fi(r.r)}</td></tr>`).join('');
+    el.innerHTML=`<div class="kicker">3-sahna · Arximed qonuni</div><h2>Ko‘taruvchi kuch</h2>
+    <p>Suyuqlikka botirilgan jismga yuqoriga yo‘nalgan ko‘taruvchi (Arximed) kuch ta’sir qiladi va u jism siqib chiqargan suyuqlikning og‘irligiga teng: F<sub>A</sub> = ρ<sub>s</sub>gV<sub>b</sub>. Jism dinamometrga osilgan; uni to‘kilish idishiga botirganda dinamometr ko‘rsatishi P = mg − F<sub>A</sub> ga kamayadi, siqib chiqarilgan suyuqlik esa nay orqali tarozidagi stakanga oqib tushadi.</p>
+    <div class="card"><h4>Jism va suyuqlik</h4>${seg('mat',MAT3,B3.mat)}${seg('liq',LQ4,B3.liq)}
+    ${slider('aV','Jism hajmi V',50,500,1,'B3','V','sm³')}${slider('ad','Jism tagining chuqurligi d (manfiy — sirtdan yuqorida)',-3,12,.1,'B3','d','sm')}
+    <div class="seg">${[['-0.6','Havoda'],['0.5','Yarmigacha'],['1','To‘liq'],['1.8','Chuqurroq']].map(([v,t])=>`<button type="button" class="btn" data-im="${v}">${t}</button>`).join('')}</div>
+    ${goRow('Asta botirish')}${slowSeg()}</div>
+    <div class="card"><h4>O‘lchovlar</h4><table class="sci facts"><tbody id="t3"></tbody></table></div>
+    <div class="card"><h4>Kuchlarning chuqurlikka bog‘liqligi</h4><canvas class="plot" id="pl3"></canvas><div class="legend"><span><i style="background:#f5c45e"></i>F<sub>A</sub>, N</span><span><i style="background:#4ef2b0"></i>dinamometr P, N</span></div>
+    <p class="note">Jism to‘liq botguncha Arximed kuchi botgan hajmga proporsional ortadi, keyin chuqurlikka bog‘liq bo‘lmaydi.</p></div>
+    <div class="card"><h4>Gidrostatik tortish</h4><table class="sci facts"><tbody id="t3b"></tbody></table><p class="note">Jism havoda (P₁) va suyuqlikka to‘liq botirilganda (P₂) tortiladi: F<sub>A</sub> = P₁ − P₂, jism hajmi V = F<sub>A</sub>/(ρ<sub>s</sub>g), zichligi ρ<sub>j</sub> = ρ<sub>s</sub>P₁/(P₁ − P₂).</p></div>
+    ${recCard(['Jism','V, sm³','Suyuqlik','P₁, N','P₂, N','ρ, kg/m³'],rows,6)}`;
+    bindSliders(el,()=>{B3.sweep=false;live3();});
+    $$('[data-mat]',el).forEach(b=>b.onclick=()=>{B3.mat=b.dataset.mat;renderPanel();});
+    $$('[data-liq]',el).forEach(b=>b.onclick=()=>{B3.liq=b.dataset.liq;renderPanel();});
+    $$('[data-im]',el).forEach(b=>b.onclick=()=>{B3.sweep=false;B3.d=clamp(+b.dataset.im*body3().hb*100,-3,12);setSl('ad',B3.d);});
+    live3();
+  }else{
+    const nb=B4.bodies.map((b,i)=>[String(i),b.name]);
+    el.innerHTML=`<div class="kicker">4-sahna · suzish sharti</div><h2>Jismlarning suzishi</h2>
+    <p>Suyuqlikdagi jismga og‘irlik kuchi mg va Arximed kuchi F<sub>A</sub> ta’sir qiladi. To‘liq botgan jism uchun mg/F<sub>A</sub> = ρ<sub>j</sub>/ρ<sub>s</sub>: ρ<sub>j</sub> &gt; ρ<sub>s</sub> bo‘lsa jism cho‘kadi, ρ<sub>j</sub> &lt; ρ<sub>s</sub> bo‘lsa suzib chiqadi va botgan qismi ulushi ρ<sub>j</sub>/ρ<sub>s</sub> ga teng bo‘lganda muvozanatda suzadi, ρ<sub>j</sub> = ρ<sub>s</sub> bo‘lsa suyuqlik ichida muallaq turadi.</p>
+    <div class="card"><h4>Tajriba</h4>${seg('set',[['kub','Kublar'],['kema','Po‘lat kema'],['aysberg','Aysberg']],B4.set)}
+    <label class="lbl">Suyuqlik</label>${seg('liq',LQ5,B4.liq)}
+    ${B4.set==='kub'?slider('srx','ρₓ kub zichligi',100,14000,10,'B4','rx','kg/m³'):B4.set==='kema'?slider('st','Kema devori qalinligi',2,30,1,'B4','t','mm'):''}
+    ${goRow('Tashlash')}${slowSeg()}</div>
+    <div class="card"><h4>Tanlangan jism</h4>${nb.length>1?seg('sel',nb,B4.sel):''}<table class="sci facts"><tbody id="t4"></tbody></table>
+    <p class="note">${B4.set==='kub'?'Kublar bir xil o‘lchamli (tomoni 30 sm), faqat zichligi farq qiladi.':B4.set==='kema'?'Kema — tashqi o‘lchamlari 90 × 50 × 30 sm bo‘lgan ochiq po‘lat quti. Yonidagi yaxlit bo‘lak — xuddi shu massadagi po‘lat.':'Stolsimon aysberg: balandligi 1 m, muz zichligi 900 kg/m³.'} Jism vertikal yo‘nalishda harakatlanadi; suyuqlik qarshiligi tebranishlarni so‘ndiradi.</p></div>`;
+    bindSliders(el,k=>{if(k==='rx')updX();if(k==='t')build4();live4();});
+    $$('[data-set]',el).forEach(b=>b.onclick=()=>{setSet(b.dataset.set,true);renderPanel();});
+    $$('[data-liq]',el).forEach(b=>b.onclick=()=>{B4.liq=b.dataset.liq;liq4();renderPanel();});
+    $$('[data-sel]',el).forEach(b=>b.onclick=()=>{B4.sel=+b.dataset.sel;renderPanel();});
+    live4();
+  }
+  const g=$('#bgo');if(g)g.onclick=go;const r=$('#brs');if(r)r.onclick=()=>resetScene(SCENE);
+  const rc=$('#brec');if(rc)rc.onclick=()=>rec();const rcc=$('#brecc');if(rcc)rcc.onclick=()=>{(SCENE==='bosim'?B1:B3).rec=[];renderPanel();};
+  $$('[data-slow]',el).forEach(b=>b.onclick=()=>{P.slow=+b.dataset.slow;renderPanel();});
+}
+function setSet(k,auto){if(k===B4.set&&B4.bodies.length)return;B4.set=k;B4.sel=k==='kub'?4:0;if(auto&&k==='aysberg')B4.liq='dengiz';build4();}
+function rec(){
+  if(SCENE==='bosim'){const L=LIQ[B1.liq],h=B1.hv;B1.rec.unshift({n:L.n,h,p:L.r*g0*h,D:L.r*h/RW*100});if(B1.rec.length>8)B1.rec.pop();}
+  else if(SCENE==='arximed'){const L=LIQ[B3.liq],b=body3(),full=imm3(1,b,L);if(full.fl){toast('Bu jism suyuqlikda suzadi: uni to‘liq botirib tortib bo‘lmaydi.');return;}
+    B3.rec.unshift({n:b.M.n,V:B3.V,l:L.n,P1:b.mg,P2:full.P,r:L.r*b.mg/(b.mg-full.P)});if(B3.rec.length>8)B3.rec.pop();}
+  else{toast('Bu sahnada o‘lchovlar jadvali yo‘q.');return;}
+  renderPanel();}
+
+// ---------------- boshqaruv ----------------
+let toastT;function toast(s){const t=$('#toast');t.textContent=AL(s);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200);}
+function startPump(){if(B2.H>=PJ.Hmax-1e-6){toast('Avtomobil eng yuqori holatda: avval uni tushiring.');return;}B2.pump=true;B2.low=false;B2.ph=0;}
+function go(){paused=false;
+  if(SCENE==='bosim'){if(B1.h>=.999){B1.h=0;B1.hv=0;}B1.sweep=true;}
+  else if(SCENE==='paskal'){if(B2.pump){B2.pump=false;B2.ph=0;}else startPump();}
+  else if(SCENE==='arximed'){if(B3.d>=11.99){B3.d=-3;B3.dv=-3;}B3.sweep=true;}
+  else drop4();
+  renderPanel();}
+function resetScene(s){
+  if(s==='bosim'){B1.h=0;B1.sweep=false;}
+  else if(s==='paskal')Object.assign(B2,{H:0,pump:false,ph:0,n:0,low:false,blk:false});
+  else if(s==='arximed'){B3.d=-3;B3.sweep=false;}
+  else drop4();
+  paused=false;if(s===SCENE)renderPanel();}
+function setScene(s){
+  if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');}SCENE=s;G.forEach((g,i)=>g.visible=SCN[i]===s);hideLabels({bosim:'b_',paskal:'p_',arximed:'a_',suzish:'s_'}[s]);
+  $$('#scenes .btn').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s);});
+  frame(s);paused=false;renderPanel();}
+function toggleFull(){const d=document;if(d.fullscreenElement)d.exitFullscreen&&d.exitFullscreen();else (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);}
+function bindUI(){
+  $$('#scenes .btn').forEach(b=>b.onclick=()=>setScene(b.dataset.s));
+  $('#soloFull').onclick=toggleFull;
+  document.addEventListener('fullscreenchange',()=>$('#soloFull').classList.toggle('on',!!document.fullscreenElement));
+  addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.nodeName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;
+    const k=e.key;
+    if(k>='1'&&k<='4')setScene(SCN[+k-1]);else if(k==='f'||k==='F')toggleFull();else if(k==='r'||k==='R')resetScene(SCENE);
+    else if(k===' '&&e.target.nodeName!=='BUTTON'){e.preventDefault();go();}});
+}
+// ota sahifadagi «Ovozli namoyish»: {k3d:1, s, liq, h, dir, atm, par, S1, S2, F1, mc, pump, lower, mat, V, d, im, set, rx, t, sel, drop, slow, reset, go, rec}
+const NUM={h:['B1',0,1],S1:['B2',5,20],S2:['B2',100,1000],F1:['B2',50,500],mc:['B2',1000,2000],V:['B3',50,500],d:['B3',-3,12],rx:['B4',100,14000],t:['B4',2,30]};
+function tellParent(){if(INFRAME)try{window.parent.postMessage({k3d:'ready'},location.origin==='null'?'*':location.origin);}catch(e){}}
+function command(d){
+  let fresh=false;if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');fresh=true;}
+  const s=SCN.includes(d.s)?d.s:SCENE;if(fresh||s!==SCENE)setScene(s);
+  for(const k in NUM)if(typeof d[k]==='number'){const[o,a,b]=NUM[k];OBJ[o][k]=clamp(d[k],a,b);}
+  if(['kub','kema','aysberg'].includes(d.set)&&d.set!==B4.set)setSet(d.set,typeof d.liq!=='string');else if(typeof d.t==='number'&&B4.set==='kema')build4();
+  if(typeof d.rx==='number')updX();
+  if(typeof d.liq==='string'){if(SCENE==='suzish'){if(LIQ[d.liq]){B4.liq=d.liq;liq4();}}else if(LQ4.some(l=>l[0]===d.liq)){if(SCENE==='arximed')B3.liq=d.liq;else B1.liq=d.liq;}}
+  if(NRM[d.dir])B1.dir=d.dir;
+  if(typeof d.atm==='boolean')B1.atm=d.atm;
+  if(typeof d.par==='boolean'&&d.par!==B1.par){B1.par=d.par;if(SCENE==='bosim')frame('bosim');}
+  if(typeof d.h==='number')B1.sweep=false;
+  if(MAT3.some(m=>m[0]===d.mat))B3.mat=d.mat;
+  if(typeof d.im==='number')B3.d=clamp(d.im*body3().hb*100,-3,12);
+  if(typeof d.d==='number'||typeof d.im==='number')B3.sweep=false;
+  if(typeof d.sel==='number')B4.sel=clamp(Math.round(d.sel),0,B4.bodies.length-1);
+  if([.25,.5,1].includes(d.slow))P.slow=d.slow;
+  if(d.reset)resetScene(SCENE);
+  if(d.pump===true&&!B2.pump)startPump();else if(d.pump===false)B2.pump=false;
+  if(d.lower){B2.pump=false;B2.ph=0;B2.low=true;}
+  if(d.drop)drop4();
+  if(d.go)go();
+  if(d.rec)rec();
+  paused=false;renderPanel();
+}
+addEventListener('message',e=>{
+  if(e.source!==window.parent||(location.origin!=='null'&&e.origin!==location.origin))return;
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.k3d==='ping'){if(READY)tellParent();return;}
+  if(d.k3d!==1||!READY)return;
+  try{command(d);}catch(err){console.error(err);}
+});
+let last=0;
+const DRAW={bosim:draw1,paskal:draw2,arximed:draw3,suzish:draw4};
+function animate(){requestAnimationFrame(animate);const now=performance.now()/1000,dt=Math.min(.05,now-last);last=now;tick++;
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;controls.target.lerpVectors(camAnim.ft,camAnim.tt,e);camera.position.lerpVectors(camAnim.fp,camAnim.tp,e);if(u>=1)camAnim=null;}
+  DRAW[SCENE](dt);
+  controls.update();STARS.position.copy(camera.position);
+  renderer.render(scene,camera);}
+function init(){
+  try{
+    if(!window.THREE)throw new Error('three.js yuklanmadi');
+    initThree();bindUI();build4();
+    const want=SCN.find(s=>s===decodeURIComponent((location.hash||'').slice(1)));
+    const calm=want||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+    SCENE=want||'bosim';
+    if(calm){document.body.classList.remove('intro');setScene(SCENE);}
+    else{ // qisqa kirish: kamera yuqoridan idish tomonga tushadi
+      G.forEach((g,i)=>g.visible=i===0);camera.position.set(-3,4,6);controls.target.set(.3,.9,0);
+      introT=setTimeout(()=>{introT=null;document.body.classList.remove('intro');setScene(SCENE);},2600);}
+  }catch(err){console.error(err);const L=$('#loader');L.innerHTML='<div class="err">'+AL('3D modelni ishga tushirib bo‘lmadi. Brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.')+'<br><small></small></div>';L.querySelector('small').textContent=String(err&&err.message||err);return;}
+  $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},1000);
+  last=performance.now()/1000;animate();READY=true;tellParent();
+}
+init();
+</script>
+<script>
+// Yangi o'zbek alifbosi: DOM matnlari
+(function(){const AL=window.YAF_ALIF;if(!AL)return;const bad=/^(SCRIPT|STYLE|TEXTAREA)$/;
+ const fix=n=>{if(n.nodeType===3){const p=n.parentNode;if(!p||bad.test(p.nodeName))return;const v=n.nodeValue,w=AL.A(v);if(w!==v)n.nodeValue=w;}
+  else if(n.nodeType===1&&!bad.test(n.nodeName)){if(n.title){const t=AL.A(n.title);if(t!==n.title)n.title=t;}const al=n.getAttribute('aria-label');if(al){const t=AL.A(al);if(t!==al)n.setAttribute('aria-label',t);}n.childNodes.forEach(fix);}};
+ document.title=AL.A(document.title);fix(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</body></html>
