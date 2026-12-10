@@ -50,6 +50,9 @@ def bevosita(x, asbob_xatoligi):
     d = np.hypot(d_t, asbob_xatoligi)         # to&#x27;liq xatolik
     return x.mean(), d
 
+# Quyidagi sonlar namunaviy (o&#x27;quv) ma&#x27;lumotlar, haqiqiy tajriba natijasi emas:
+# ularni o&#x27;z o&#x27;lchovlaringiz bilan almashtiring.
+
 # 1) Bevosita o&#x27;lchash: silindr diametri (mm), shtangensirkul aniqligi 0,1 mm
 d, dd = bevosita([20.1, 20.2, 20.1, 20.2, 20.1], 0.1)
 print(f&quot;d = ({d:.2f} ± {dd:.2f}) mm, eps = {100*dd/d:.1f} %&quot;)
