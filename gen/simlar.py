@@ -59,49 +59,7 @@ SIMX = {}
 # ============================ III. ELEKTR VA MAGNETIZM ============================
 # SIMX[12] yo‘q: M12 da PhET o‘rniga o‘z 3D modeli — elektrostatika-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[13] = dict(
-    title="Virtual laboratoriya: o‘zgarmas tok zanjirlari",
-    text="Galvanik element, rezistor, lampochka, kalit va o‘lchov asboblaridan zanjir yig‘ib, Om qonunini, ketma-ket va parallel ulash qonuniyatlarini, Kirxgof qoidalarini va to‘la zanjir uchun Om qonunini tajribada tekshiring; "
-         "qo‘shimcha simulyatsiyalarda o‘tkazgich qarshiligining uzunlik, kesim yuzi va solishtirma qarshilikka bog‘liqligini o‘rganing.",
-    sims=[
-        P("circuit-construction-kit-dc", "O‘zgarmas tok zanjirlari", "Circuit Construction Kit: DC", q="initialScreen=2", desc=
-          "Ikki ekran: «Kirish» va «Laboratoriya». Simlar, galvanik elementlar, rezistorlar, lampochkalar va kalitlardan istalgan zanjirni yig‘ing, voltmetr va ampermetr bilan o‘lchang, "
-          "elektronlar harakatini kuzating. «Laboratoriya» ekranida manbaning ichki qarshiligini ham o‘zgartirish mumkin."),
-        P("resistance-in-a-wire", "O‘tkazgich qarshiligi", "Resistance in a Wire", desc=
-          "Simning solishtirma qarshiligi, uzunligi va kesim yuzini o‘zgartirib, qarshilikning bu kattaliklarga bog‘liqligini kuzating."),
-        P("ohms-law", "Om qonuni", "Ohm's Law", desc=
-          "Kuchlanish va qarshilikni o‘zgartirib, tok kuchining qanday o‘zgarishini tenglamadagi harflar o‘lchami orqali ko‘rgazmali kuzating."),
-    ],
-    steps=[
-        "«Laboratoriya» ekranida chapdagi ro‘yxatdan galvanik element, rezistor va uchta simni ishchi maydonga sudrab chiqaring. Ularning uchlarini bir-biriga tekkizib, yopiq zanjir yig‘ing — elektronlar harakatlana boshlaydi. "
-        "O‘ng panelda «Qiymatlar» belgisini yoqing: galvanik element kuchlanishi to‘qqiz volt, rezistor qarshiligi o‘n om.",
-        "O‘ngdagi asboblar qutisidan «Voltmetr» ni sudrab chiqarib, uning qizil va qora uchlarini rezistorning ikki uchiga tekkizing: voltmetr to‘qqiz voltni ko‘rsatadi. "
-        "«Ampermetr» ni simlardan biri ustiga qo‘ying: tok kuchi nol butun to‘qqiz amper. Bu zanjir qismi uchun Om qonuni: tok kuchi kuchlanishning qarshilikka nisbatiga teng.",
-        "Rezistorni bosing va pastda paydo bo‘lgan slayder bilan qarshilikni yigirma omga oshiring: tok kuchi ikki marta kamayadi. "
-        "Endi ikkinchi rezistorni birinchisiga ketma-ket ulang: tok ikkala rezistordan bir xil o‘tadi, kuchlanish esa qarshiliklarga proporsional taqsimlanadi va ularning yig‘indisi manba kuchlanishiga teng.",
-        "Rezistorlarni parallel ulang: ularning uchlarini ikkita umumiy tugunga biriktiring. Ampermetr bilan tugunga kiruvchi va undan chiquvchi toklarni o‘lchang: kiruvchi tok chiquvchi toklar yig‘indisiga teng — "
-        "bu Kirxgofning birinchi qoidasi. Parallel ulanganda umumiy qarshilik eng kichik qarshilikdan ham kichik bo‘ladi.",
-        "Istalgan yopiq kontur bo‘ylab voltmetr bilan har bir elementdagi kuchlanishni o‘lchang va ishorasini hisobga olib qo‘shing: rezistorlardagi kuchlanishlar yig‘indisi galvanik element kuchlanishiga teng — "
-        "bu Kirxgofning ikkinchi qoidasi.",
-        "O‘ng paneldagi «Boshqa sozlamalar» bo‘limida «Manbaning ichki qarshiligi» slayderini oshiring. Endi tashqi qarshilik kamaysa, galvanik element qisqichlaridagi kuchlanish ham kamayadi: "
-        "kuchlanishning bir qismi manbaning o‘zida tushadi. Bu to‘la zanjir uchun Om qonuni: tok kuchi EYuKning tashqi va ichki qarshiliklar yig‘indisiga nisbatiga teng.",
-    ],
-    tasks=[
-        r"Bitta rezistorli zanjirda qarshilikni 5, 10, 20 va 40 Ω ga o‘zgartirib, tok kuchini o‘lchang. \(I(1/R)\) grafigini chizing va uning qiyaligidan manba kuchlanishini toping.",
-        r"\(R_1=10\) Ω va \(R_2=20\) Ω rezistorlarni avval ketma-ket, so‘ng parallel ulang. Ikkala holatda umumiy tokni o‘lchab, \(R_{\text{ket}}=R_1+R_2\) va \(R_{\text{par}}=R_1R_2/(R_1+R_2)\) formulalarini tekshiring.",
-        r"Ikki galvanik element va uchta rezistordan ikki konturli zanjir yig‘ing. Kirxgof qoidalari bo‘yicha tenglamalar tuzib, tarmoqlardagi toklarni hisoblang va ampermetr ko‘rsatishlari bilan solishtiring.",
-        r"Manbaning ichki qarshiligini bir necha omga oshirib, tashqi qarshilikning to‘rt-besh qiymatida qisqichlardagi kuchlanish \(U\) va tok \(I\) ni o‘lchang. \(U(I)\) grafigidan EYuK va ichki qarshilik \(r\) ni toping: \(U=\varepsilon-Ir\).",
-        r"Xuddi shu o‘lchashlardan tashqi zanjirda ajralayotgan quvvat \(P=I^2R\) ni hisoblang va u \(R=r\) bo‘lganda eng katta bo‘lishini ko‘rsating. Bu holatda manbaning foydali ish koeffitsienti nimaga teng? (javob: 50 %)",
-        r"«O‘tkazgich qarshiligi» simulyatsiyasida \(\rho\), \(l\) va \(S\) ni navbat bilan o‘zgartirib, \(R=\rho l/S\) bog‘lanishni tekshiring. Uzunligi 10 m, kesimi 1 mm² bo‘lgan mis sim (\(\rho=1{,}7\cdot10^{-8}\) Ω·m) qarshiligini hisoblang (javob: 0,17 Ω).",
-    ],
-    links=[
-        V("ele_ohm", "Om qonuni", "Tok kuchining kuchlanish va qarshilikka bog‘liqligi."),
-        V("ele_odpory", "Rezistorlarni ulash", "Ketma-ket va parallel ulangan rezistorlar."),
-        V("ele_kirchhoff", "Kirxgof qoidalari", "Tarmoqlangan zanjirdagi toklar va kuchlanishlar."),
-        V("ele_vnitrni_odpor", "Manbaning ichki qarshiligi", "Yuklama o‘zgarganda qisqichlardagi kuchlanishning o‘zgarishi."),
-        V("ele_odpor_teplota", "Qarshilikning temperaturaga bog‘liqligi", "Metallar qarshiligining temperatura koeffitsiyenti."),
-    ],
-)
+# SIMX[13] yo‘q: M13 da PhET o‘rniga o‘z 3D modeli — zanjir-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[14] = dict(
     title="Virtual laboratoriya: gaz razryadi va atomlarning uyg‘onishi",
