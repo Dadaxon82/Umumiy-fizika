@@ -87,47 +87,7 @@ SIMX = {}
 
 # SIMX[25] yo‘q: M25 da PhET o‘rniga o‘z 3D modeli — rezerford-modellari.html (gen/lec_atom.py dagi sim3d)
 
-SIMX[26] = dict(
-    title="Virtual laboratoriya: radioaktiv yemirilish",
-    text="Protonlar va neytronlardan yadro yig‘ib, uning barqarorligi va yarim yemirilish davrini aniqlang; alfa-, beta-minus va beta-plyus yemirilish hamda nuklon ajralib chiqishida yadro qanday o‘zgarishini "
-         "siljish qoidasi bilan tekshiring. Qo‘shimcha simulyatsiyalarda alfa- va beta-yemirilish mexanizmini va yemirilish qonunini kuzating.",
-    sims=[
-        P("build-a-nucleus", "Yadro yaratish", "Build a Nucleus", q="initialScreen=1", desc=
-          "Ikki ekran: «Yemirilish» va «Diagrammaga kirish». Protonlar va neytronlarni qo‘shib yoki olib, hosil bo‘lgan izotopning nomi, barqarorligi va yarim yemirilish davrini kuzating; "
-          "mumkin bo‘lgan yemirilish turlarini bajarib, yadro qanday o‘zgarishini ko‘ring."),
-        P("alpha-decay", "Alfa-yemirilish", "Alpha Decay", lang="en", desc=
-          "Alfa zarrachaning yadrodan tunnel effekti orqali chiqishi; ko‘p yadroli namunada yemirilish qonuni va yarim yemirilish davrini kuzating."),
-        P("beta-decay", "Beta-yemirilish", "Beta Decay", lang="en", desc=
-          "Neytronning protonga aylanishida elektron va antineytrino chiqishi; bitta va ko‘p yadroli namunalarda yemirilishni kuzating."),
-    ],
-    steps=[
-        "«Yemirilish» ekranida pastdagi strelkali tugmalar bilan yadroga nuklonlar qo‘shing: chapdagilari protonlar, o‘ngdagilari neytronlar sonini o‘zgartiradi, "
-        "o‘rtadagi qo‘sh strelkali tugma esa bir yo‘la bitta proton va bitta neytron qo‘shadi. Ikkita proton va ikkita neytron qo‘shing: geliy-4 yadrosi, ya’ni alfa zarracha hosil bo‘ladi — u barqaror.",
-        "O‘rtadagi tugma bilan yana to‘rt juft nuklon, so‘ng neytronlar tugmasi bilan yana ikkita neytron qo‘shing; har bir bosishdan keyin nuklon yadroga joylashguncha kuting. "
-        "Uglerod-14 hosil bo‘ladi: yuqoridagi «Yarim yemirilish davri» shkalasida strelka bir butun sakkiz karra o‘n o‘n birinchi darajada sekundni, ya’ni taxminan besh ming yetti yuz yilni ko‘rsatadi.",
-        "O‘ngdagi «Mavjud Yemirilishlar» panelida beta-minus yemirilish tugmasini bosing: bitta neytron protonga aylanadi va yadrodan elektron uchib chiqadi; u bilan birga ko‘rinmas antineytrino ham chiqadi. "
-        "Uglerod-14 azot-14 ga aylanadi: massa soni o‘zgarmaydi, zaryad soni bittaga ortadi — bu siljish qoidasi.",
-        "Endi oltita proton va beshta neytrondan uglerod-11 yarating: bu yadroda protonlar ortiqcha va beta-plyus yemirilish tugmasi faol. "
-        "Uni bosing: proton neytronga aylanib, pozitron va neytrino chiqadi, yadro bor-11 ga aylanadi — zaryad soni bittaga kamayadi.",
-        "To‘rtta proton va to‘rtta neytrondan berilliy-8 yarating: uning yarim yemirilish davri nihoyatda kichik, faol tugma esa alfa-yemirilish. "
-        "Uni bosing: yadrodan alfa zarracha uchib chiqadi, massa soni to‘rttaga, zaryad soni ikkitaga kamayadi — berilliy-8 ikkita geliy-4 yadrosiga ajraladi.",
-        "Ikkita proton va uchta neytrondan geliy-5 yarating: faol tugma — «Neytron ajralib chiqishi»; bunday yadroni yadro kuchlari ushlab tura olmaydi. "
-        "Uchta proton va ikkita neytrondan iborat litiy-5 da esa «Proton ajralib chiqishi» faol bo‘ladi. Barqarorlik protonlar va neytronlar sonining nisbatiga bog‘liq.",
-    ],
-    tasks=[
-        r"Uglerod-14 ning yarim yemirilish davri \(T_{1/2}=5730\) yil. Arxeologik namunada \(^{14}\)C faolligi tirik organizmdagidan 4 marta kam bo‘lsa, namunaning yoshi qancha? \(N=N_0\,2^{-t/T_{1/2}}\) (javob: ≈ 11 460 yil).",
-        r"Yemirilish doimiysi \(\lambda=\ln2/T_{1/2}\). \(^{14}\)C uchun \(\lambda\) ni s⁻¹ da hisoblang va 1 g tirik organizm ugleroddagi (\(N\approx6\cdot10^{10}\) ta \(^{14}\)C yadrosi) faollik \(A=\lambda N\) ni toping (javob: \(\lambda\approx3{,}8\cdot10^{-12}\) s⁻¹; \(A\approx0{,}23\) Bk).",
-        r"Siljish qoidasi bo‘yicha \(^{238}_{92}\)U ketma-ket bitta \(\alpha\)- va ikkita \(\beta^-\)-yemirilishdan keyin qanday yadroga aylanadi? (javob: \(^{234}_{92}\)U)",
-        r"Simulyatsiyada yengil barqaror yadrolarda \(N\approx Z\), og‘ir yadrolarda esa \(N>Z\). Buning sababini yadro kuchlari va protonlarning kulon itarishi bilan tushuntiring. Neytronlari ortiqcha va protonlari ortiqcha yadro qaysi yemirilish turi bilan barqarorlikka yaqinlashadi?",
-        r"«Alfa-yemirilish» simulyatsiyasida ko‘p yadroli namunani kuzating va qolgan yadrolar sonining vaqtga bog‘liq grafigidan yarim yemirilish davrini aniqlang. Nima uchun alohida yadroning qachon yemirilishini oldindan aytib bo‘lmaydi?",
-        r"Beta-yemirilishda elektronlar energiyasi uzluksiz spektrga ega: bu fakt Pauliga neytrino gipotezasini ilgari surishga qanday asos bo‘ldi? Gamma-nurlanish uchun qo‘rg‘oshinning yarim susaytirish qatlami 1 sm bo‘lsa, 5 sm qalinlikdagi qatlam intensivlikni necha marta kamaytiradi? (javob: 32 marta)",
-    ],
-    links=[
-        V("jadro_rozpad", "Radioaktiv yemirilish qonuni", "Yadrolar sonining vaqt bo‘yicha eksponensial kamayishi va yarim yemirilish davri."),
-        V("jadro_zareni", "Radioaktiv nurlanish", "Alfa, beta va gamma nurlanishning xossalari."),
-        V("jadro_rady", "Radioaktiv qatorlar", "Og‘ir yadrolarning ketma-ket yemirilish zanjirlari."),
-    ],
-)
+# SIMX[26] yo‘q: M26 da PhET o‘rniga o‘z 3D modeli — yemirilish-modellari.html (gen/lec_atom.py dagi sim3d)
 
 SIMX[27] = dict(
     title="Virtual laboratoriya: yadro tuzilishi, barqarorlik va bo‘linish",
