@@ -254,9 +254,17 @@ QUIZ_JS = r"""() => [...document.querySelectorAll('.quiz')].map(qz => {
 
 # Klaviatura fokusi: element ko‘rinadi, fokus belgisi bor (outline yoki box-shadow) va boshqa element bilan to‘liq yopilmagan
 # (WCAG 2.1.1, 2.4.7, 2.4.11). iframe ichidagi fokus o‘sha hujjatning o‘zida tekshirilmaydi.
-FOCUS_JS = r"""() => {
+FOCUS_JS = r"""async () => {
   const e = document.activeElement;
   if (!e || e === document.body || e === document.documentElement) return {tag: 'BODY'};
+  // sahifada scroll-behavior: smooth — fokusdan keyingi silliq aylantirish tugashini kutamiz:
+  // element joyi 5 kadr ketma-ket o‘zgarmasin (ko‘pi bilan ~1,5 s)
+  let last = '', same = 0;
+  for (let i = 0; i < 90 && same < 5; i++) {
+    await new Promise(res => requestAnimationFrame(res));
+    const q = e.getBoundingClientRect(), k = q.left + ',' + q.top;
+    same = k === last ? same + 1 : 0; last = k;
+  }
   const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
   const ind = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) > 0) || cs.boxShadow !== 'none';
   const inView = r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth;
@@ -436,7 +444,7 @@ def run_browser(pw, name, args, manifest):
         for pg in KEY_PAGES + ["lecture5.html", "lab14.html", "annotatsiya.html", "oqituvchi.html", "404.html"]:
             page = ctx.new_page()
             page.goto(base + pg, wait_until="load", timeout=90000)
-            page.wait_for_timeout(600)
+            page.wait_for_timeout(2500)   # yuklanish pardasi (masalan, koinot-modellari #loader) yo‘qolsin
             seq = []
             for _ in range(25):
                 page.keyboard.press("Tab")
@@ -445,11 +453,12 @@ def run_browser(pw, name, args, manifest):
             skip_ok = None
             if has_skip:   # «Asosiy mazmunga o‘tish»: Enter dan keyin keyingi Tab <main> ichiga tushadi (WCAG 2.4.1)
                 page.goto(base + pg, wait_until="load", timeout=90000)
+                page.wait_for_timeout(600)   # yo‘naltiruvchi sahifalar (meta refresh) o‘z manziliga o‘tib bo‘lsin
                 page.keyboard.press("Tab")
                 page.keyboard.press("Enter")
                 page.keyboard.press("Tab")
                 skip_ok = page.evaluate(FOCUS_JS).get("inMain")
-            report["keyboard"][pg] = {"seq": seq, "has_skip": has_skip, "skip_ok": skip_ok,
+            report["keyboard"][pg] = {"url": page.url.replace(base, ""), "seq": seq, "has_skip": has_skip, "skip_ok": skip_ok,
                                       "distinct": len({(x["tag"], x.get("id"), x.get("text")) for x in seq})}
             page.close()
     report["seconds"] = round(time.time() - t0, 1)
