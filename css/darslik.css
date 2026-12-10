@@ -228,7 +228,9 @@ html:not([data-theme="light"]) .lang-switch button[aria-pressed="true"] { backgr
 .nav-links a:hover, .nav-links a:focus-visible, .nav-links a[aria-current="page"] { color:var(--accent); background:none; transform:none; }
 .nav-links a[aria-current="page"]::after { content:""; position:absolute; left:.15em; right:.15em; bottom:.1em; height:2px; border-radius:2px; background:var(--accent); }
 /* Katta ekranda pastga siljiganda faqat menyu qatori qotib turadi */
-@media(min-width:1024px){ .site-header { top:calc(-1 * var(--hdr1)); } }
+@media(min-width:1024px){ .site-header { top:calc(-1 * var(--hdr1)); }
+  /* Klaviatura fokusi yuqori qatordagi tugmalarga (til, mavzu, ovoz) o‘tsa, qator yashirin qolmasin (WCAG 2.4.11) */
+  .site-header:has(:focus-visible) { top:0; } }
 @media(max-width:1023px){
   :root { --hdr1:68px; }
   .site-header .container { width:calc(100% - 2rem); }
