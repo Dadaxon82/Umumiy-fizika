@@ -74,6 +74,12 @@ esc = _h.escape
 V = "24"  # kesh versiyasi
 
 
+# Matn (Inter) va sarlavha (Figtree) shriftlari CSS bilan parallel yuklanadi. Aks holda shrift almashinuvida
+# matn qatorlari qayta bo‘linib, sahifa siljiydi (laboratoriya.html, 1366 px: CLS 0,21 → 0,001).
+FONT_PRELOAD = "".join(f'<link rel="preload" href="vendor/fonts/files/{f}-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+                       for f in ("inter-latin", "inter-latin-ext", "figtree-latin", "figtree-latin-ext"))
+
+
 def head(title, desc, katex=True, extra_css=True, body_cls=""):
     k = ""
     if katex:
@@ -91,6 +97,7 @@ def head(title, desc, katex=True, extra_css=True, body_cls=""):
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 {HEAD_JS}
 <script src="js/alifbo.js?v={V}"></script>
+{FONT_PRELOAD}
 <link rel="stylesheet" href="vendor/fonts/fonts.css?v={V}">
 <link rel="stylesheet" href="css/styles.css?v={V}">
 {f'<link rel="stylesheet" href="css/darslik.css?v={V}">' if extra_css else ''}
