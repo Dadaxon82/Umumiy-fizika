@@ -57,49 +57,7 @@ SIMX = {}
 # SIMX[11] yo‘q: M11 da PhET o‘rniga o‘z 3D modeli — gidrostatika-modellari.html (gen/lec_mol.py dagi sim3d)
 
 # ============================ III. ELEKTR VA MAGNETIZM ============================
-SIMX[12] = dict(
-    title="Virtual laboratoriya: elektrostatik maydon va potensial",
-    text="Nuqtaviy zaryadlar maydonining kuchlanganligi va potensialini o‘lchang, superpozitsiya prinsipini va ekvipotensial chiziqlarning kuch chiziqlariga perpendikulyarligini tekshiring; "
-         "qo‘shimcha simulyatsiyalarda Kulon qonunini va yassi kondensator sig‘imini o‘rganing.",
-    sims=[
-        P("charges-and-fields", "Zaryadlar va maydonlar", "Charges and Fields", desc=
-          "Musbat va manfiy nuqtaviy zaryadlarni joylashtirib, elektr maydon kuchlanganligi vektorlari, potensial taqsimoti va ekvipotensial chiziqlarni kuzating; "
-          "maydon datchigi, potensial o‘lchagich va o‘lchov lentasi bilan miqdoriy o‘lchashlar bajaring."),
-        P("coulombs-law", "Kulon qonuni", "Coulomb's Law", desc=
-          "Ikki zaryad orasidagi o‘zaro ta’sir kuchini zaryadlar kattaligi va ular orasidagi masofaga bog‘liq holda o‘lchang; makroskopik va atom masshtablari."),
-        P("capacitor-lab-basics", "Kondensator laboratoriyasi", "Capacitor Lab: Basics", desc=
-          "Yassi kondensator plastinalarining yuzi va oralig‘ini o‘zgartirib, sig‘im, zaryad, plastinalar orasidagi maydon va to‘plangan energiyani o‘lchang; kondensatorni lampochka orqali zaryadsizlantiring."),
-    ],
-    steps=[
-        "Pastdagi qutidan bitta «+1 nC» zaryadni ishchi maydon markaziga sudrab qo‘ying va o‘ng paneldagi «Elektr maydon» hamda «Setka» belgilarini yoqing. "
-        "Strelkalar maydon kuchlanganligi yo‘nalishini ko‘rsatadi: musbat zaryaddan radial tashqariga. Zaryaddan uzoqlashgan sari strelkalar xiralashadi — maydon susayadi.",
-        "Sariq «Datchik» ni sudrab chiqaring va o‘lchov lentasi yordamida uni zaryaddan bir metr masofaga qo‘ying: datchik taxminan to‘qqiz volt taqsim metr ko‘rsatadi. "
-        "Datchikni ikki metrga uzoqlashtiring: kuchlanganlik to‘rt marta kamayadi. Nuqtaviy zaryad maydoni masofa kvadratiga teskari proporsional.",
-        "Ikkinchi zaryad — «−1 nC» ni birinchisidan ikki metr narida joylashtiring: elektr dipol hosil bo‘ladi va strelkalar musbat zaryaddan manfiy zaryad tomon yo‘naladi. "
-        "Datchikni zaryadlar o‘rtasiga qo‘ying: har bir zaryad bu yerda to‘qqiz volt taqsim metr maydon hosil qiladi, ular bir tomonga yo‘nalgani uchun qo‘shiladi — taxminan o‘n sakkiz. Bu superpozitsiya prinsipi.",
-        "«Kuchlanish» belgisini yoqing: rang potensialni ko‘rsatadi — musbat zaryad atrofida qizil, manfiy zaryad atrofida ko‘k. "
-        "Potensial o‘lchagichni zaryadlar o‘rtasiga qo‘ying: potensial nolga teng, chunki ikki zaryadning bu nuqtadagi potensiallari teng va qarama-qarshi ishorali.",
-        "Potensial o‘lchagichdagi qalam tugmasini bosing: shu nuqtadan o‘tuvchi ekvipotensial chiziq chiziladi. Bir necha nuqtada takrorlang: "
-        "ekvipotensial chiziqlar maydon strelkalariga hamma joyda perpendikulyar, zaryadlar yaqinida esa zichroq joylashadi.",
-        "Potensial o‘lchagichni maydon yo‘nalishi bo‘ylab yarim metrga siljiting va potensial qanchaga kamayganini yozib oling. Uni masofaga bo‘lsangiz, shu joydagi datchik ko‘rsatishiga yaqin son chiqadi: "
-        "maydon kuchlanganligi potensialning masofa bo‘yicha kamayish tezligiga teng.",
-    ],
-    tasks=[
-        r"Bitta \(q=+1\) nC zaryad maydonini 0,5; 1; 1,5; 2 va 3 m masofalarda «Datchik» bilan o‘lchang. \(E(1/r^2)\) grafigini chizing va uning qiyaligidan Kulon doimiysi \(k=1/(4\pi\varepsilon_0)\approx9\cdot10^9\) N·m²/Kl² ni toping.",
-        r"\(+1\) nC va \(+4\) nC zaryadlar orasidagi masofa \(d\). Ularni tutashtiruvchi to‘g‘ri chiziqda maydon nolga teng bo‘lgan nuqtani hisoblang va datchik bilan toping (javob: kichik zaryaddan \(d/3\) masofada).",
-        r"Dipol (\(\pm1\) nC, oraliq 2 m) uchun bir nechta ekvipotensial chiziq chizing va ularning maydon strelkalariga perpendikulyarligini ko‘rsating. Zaryadni ekvipotensial chiziq bo‘ylab ko‘chirishda nima uchun ish bajarilmaydi?",
-        r"Nuqtaviy zaryad potensialini \(\varphi=kq/r\) bo‘yicha 1, 2 va 3 m da hisoblang va potensial o‘lchagich ko‘rsatishi bilan solishtiring. Bir xil potensiallar farqi bilan chizilgan ekvipotensial chiziqlar zaryadga yaqinlashgan sari nima uchun zichlashadi?",
-        r"«Kulon qonuni» simulyatsiyasida zaryadlarni o‘zgarmas qoldirib, masofani ikki va uch marta oshiring; \(F\propto1/r^2\) ekanini tekshiring. Zaryadlardan biri ikki marta oshirilsa yoki ishorasi almashtirilsa, kuch qanday o‘zgaradi?",
-        r"«Kondensator laboratoriyasi» da plastinalar yuzi \(S\) va oralig‘i \(d\) ni o‘zgartirib sig‘imni o‘lchang va \(C=\varepsilon_0S/d\) bilan solishtiring. Zaryadlangan kondensator manbadan uzilgach \(d\) ikki marta oshirilsa, kuchlanish va energiya \(W=q^2/(2C)\) qanday o‘zgaradi?",
-    ],
-    links=[
-        V("elpole_coulomb", "Kulon qonuni", "Ikki nuqtaviy zaryadning o‘zaro ta’sir kuchi."),
-        V("elpole_pole", "Zaryadlar va maydonlar", "Zaryadlar sistemasining kuch chiziqlari."),
-        V("elpole_vodicizolant", "O‘tkazgich va dielektrik", "Elektr maydonda o‘tkazgich va izolyatorning o‘zini tutishi."),
-        V("elpole_kondenzatory", "Kondensatorlar", "Kondensator zaryadi, kuchlanishi va sig‘imi."),
-        V("elpole_vandegraaff", "Van de Graaf generatori", "Elektrostatik generatorda zaryadning to‘planishi."),
-    ],
-)
+# SIMX[12] yo‘q: M12 da PhET o‘rniga o‘z 3D modeli — elektrostatika-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[13] = dict(
     title="Virtual laboratoriya: o‘zgarmas tok zanjirlari",
