@@ -48,47 +48,7 @@ SIMX = {}
 # SIMX[7] yo‘q: M7 da PhET o‘rniga o‘z 3D modeli — tebranish-modellari.html (gen/lec_mex.py dagi sim3d)
 
 # ============================ II. MOLEKULYAR FIZIKA VA TERMODINAMIKA ============================
-SIMX[8] = dict(
-    title="Virtual laboratoriya: molekulalar harakati va Maksvell taqsimoti",
-    text="Idishdagi gaz zarralarining tezliklar va kinetik energiyalar taqsimotini gistogrammalarda kuzating, uning temperatura va zarra massasiga bog‘liqligini o‘lchang; "
-         "qo‘shimcha simulyatsiyalarda diffuziya va moddaning agregat holatlarini molekulyar darajada o‘rganing.",
-    sims=[
-        P("gas-properties", "Gaz molekulalarining energiyasi", "Gas Properties", q="initialScreen=3", desc=
-          "«Energiya» ekranida idishdagi og‘ir va yengil zarralarning tezliklar va kinetik energiyalar gistogrammalari, o‘rtacha tezlik, temperatura va bosim ko‘rsatiladi; "
-          "gazni isitish, sovutish va zarralararo to‘qnashuvlarni o‘chirish mumkin."),
-        P("diffusion", "Diffuziya", "Diffusion", desc=
-          "To‘siq bilan ajratilgan ikki gazning aralashishi: zarralar massasi, o‘lchami va temperaturasini o‘zgartirib, diffuziya tezligini solishtiring."),
-        P("states-of-matter", "Moddaning agregat holatlari", "States of Matter", desc=
-          "Atom va molekulalarning qattiq, suyuq va gaz holatlaridagi harakati, fazaviy o‘tishlar va molekulalararo o‘zaro ta’sir potensiali."),
-    ],
-    steps=[
-        "«Energiya» ekranida o‘ng paneldagi «Zarralar» bo‘limida «Og‘ir» qatoridagi strelkalar yoki pastdagi nasos dastagi bilan idishga taxminan yuz ellikta og‘ir zarra kiriting. "
-        "Zarralar betartib harakatlanadi, bir-biri va devorlar bilan to‘qnashadi.",
-        "Chapdagi «Tezlik» gistogrammasini kuzating: zarralarning tezliklari turlicha. Taqsimot avval ortadi, eng ehtimolli tezlikdan so‘ng asta kamayadi — bu Maksvell taqsimoti. "
-        "«O‘rtacha tezlik» panelida o‘rtacha tezlik ko‘rsatiladi.",
-        "Pastdagi chelak dastagini yuqoriga surib, gazni isiting: temperatura ortadi, gistogramma o‘ngga siljiydi va yoyiladi. O‘rtacha tezlik absolyut temperaturaning kvadrat ildiziga proporsional ortadi.",
-        "Gazni sovuting va «Kinetik energiya» gistogrammasini oching: molekulalarning o‘rtacha kinetik energiyasi faqat temperaturaga bog‘liq va uch ikkinchi k T ga teng.",
-        "Idishga xuddi shuncha yengil zarra qo‘shing va gistogrammada ikkala turni alohida ko‘rsating. Bir xil temperaturada yengil zarralar tezroq harakatlanadi, "
-        "lekin ikkala turning o‘rtacha kinetik energiyasi bir xil.",
-        "Chelak yonidagi kichik oq tugma bilan zarralarni olib tashlang, «To‘qnashuvlar» belgisini o‘chiring va zarralarni qayta kiriting. "
-        "Zarralar o‘zaro to‘qnashmasa, ularning tezliklari deyarli bir xil qoladi va gistogramma tor cho‘qqi bo‘ladi: Maksvell taqsimotini molekulalararo to‘qnashuvlar o‘rnatadi.",
-    ],
-    tasks=[
-        r"Temperaturani taxminan 200, 300, 400 va 600 K ga keltirib, o‘rtacha tezlikni yozib oling. \(\langle v\rangle^2(T)\) grafigi to‘g‘ri chiziq ekanini tekshiring va \(\langle v\rangle=\sqrt{8kT/(\pi m)}\) dan zarra massasini toping.",
-        r"Og‘ir va yengil zarralar aralashmasida bir xil temperaturada o‘rtacha tezliklar nisbatini o‘lchang va \(\sqrt{m_1/m_2}\) bilan solishtiring (simulyatsiyada og‘ir zarra 28 a.m.b., yengili 4 a.m.b.).",
-        r"Tezliklar gistogrammasidan eng ehtimolli tezlikni toping va \(v_{eh}=\sqrt{2kT/m}\) bilan solishtiring. \(v_{eh}\), \(\langle v\rangle\) va \(v_{kv}=\sqrt{3kT/m}\) nisbatlarini hisoblang.",
-        r"Idishdagi zarralar soni \(N\) va o‘rtacha kinetik energiyadan foydalanib, gazning ichki energiyasini \(U=\tfrac32NkT\) bo‘yicha hisoblang; temperatura ikki marta ortganda \(U\) necha marta ortadi?",
-        r"«Diffuziya» simulyatsiyasida turli massali gazlarni ajratib turgan to‘siqni olib tashlang: qaysi gaz tezroq tarqaladi? Temperatura ortganda diffuziya tezligi qanday o‘zgaradi? Natijani molekulalar tezligi bilan tushuntiring.",
-        r"«Moddaning agregat holatlari» simulyatsiyasida qattiq, suyuq va gaz holatlarida molekulalar harakatini solishtiring; molekulalararo potensial grafigida muvozanat masofasi va bog‘lanish energiyasini ko‘rsating.",
-    ],
-    links=[
-        V("mf_brownuv_pohyb", "Broun harakati", "Katta zarraning suyuqlik molekulalari zarbalari ostidagi tartibsiz harakati."),
-        V("mf_rozdeleni_rychlosti", "Maksvell taqsimoti", "Gaz molekulalarining tezliklar bo‘yicha taqsimoti va uning temperaturaga bog‘liqligi."),
-        V("mf_difuze", "Diffuziya", "Ikki gazning molekulalar harakati tufayli aralashishi."),
-        V("mf_atomy", "Atomlarning o‘zaro ta’siri", "Masofaga bog‘liq tortishish va itarish kuchlari."),
-        V("mf_teplotni_stupnice", "Temperatura shkalalari", "Selsiy, Kelvin va Farengeyt shkalalari orasidagi bog‘lanish."),
-    ],
-)
+# SIMX[8] yo‘q: M8 da PhET o‘rniga o‘z 3D modeli — molekula-modellari.html (gen/lec_mol.py dagi sim3d)
 
 SIMX[9] = dict(
     title="Virtual laboratoriya: ideal gaz qonunlari va izojarayonlar",
