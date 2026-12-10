@@ -50,45 +50,7 @@ SIMX = {}
 # ============================ II. MOLEKULYAR FIZIKA VA TERMODINAMIKA ============================
 # SIMX[8] yo‘q: M8 da PhET o‘rniga o‘z 3D modeli — molekula-modellari.html (gen/lec_mol.py dagi sim3d)
 
-SIMX[9] = dict(
-    title="Virtual laboratoriya: ideal gaz qonunlari va izojarayonlar",
-    text="Idishdagi gazning bosimi, hajmi, temperaturasi va zarralar sonini o‘zgartirib, Boyl–Mariott, Gey-Lyussak va Sharl qonunlarini hamda Mendeleyev–Klapeyron tenglamasini tajribada tekshiring.",
-    sims=[
-        P("gas-properties", "Ideal gaz", "Gas Properties", q="initialScreen=1", desc=
-          "«Ideal gaz» ekranida idishga og‘ir va yengil zarralar kiritiladi; termometr, manometr, idish kengligi o‘lchagichi va devor bilan to‘qnashuvlar hisoblagichi mavjud. "
-          "«Doimiy ushlab turing» bo‘limi hajm, temperatura yoki bosimni o‘zgarmas saqlaydi."),
-        P("gases-intro", "Gazlar: kirish", "Gases Intro", desc=
-          "Gaz qonunlarini soddalashtirilgan ko‘rinishda o‘rganish uchun: hajm, temperatura, bosim va zarralar soni orasidagi bog‘lanishlar."),
-    ],
-    steps=[
-        "«Ideal gaz» ekranida pastdagi nasos dastagini ikki-uch marta bosib, idishga og‘ir zarralar kiriting. Termometr temperaturani kelvinda, manometr bosimni atmosferada ko‘rsatadi. "
-        "O‘ng paneldagi «Kenglik» ni yoqing: idish hajmi uning kengligiga proporsional.",
-        "«Doimiy ushlab turing» bo‘limida «Temperatura (T)» ni tanlang. Chap devor dastagini o‘ngga surib, hajmni ikki marta kamaytiring: bosim ikki marta ortadi. "
-        "O‘zgarmas temperaturada bosim va hajm ko‘paytmasi o‘zgarmaydi — bu Boyl–Mariott qonuni.",
-        "Endi «Hajm (V)» ni tanlang va chelak dastagi bilan gazni isiting: hajm o‘zgarmaydi, bosim esa absolyut temperaturaga proporsional ortadi — bu Sharl qonuni.",
-        "Bosimni o‘zgarmas saqlash uchun hajm o‘zgaradigan rejimni — «Bosim» va yonida V belgisi bor bandni tanlang va gazni isiting: devor o‘zi siljiydi, hajm absolyut temperaturaga proporsional ortadi. Bu Gey-Lyussak qonuni.",
-        "«Hech biri» ni tanlang, hajm va temperaturani o‘zgartirmasdan nasos bilan zarralar sonini ikki marta oshiring: bosim ham ikki marta ortadi. "
-        "Demak, bosim zarralar konsentratsiyasi va temperaturaga proporsional: p teng n k T.",
-        "«Hisoblagich» ni yoqing va uni ishga tushiring: u ma’lum vaqt ichida devorga urilgan zarralarni sanaydi. Gaz bosimi aynan shu zarbalar natijasi: "
-        "temperatura ortganda zarbalar soni ham, har bir zarbaning kuchi ham ortadi.",
-    ],
-    tasks=[
-        r"Izotermik jarayon: \(T\) ni o‘zgarmas saqlab, idish kengligini besh xil qiymatga o‘zgartiring va bosimni yozib oling. \(pV=\mathrm{const}\) ekanini va \(p(1/V)\) grafigi to‘g‘ri chiziq ekanini tekshiring.",
-        r"Izoxorik jarayon: \(V\) ni o‘zgarmas saqlab, temperaturani 150–600 K oralig‘ida o‘zgartiring. \(p(T)\) grafigini chizing va uni \(p=0\) gacha davom ettirib, absolyut nol temperaturani baholang.",
-        r"Izobarik jarayon: bosim o‘zgarmas rejimda \(V(T)\) bog‘lanishni o‘lchang va \(V/T=\mathrm{const}\) ni tekshiring. Bu jarayonda gaz bajargan ishni \(A=p\Delta V\) orqali ifodalang.",
-        r"Bir xil \(V\), \(T\) va zarralar sonida avval faqat og‘ir, so‘ng faqat yengil zarralardan iborat gaz bosimini solishtiring. Bosim nima uchun zarra massasiga bog‘liq emas? Javobni \(p=nkT\) bilan asoslang.",
-        r"Dalton qonuni: og‘ir zarralar bosimi \(p_1\) va yengil zarralar bosimi \(p_2\) ni alohida o‘lchang, so‘ng ularni bitta idishda aralashtiring. Aralashma bosimi \(p=p_1+p_2\) ekanini tekshiring.",
-        r"Vaščák «Nisbiy namlik» va «Shudring nuqtasi» animatsiyalari yordamida havo temperaturasi pasayganda nisbiy namlik qanday o‘zgarishini va shudring nuqtasi qanday aniqlanishini tushuntiring; \(\varphi=p/p_{t}\cdot100\%\).",
-    ],
-    links=[
-        V("mf_izotermicky_dej", "Izotermik jarayon", "O‘zgarmas temperaturada bosim va hajm bog‘lanishi (p–V diagramma)."),
-        V("mf_izobaricky_dej", "Izobarik jarayon", "O‘zgarmas bosimda hajmning temperaturaga bog‘liqligi."),
-        V("mf_izochoricky_dej", "Izoxorik jarayon", "O‘zgarmas hajmda bosimning temperaturaga bog‘liqligi."),
-        V("mf_avogadro", "Avogadro qonuni", "Bir xil sharoitda teng hajmdagi gazlarda molekulalar soni teng."),
-        V("mf_rel_vlhkost", "Nisbiy namlik", "Havodagi suv bug‘i bosimining to‘yingan bug‘ bosimiga nisbati."),
-        V("mf_rosny_bod", "Shudring nuqtasi", "Havo sovutilganda bug‘ning to‘yinish holatiga kelish temperaturasi."),
-    ],
-)
+# SIMX[9] yo‘q: M9 da PhET o‘rniga o‘z 3D modeli — gaz-qonunlari-modellari.html (gen/lec_mol.py dagi sim3d)
 
 SIMX[10] = dict(
     title="Virtual laboratoriya: termodinamikaning birinchi qonuni",
