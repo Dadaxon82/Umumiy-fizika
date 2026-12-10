@@ -1155,7 +1155,7 @@ defStation({id:'kollektiv',num:'07',name:'Kollektiv model',view:{pos:V3(0,1.5,21
   const k=s.beta>.04?'p':s.beta<-.04?'o':'s';Object.entries(s.labs).forEach(([kk,l])=>{const tg=kk===k?1:0;l.material.opacity+=(tg-l.material.opacity)*(1-Math.exp(-dt*5));});
   if(s._ui>0)s._ui-=dt;else{s._ui=.15;s.readout();}},
  readout(){const s=this;if(!$('#bV'))return;const A=166,Z=68,R0=1.2*Math.cbrt(A);const Q=3*Z*R0*R0*s.beta/Math.sqrt(5*Math.PI)/100;$('#bV').textContent=(s.beta>=0?'+':'')+fmt(s.beta,2);$('#shV').textContent=s.beta>.04?'Prolat':s.beta<-.04?'Oblat':'Sferik';$('#qV').textContent=(Q>=0?'+':'')+fmt(Q,1)+' b';$('#axV').textContent=fmt(1+.6308*s.beta*.95,2)+' : 1';},
- band(){const cv=$('#band');if(!cv)return;const{g,w,h}=setupCanvas(cv,200);const th=[0,80.6,268.7,564.2,967.2],ex=[0,80.6,264.9,545.4,911.2],I=[0,2,4,6,8];const y=E=>h-18-E/1000*(h-40);
+ band(){const cv=$('#band');if(!cv)return;const{g,w,h}=setupCanvas(cv,200);const th=[0,80.6,268.7,564.2,967.2],ex=[0,80.6,265.0,545.4,911.2],I=[0,2,4,6,8];const y=E=>h-18-E/1000*(h-40);
   g.font='11px Inter';g.fillStyle='#8fa0c4';g.fillText('nazariya (rotator)',18,14);g.fillText('tajriba ¹⁶⁶Er',w-110,14);
   I.forEach((ii,k)=>{g.strokeStyle='#c9b3ff';g.lineWidth=2;g.beginPath();g.moveTo(14,y(th[k]));g.lineTo(w/2-30,y(th[k]));g.stroke();g.strokeStyle='#f5c45e';g.beginPath();g.moveTo(w/2+30,y(ex[k]));g.lineTo(w-14,y(ex[k]));g.stroke();
    g.fillStyle='#fff';g.fillText(ii+'⁺',w/2-12,(y(th[k])+y(ex[k]))/2+4);g.fillStyle='#c9b3ff';g.fillText(Math.round(th[k])+' keV',16,y(th[k])-4);g.fillStyle='#f5c45e';g.fillText(ex[k]+' keV',w-74,y(ex[k])-4);});},
