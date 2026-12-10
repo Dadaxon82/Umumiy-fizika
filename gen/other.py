@@ -213,7 +213,7 @@ GLOSS = [
 # Dasturiy vositalar: (bo'lim, [(nom, havola, darslikda qo'llanilishi, kirish)])
 TOOLS = [
  ("Virtual laboratoriyalar va simulyatorlar", [
-  ("Darslikdagi interaktiv modellar", "simulyatorlar.html", "36 ta model: ma’ruza va laboratoriya sahifalarida, ovozli namoyish bilan", "bepul, internetsiz ishlaydi"),
+  ("Darslikdagi interaktiv modellar", "simulyatorlar.html", "{nmodel} ta model ({nsim} ta simulyator va {n3d} ta 3D model): ma’ruza va laboratoriya sahifalarida, ovozli namoyish bilan", "bepul, internetsiz ishlaydi"),
   ("PhET Interactive Simulations", "https://phet.colorado.edu", "Har bir ma’ruzaning 5-bo‘limidagi qo‘shimcha virtual laboratoriyalar; «Java» deb belgilanganlari telefonda sekin ishlaydi — ularni kompyuterda oching", "bepul, onlayn"),
   ("oPhysics", "https://ophysics.com", "Mexanika, to‘lqinlar va optika bo‘yicha interaktiv modellar", "bepul, onlayn"),
   ("Falstad Circuit Simulator", "https://www.falstad.com/circuit/", "O‘zgarmas va o‘zgaruvchan tok zanjirlari, RLC rezonansi (M13, M18, L22)", "bepul, onlayn"),
