@@ -1145,15 +1145,22 @@
       if (p.type === 'sel') return `<label class="control">${A(p.l)}<select data-k="${p.k}">${p.opts.map(o => `<option value="${o}"${o === p.v ? ' selected' : ''}>${A(o)}</option>`).join('')}</select></label>`;
       return `<label class="control">${A(p.l)} <output data-o="${p.k}"></output><input type="range" data-k="${p.k}" min="${p.min}" max="${p.max}" step="${p.step}" value="${p.v}"></label>`;
     }).join('');
-    box.innerHTML = `<div class="sim-layout"><div class="card controls"><h3>${A(sim.title)}</h3>${ctrls}<div class="actions"><button class="secondary" type="button" data-reset>${A('Boshlang‘ich qiymatlar')}</button></div><div class="readout" aria-live="${sim.anim ? 'off' : 'polite'}"></div></div><div class="card canvas-card"><div class="toolbar"><span>${A(sim.title)}</span><span class="stat notranslate">${A(sim.stat || 'model · SI')}</span></div><canvas id="${id}" role="img" aria-label="${A(sim.title)}"></canvas></div></div>`;
+    box.innerHTML = `<div class="sim-layout"><div class="card controls"><h3>${A(sim.title)}</h3>${ctrls}<div class="actions"><button class="secondary" type="button" data-reset>${A('Boshlang‘ich qiymatlar')}</button>${sim.anim ? `<button class="secondary" type="button" data-pause>${A('Pauza')}</button>` : ''}</div><div class="readout" aria-live="${sim.anim ? 'off' : 'polite'}"></div></div><div class="card canvas-card"><div class="toolbar"><span>${A(sim.title)}</span><span class="stat notranslate">${A(sim.stat || 'model · SI')}</span></div><canvas id="${id}" role="img" aria-label="${A(sim.title)}"></canvas></div></div>`;
     const cv = box.querySelector('canvas'), ro = box.querySelector('.readout');
     const read = () => { const P = {}; box.querySelectorAll('[data-k]').forEach(el => { const p = sim.params.find(x => x.k === el.dataset.k); P[p.k] = p.type === 'sel' ? el.value : (p.log ? 10 ** +el.value : +el.value); const o = box.querySelector(`[data-o="${p.k}"]`); if (o) o.textContent = p.log ? sci(10 ** +el.value, 1) : String(+el.value).replace('.', ','); }); return P; };
     const render = (dt) => { const r = sim.draw(cv, read(), dt || 0); const h = Object.entries(r || {}).map(([k, v]) => `<span>${A(k)}</span><b>${A(v)}</b>`).join(''); if (h !== ro._h) { ro._h = h; ro.innerHTML = h; } };
-    box.addEventListener('input', () => { if (!sim.anim) render(); }); box.addEventListener('change', () => { if (!sim.anim) render(); });
-    box.querySelector('[data-reset]').addEventListener('click', () => { box.querySelectorAll('[data-k]').forEach(el => { const p = sim.params.find(x => x.k === el.dataset.k); el.value = p.v; }); if (!sim.anim) render(); });
-    window.addEventListener('resize', () => { if (!sim.anim) render(); });
+    let run = true;   // animatsiya ketyaptimi (to'xtatilgan modelda parametr o'zgarsa kadr qayta chiziladi)
+    box.addEventListener('input', () => { if (!sim.anim || !run) render(); }); box.addEventListener('change', () => { if (!sim.anim || !run) render(); });
+    box.querySelector('[data-reset]').addEventListener('click', () => { box.querySelectorAll('[data-k]').forEach(el => { const p = sim.params.find(x => x.k === el.dataset.k); el.value = p.v; }); if (!sim.anim || !run) render(); });
+    window.addEventListener('resize', () => { if (!sim.anim || !run) render(); });
     render();
-    if (sim.anim) { let last = performance.now(), vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(box); const loop = now => { if (vis) render(Math.min((now - last) / 1000, .1)); last = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+    if (sim.anim) {
+      // WCAG 2.2.2: o'zi boshlanadigan harakatni to'xtatish imkoniyati; «Harakatni kamaytirish» yoqilgan bo'lsa model to'xtatilgan holda ochiladi
+      const pb = box.querySelector('[data-pause]'), setRun = v => { run = v; pb.textContent = A(v ? 'Pauza' : 'Davom ettirish'); };
+      setRun(!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches));
+      pb.addEventListener('click', () => setRun(!run));
+      let last = performance.now(), vis = true; new IntersectionObserver(e => { vis = e[0].isIntersecting; }).observe(box); const loop = now => { if (vis && run) render(Math.min((now - last) / 1000, .1)); last = now; requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    }
   }
   window.YAF_SIMS = S;
   const init = () => document.querySelectorAll('.sim-box[data-sim]').forEach(build);
