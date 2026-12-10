@@ -6,6 +6,12 @@ Muallif: **Meliqo‘ziyev D.J.** Sayt: https://dadaxon82.github.io/Umumiy-fizika
 
 Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi.
 
+## Texnik topshiriq va audit hujjatlari
+
+- [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) — loyihaning asosiy texnik topshirig‘i (MASTER PROMPT, 2026-12-11).
+- [CLAUDE.md](CLAUDE.md) — repozitoriy bilan ishlashning doimiy qoidalari.
+- [docs/audit/AUDIT_PROGRESS.md](docs/audit/AUDIT_PROGRESS.md) — kompleks audit jurnali: bosqichlar, bajarilgan ishlar, keyingi vazifalar.
+
 ## Tarkibi
 
 | Bo‘lim | Fayllar |
