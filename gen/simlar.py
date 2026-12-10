@@ -61,46 +61,7 @@ SIMX = {}
 
 # SIMX[13] yo‘q: M13 da PhET o‘rniga o‘z 3D modeli — zanjir-modellari.html (gen/lec_el.py dagi sim3d)
 
-SIMX[14] = dict(
-    title="Virtual laboratoriya: gaz razryadi va atomlarning uyg‘onishi",
-    text="Qizdirilgan katoddan chiqqan elektronlar elektr maydonda tezlashib, gaz atomlari bilan to‘qnashadi. Atomlarning uyg‘onishi va nurlanishini, gaz razryadi lampalarining chiziqli spektri "
-         "hamda turli gazlarning rangi qanday paydo bo‘lishini kuzating.",
-    sims=[
-        J("discharge-lamps", "discharge-lamps", "Gaz razryadi lampalari", "Neon Lights &amp; Other Discharge Lamps",
-          "Ikki varaq: «One Atom» (bitta atom) va «Multiple Atoms» (ko‘p atomli trubka). Qizdirilgan katoddan chiqqan elektronlar batareya kuchlanishi ta’sirida tezlashadi va vodorod, "
-          "simob, natriy yoki neon atomlarini uyg‘otadi; energiya sathlari diagrammasi va spektrometr chiqarilgan fotonlarni ko‘rsatadi."),
-    ],
-    steps=[
-        "Java simulyatsiyasi birinchi marta yarim daqiqagacha yuklanishi mumkin. «One Atom» varag‘ida trubka ichida bitta vodorod atomi bor. "
-        "Chapdagi qizdirilgan elektroddan elektronlar ajralib chiqadi — bu termoelektron emissiya. Yuqoridagi batareya kuchlanishi ularni o‘ngdagi elektrod tomon tezlatadi.",
-        "«Electron Production» panelida «Single» ni tanlang va «Fire electron» tugmasini bosing. Elektron atom bilan to‘qnashganda o‘ngdagi energiya sathlari diagrammasida "
-        "«Energy at collision» strelkasi uning energiyasini ko‘rsatadi. Bu energiya birinchi va ikkinchi sathlar farqidan katta bo‘lsa, atom uyg‘onadi va asosiy holatga qaytishda foton chiqaradi.",
-        "Batareya ustidagi slayder bilan kuchlanishni kamaytiring, toki to‘qnashuv energiyasi ikkinchi sathga yetmay qolsin. Endi to‘qnashuvlar elastik: atom uyg‘onmaydi va foton chiqmaydi. "
-        "Gaz faqat elektronlar atomni uyg‘otish yoki ionlash uchun yetarli energiya olganda yorug‘lanadi.",
-        "Kuchlanishni eng katta qiymatga oshiring, «Continuous» ni tanlang va «Options» bo‘limida «Spectrometer» belgisini yoqing. "
-        "Spektrometr chiqarilgan fotonlarni to‘lqin uzunligi bo‘yicha sanaydi: tutash emas, bir necha aniq chiziqdan iborat chiziqli spektr hosil bo‘ladi.",
-        "«Atom Type» ro‘yxatidan «Neon», so‘ng «Mercury» ni tanlang va har safar spektrometrdagi «Reset» tugmasi bilan yangi spektr yig‘ing. "
-        "Har bir gazning spektral chiziqlari o‘ziga xos: neon lampalarining qizg‘ish rangi va simob lampalarining ultrabinafsha nurlanishi shu bilan tushuntiriladi.",
-        "«Multiple Atoms» varag‘iga o‘ting: trubkada ko‘plab atomlar bor — bu gaz razryadi lampasining modeli. "
-        "Elektronlar oqimi va kuchlanishni oshirsangiz, bir vaqtda uyg‘ongan atomlar va chiqariladigan fotonlar ko‘payadi, ya’ni lampa yorqinroq nurlanadi.",
-    ],
-    tasks=[
-        r"Termoelektron emissiya to‘yinish tokining zichligi Richardson–Deshman formulasi \(j=AT^2e^{-A_{\text{ch}}/(kT)}\) bilan ifodalanadi. Volfram uchun \(A_{\text{ch}}=4{,}5\) eV bo‘lsa, katod temperaturasi 2000 K dan 2500 K gacha ko‘tarilganda \(j\) necha marta ortadi? (javob: ≈ 290 marta)",
-        r"Vakuum diodda anod toki kichik kuchlanishlarda Boguslavskiy–Lengmyur qonuniga bo‘ysunadi: \(I=BU^{3/2}\). Anod kuchlanishi 4 marta oshirilsa, tok necha marta ortadi? To‘yinish toki nimaga bog‘liq va nima uchun anod kuchlanishiga bog‘liq emas?",
-        r"Vodorod atomining birinchi uyg‘onish energiyasi \(E_2-E_1=10{,}2\) eV. Simulyatsiyada atom elektrodlar orasida turgani uchun elektron to‘qnashuvgacha batareya kuchlanishining faqat bir qismidan o‘tadi. Atomni uyg‘otadigan eng kichik batareya kuchlanishini tajribada toping va natijani tushuntiring.",
-        r"Vodorod uchun spektrometrda ko‘rinadigan chiziqlarning to‘lqin uzunliklarini yozib oling va Balmer formulasi \(1/\lambda=R\left(1/2^2-1/n^2\right)\), \(R=1{,}097\cdot10^7\) m⁻¹ bilan solishtiring: 656, 486 va 434 nm chiziqlar qaysi \(n\) ga mos keladi?",
-        r"Simulyatsiyada elektronlar qizdirilgan katod hisobiga chiqadi, ya’ni razryad tashqi omilga bog‘liq. Mustaqil razryad paydo bo‘lishi uchun qanday jarayonlar (zarbali ionlash, ionlarning katoddan ikkilamchi elektron urib chiqarishi) zarur? Gaz razryadi volt-amper xarakteristikasining sohalarini tushuntiring.",
-        r"Gaz razryadi plazmasida elektronlar konsentratsiyasi \(n=10^{16}\) m⁻³. Plazma chastotasi \(\omega_p=\sqrt{ne^2/(\varepsilon_0m_e)}\) ni hisoblang (javob: \(\approx5{,}6\cdot10^9\) rad/s). Chastotasi \(\omega_p\) dan kichik radioto‘lqinlar plazmadan (masalan, ionosferadan) nima uchun qaytadi?",
-    ],
-    links=[
-        V("elplyn_va_charakteristika", "Gaz razryadining volt-amper xarakteristikasi", "Nomustaqil va mustaqil razryad sohalari."),
-        V("elplyn_vyboj_nesam", "Gaz razryadi", "Ionlovchi omil ta’sirida gazda tok o‘tishi."),
-        V("elplyn_ionizace", "Ionlash: elektroskopning razryadlanishi", "Ionlangan havoda zaryadning oqib ketishi."),
-        V("elplyn_trubice", "Kruks trubkasidagi razryad sohalari", "Siyraklashgan gazdagi razryadning yorug‘ va qorong‘i sohalari."),
-        V("elplyn_osciloskop", "Ossillograf", "Elektron nur trubkasida elektron dastasining og‘dirilishi."),
-        V("elplyn_zarivka", "Lyuminessent lampa", "Simob bug‘idagi razryad va luminoforning nurlanishi."),
-    ],
-)
+# SIMX[14] yo‘q: M14 da PhET o‘rniga o‘z 3D modeli — razryad-modellari.html (gen/lec_el.py dagi sim3d)
 
 SIMX[15] = dict(
     title="Virtual laboratoriya: doimiy magnit va tokning magnit maydoni",
