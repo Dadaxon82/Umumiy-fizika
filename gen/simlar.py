@@ -76,43 +76,7 @@ SIMX = {}
 
 # SIMX[20] yo‘q: M20 da PhET o‘rniga o‘z 3D modeli — difraksiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
-SIMX[21] = dict(
-    title="Virtual laboratoriya: yorug‘lik dispersiyasi va prizma",
-    text="Bir rangli va oq yorug‘likni prizmadan o‘tkazib, sinish burchagining to‘lqin uzunligiga bog‘liqligini — dispersiyani kuzating, prizmada spektr hosil bo‘lishini va eng kichik og‘ish burchagini o‘rganing. "
-         "Tadqiqot topshiriqlarida spektral tahlil, Malyus va Bryuster qonunlarini qo‘llang.",
-    sims=[
-        P("bending-light", "Yorug‘likning sinishi: prizmalar", "Bending Light", q="initialScreen=2", desc=
-          "«Prizmalar» ekranida turli shakldagi shaffof jismlar — prizmalar, yarim doira va linzalar — hamda bir rangli yoki oq yorug‘lik manbai bor. Muhit, jism materiali va to‘lqin uzunligini o‘zgartirib, "
-          "nurlarning sinishi va qaytishini kuzating; burchaklarni transportir bilan o‘lchang."),
-    ],
-    steps=[
-        "«Prizmalar» ekranida lazerning qizil tugmasini bosib, nurni yoqing. Pastdagi qutidan uchburchak prizmani sudrab chiqarib, nur yo‘liga qo‘ying: "
-        "nur prizmaga kirishda va chiqishda ikki marta sinadi va prizma asosi tomon og‘adi.",
-        "Lazer sozlamalarida oq yorug‘lik tugmasini tanlang: prizmadan chiqqan nur kamalak ranglariga ajraladi. Binafsha nur qizildan kuchliroq sinadi, "
-        "chunki shishaning sindirish ko‘rsatkichi to‘lqin uzunligi kamayganda ortadi — bu yorug‘lik dispersiyasi.",
-        "Yana bir rangli nurga qayting va to‘lqin uzunligi slayderini olti yuz ellik nanometrdan to‘rt yuz nanometrgacha suring: prizmadan chiqqan nurning og‘ish burchagi asta-sekin ortadi. "
-        "«Transportir» ni yoqib, burchaklarni o‘lchang.",
-        "Prizmani chetidagi aylantirish dastagi bilan sekin buring va chiqqan nur yo‘nalishini kuzating: og‘ish burchagi avval kamayadi, so‘ng yana ortadi. "
-        "Eng kichik og‘ish holatida nur prizma ichida uning asosiga parallel o‘tadi.",
-        "«Muhit» ni havodan suvga o‘zgartiring: prizma va muhitning sindirish ko‘rsatkichlari yaqinlashgani uchun nur kamroq sinadi va spektr torayadi. Sinish nisbiy sindirish ko‘rsatkichiga bog‘liq.",
-        "«Qaytgan nurlar» belgisini yoqing: har bir chegarada nurning bir qismi qaytadi. Prizmani nur ichkaridan chiqish yog‘iga katta burchak ostida tushadigan qilib burang: "
-        "endi to‘la ichki qaytish yuz beradi va nur bu yoqdan chiqmaydi.",
-    ],
-    tasks=[
-        r"Prizmada qizil (650 nm) va binafsha (400 nm) nurlar uchun og‘ish burchaklarini «Transportir» bilan o‘lchang. Burchaklar farqidan shishaning dispersiyasi haqida xulosa chiqaring.",
-        r"Sindirish burchagi \(A=60^\circ\) bo‘lgan prizmaning eng kichik og‘ish burchagi \(\delta_{\min}=37^\circ\). Sindirish ko‘rsatkichini \(n=\sin\frac{A+\delta_{\min}}{2}\big/\sin\frac{A}{2}\) bo‘yicha hisoblang (javob: ≈ 1,50).",
-        r"Koshi formulasi \(n(\lambda)=a+b/\lambda^2\) da shisha uchun \(a=1{,}50\), \(b=4\cdot10^{3}\) nm². 400 va 700 nm uchun \(n\) ni hisoblang (javob: 1,525 va 1,508). Normal dispersiyada nima uchun binafsha nur kuchliroq sinadi?",
-        r"Vodorod, natriy va simobning chiziqli spektrlari nima uchun har xil? Vaščák «Spektroskop» animatsiyasida spektroskop tuzilishini o‘rganing va noma’lum gazni spektri bo‘yicha qanday aniqlash mumkinligini tushuntiring.",
-        r"Malyus qonuni: ikki polaroid o‘qlari orasidagi burchak 60°. Ikkinchi polaroiddan o‘tgan yorug‘lik intensivligi birinchisidan chiqqan intensivlikning qanday qismini tashkil qiladi? \(I=I_0\cos^2\varphi\) (javob: 25 %).",
-        r"Bryuster qonuni \(\tan\alpha_B=n\): shisha (\(n=1{,}5\)) sirtidan qaytgan yorug‘lik to‘liq qutblangan bo‘lishi uchun tushish burchagi qanday bo‘lishi kerak? (javob: ≈ 56,3°). Bu holatda qaytgan va singan nurlar orasidagi burchak nimaga teng?",
-    ],
-    links=[
-        V("opt_hranol", "Prizma", "Prizmada yorug‘likning sinishi va og‘ish burchagi."),
-        V("atom_spektroskop", "Spektroskop", "Spektral tahlil: gazlarning chiziqli spektrlari."),
-        V("opt_polarizace", "Yorug‘likning qutblanishi", "Tabiiy va qutblangan yorug‘lik, qutblanish tekisligi."),
-        V("opt_polarizacefiltr", "Qutblantiruvchi filtr", "Polaroidlardan o‘tgan yorug‘likning ularning burilish burchagiga bog‘liqligi."),
-    ],
-)
+# SIMX[21] yo‘q: M21 da PhET o‘rniga o‘z 3D modeli — dispersiya-modellari.html (gen/lec_opt.py dagi sim3d)
 
 SIMX[22] = dict(
     title="Virtual laboratoriya: linzalar va ko‘zgularda tasvir yasash",
