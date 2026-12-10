@@ -1113,7 +1113,7 @@
       s0.life.forEach((x, i) => dot(c, 14 + (i % cols) * cs + cs / 2, 14 + Math.floor(i / cols) * cs + cs / 2, cs * .36, x > s0.t ? '#fbbf24' : '#334155'));
       const ts = lin(0, 5, 200);
       plot(c, [w * .45, 0, w * .55, h], { xr: [0, 5], yr: [0, 1.05], xl: 't / T½', yl: 'N / N₀', series: [{ pts: ts.map(t => [t, 2 ** -t]), c: C.cyan, w: 2.5 }], marks: [{ x: s0.t, y: n / P.N0, c: C.amber }], vl: [{ x: 1, l: 'T½', c: '#64748b' }] });
-      const N1 = 1e-6 / (M * 1e-3) * NA;
+      const N1 = 1e-6 / M * NA; // 1 mkg = 10⁻⁶ g, M — g/mol
       return { 'Yemirilish doimiysi λ = ln2/T½, 1/s': sci(lam, 3), 'O‘rtacha yashash vaqti τ = 1/λ, T½ birligida': fx(1 / Math.LN2, 3), 'Hozirgi vaqt t / T½': fx(s0.t, 2), 'Qolgan yadrolar: nazariya / model': `${Math.round(P.N0 * 2 ** -s0.t)} / ${n}`, '1 mkg izotop aktivligi A = λN, Bq': sci(lam * N1, 2) };
     }
   };
