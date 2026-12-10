@@ -43,44 +43,7 @@ SIMX = {}
 
 # SIMX[5] yo‘q: M5 da PhET o‘rniga o‘z 3D modeli — saqlanish-modellari.html (gen/lec_mex.py dagi sim3d)
 
-SIMX[6] = dict(
-    title="Virtual laboratoriya: kuch momenti, inersiya momenti va impuls momenti",
-    text="Aylanuvchi platformaga kuch qo‘yib, kuch momenti, inersiya momenti va burchak tezlanish orasidagi bog‘lanishni grafiklar bilan o‘rganing; "
-         "ikkinchi simulyatsiyada richag muvozanati shartini — momentlar qoidasini tekshiring.",
-    sims=[
-        J("rotation", "torque", "Kuch momenti", "Torque",
-          "To‘rt varaq: «Intro», «Torque», «Moment of Inertia», «Angular Momentum». Platformaga qo‘yilgan kuch, kuch yelkasi, kuch momenti, "
-          "inersiya momenti, burchak tezlanish va impuls momentining vaqtga bog‘liq grafiklari ko‘rsatiladi; platforma radiusi va massasini o‘zgartirish mumkin."),
-        P("balancing-act", "Richag muvozanati", "Balancing Act", desc=
-          "Taxtaning ikki tomoniga turli massali g‘isht va jismlarni qo‘yib, muvozanat shartini o‘rganing; noma’lum massalarni momentlar qoidasi bilan aniqlang."),
-    ],
-    steps=[
-        "Java simulyatsiyasi birinchi marta yarim daqiqagacha yuklanishi mumkin. Yuklangach, yuqoridagi «Torque» varag‘ini oching: chapda aylana platforma, o‘ngda kuch, kuch yelkasi va kuch momentining grafiklari.",
-        "«Applied Force» maydoniga bir yozing va yonidagi «Go!» tugmasini bosing. Kuch yelkasi to‘rt metr, demak kuch momenti to‘rt nyuton metr: platforma tekis tezlanuvchan aylana boshlaydi, burchak tezlik grafigi to‘g‘ri chiziq bo‘ladi.",
-        "«Reset All» tugmasi bilan qayta boshlab, «Radius of Force» ni ikki metrga kamaytiring va xuddi shu kuchni qo‘ying: kuch momenti va burchak tezlanish ikki marta kamayadi. Kuch momenti kuch va uning yelkasi ko‘paytmasiga teng.",
-        "«Moment of Inertia» varag‘iga o‘ting. «Outer Radius» ni to‘rt metrdan ikki metrga kamaytiring: bir xil kuch momentida burchak tezlanish to‘rt marta ortadi, "
-        "chunki diskning inersiya momenti radius kvadratiga proporsional.",
-        "«Platform Mass» ni oshiring: inersiya momenti massaga proporsional ortadi, burchak tezlanish esa kamayadi. "
-        "Bu aylanma harakat dinamikasining asosiy tenglamasi: kuch momenti inersiya momenti va burchak tezlanish ko‘paytmasiga teng.",
-        "«Angular Momentum» varag‘ida burchak tezlik va impuls momenti grafiklarini kuzating: impuls momenti inersiya momenti va burchak tezlik ko‘paytmasiga teng. "
-        "Tashqi kuch momenti ta’sir qilmasa, u o‘zgarmaydi: inersiya momenti kamaysa, burchak tezlik ortadi.",
-    ],
-    tasks=[
-        r"«Torque» varag‘ida \(F=1\) N, \(r=4\) m da burchak tezlanishni grafikdan o‘lchang (gradus/s² ni rad/s² ga o‘tkazing) va \(\varepsilon=Fr/I\) bilan solishtiring; platformaning inersiya momentini «Moment of Inertia» varag‘idan oling.",
-        r"Bir xil \(F\) da kuch yelkasini 1, 2, 3, 4 m qilib, \(\varepsilon(r)\) bog‘lanishni chizing. Grafik to‘g‘ri chiziqmi? Uning qiyaligi nimaga teng?",
-        r"«Moment of Inertia» varag‘ida ichki radiusni noldan oshirib (halqa), \(I=\tfrac12m(R^2+r^2)\) formulasini tekshiring. Bir xil massa va tashqi radiusda halqaning inersiya momenti yaxlit diskdan nima uchun katta?",
-        r"«Force of Brake» bilan aylanayotgan platformani to‘xtating: to‘xtash vaqti va burilish burchagini o‘lchab, tormozlovchi momentni toping. Tormozlashda bajarilgan ish \(A=I\omega^2/2\) ekanini tekshiring.",
-        r"«Richag muvozanati» simulyatsiyasida turli massali jismlarni tayanch nuqtasidan turli masofaga qo‘yib, muvozanat shartini \(m_1l_1=m_2l_2\) bilan tekshiring; noma’lum massali jismlarning massasini shu qoida bilan aniqlang.",
-        r"Vaščák «Inersiya momenti» animatsiyasida qiya tekislikdan dumalayotgan yaxlit shar, silindr va halqa poygasini kuzating. G‘olibni \(a=g\sin\alpha/(1+I/(mR^2))\) formulasi bilan tushuntiring.",
-    ],
-    links=[
-        V("mech_moment", "Inersiya momenti: dumalash poygasi", "Qiya tekislikdan dumalayotgan turli jismlarning tezlanishi."),
-        V("mech_maxwell", "Maksvell mayatnigi", "Ilgarilanma va aylanma harakat energiyalarining o‘zaro aylanishi."),
-        V("mech_paka", "Richag", "Kuch momenti va richagning muvozanat sharti."),
-        V("mech_teziste", "Massa markazi", "Jism massa markazini tajribada aniqlash."),
-        V("mech_watt", "Markazdan qochma regulyator", "Aylanish tezligiga bog‘liq holda sharlarning ko‘tarilishi."),
-    ],
-)
+# SIMX[6] yo‘q: M6 da PhET o‘rniga o‘z 3D modeli — aylanma-modellari.html (gen/lec_mex.py dagi sim3d)
 
 SIMX[7] = dict(
     title="Virtual laboratoriya: mayatniklar, tebranish energiyasi va to‘lqinlar",
