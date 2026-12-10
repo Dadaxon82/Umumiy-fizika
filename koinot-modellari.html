@@ -25,8 +25,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%);z-index:1}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .55s ease}
 .glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
-.ui{transition:opacity .8s ease,transform .8s ease}
-body.intro .ui{opacity:0;pointer-events:none}
+.ui{transition:opacity .8s ease,transform .8s ease,visibility 0s linear 0s}
+/* intro paytida panel ko‘rinmaydi: visibility klaviatura fokusini ham o‘tkazmaydi (WCAG 2.4.7, 2.4.11) */body.intro .ui{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .8s ease,transform .8s ease,visibility 0s linear .8s}
 
 /* o'ng panel */
 #side{position:fixed;top:10px;bottom:10px;right:10px;width:min(380px,40%);z-index:15;display:flex;flex-direction:column;overflow:hidden}
