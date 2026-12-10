@@ -122,6 +122,19 @@ SIM3D_TXT = ("Atom yadrosi bo‘yicha 11 sahnali interaktiv 3D sayohat: har bir 
 JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Book", "name": "Umumiy fizika: interaktiv ovozli elektron darslik", "bookFormat": "https://schema.org/EBook", "inLanguage": "uz", "author": {"@type": "Person", "name": "Meliqo‘ziyev D.J."}, "publisher": {"@type": "CollegeOrUniversity", "name": "Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi"}, "datePublished": "2026", "educationalLevel": "Bakalavriat", "learningResourceType": "Elektron darslik", "about": "Umumiy fizika (UMF11210)", "isAccessibleForFree": true, "license": "https://creativecommons.org/licenses/by-nc-sa/4.0/", "url": "https://dadaxon82.github.io/Umumiy-fizika/", "accessMode": ["textual", "visual", "auditory"], "accessibilityFeature": ["alternativeText", "MathML", "structuralNavigation", "tableOfContents", "readingOrder"], "accessibilityHazard": ["motionSimulation", "noFlashingHazard"], "accessibilitySummary": "Matn, formulalar (MathML) va ovozli o‘qish; interaktiv va 3D modellar uchun ovozli namoyish va klaviatura boshqaruvi."}</script>\n'
 
 
+def sim3d_apps():
+    """Darslikdagi 3D model sahifalari: ma'ruzalardagi sim3d bloklarining `app` fayllari (standart — yadro-modellari.html, sim3d_one dagi kabi)."""
+    apps = set()
+    for L in LECT:
+        c = L.get("sim3d")
+        for b in (c if isinstance(c, list) else [c] if c else []):
+            apps.add(b.get("app", "yadro-modellari.html"))
+    return apps
+
+
+N3D = len(sim3d_apps())  # bosh sahifa, simulyatorlar va vositalar sahifalaridagi modellar soni uchun
+
+
 def sim3d_block(L):
     """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M24 — fotometriya-modellari.html, M25 — rezerford-modellari.html, M26 — yemirilish-modellari.html, M27 — bolinish-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari, yadro modellari va bo'linish modeli)."""
@@ -341,14 +354,14 @@ def index_page():
         for s in sims_of(L): allsims.setdefault(s, f"lecture{L['n']}.html")
     for b in LABS:
         for s in sims_of(b): allsims.setdefault(s, f"lab{b['n']}.html")
-    steps = [("1", "Diagnostika", "Blits-so‘rov va o‘z-o‘zini tekshirish testi orqali boshlang‘ich bilimni aniqlash."), ("2", "Nazariya", "Asosiy qonunlar keltirib chiqariladi, birliklar va qo‘llanish chegaralari ko‘rsatiladi."), ("3", "Interaktiv model", f"{len(SIMNAME)} ta brauzer modeli: parametrni o‘zgartiring, bashorat qiling, tekshiring."), ("4", "Masala", "Ishlangan misollar va tipik xatolar tahlili."), ("5", "Laboratoriya", "O‘lchash, xatolikni baholash va Python bilan natijani qayta ishlash."), ("6", "Taqdimot va keys", "Mustaqil ta’lim: 45 mavzu bo‘yicha taqdimot va amaliy keys-stadi.")]
+    steps = [("1", "Diagnostika", "Blits-so‘rov va o‘z-o‘zini tekshirish testi orqali boshlang‘ich bilimni aniqlash."), ("2", "Nazariya", "Asosiy qonunlar keltirib chiqariladi, birliklar va qo‘llanish chegaralari ko‘rsatiladi."), ("3", "Interaktiv model", f"{len(SIMNAME)} ta simulyator va {N3D} ta 3D model: parametrni o‘zgartiring, bashorat qiling, tekshiring."), ("4", "Masala", "Ishlangan misollar va tipik xatolar tahlili."), ("5", "Laboratoriya", "O‘lchash, xatolikni baholash va Python bilan natijani qayta ishlash."), ("6", "Taqdimot va keys", "Mustaqil ta’lim: 45 mavzu bo‘yicha taqdimot va amaliy keys-stadi.")]
     st = "".join(f'<article class="card"><span class="badge">QADAM {a}</span><h3>{b}</h3><p class="muted">{c}</p></article>' for a, b, c in steps)
     feats = [("lec", "#maruzalar", "01", "27 ta ma’ruza", "54 soat: nazariya, ishlangan misollar, ovozli o‘qish va 10 savolli test."),
              ("lab", "#laboratoriya", "02", f"{len(LABS)} ta laboratoriya ishi", "66 soat (33 mashg‘ulot): tartib, jadval, xatolik hisobi va Python."),
              ("mt", "mustaqil.html", "03", "45 ta mustaqil ish", "180 soat: taqdimot rejalari va keys-stadi banki."),
-             ("sim", "simulyatorlar.html", "04", f"{len(SIMNAME)} ta model", "Brauzerda ishlaydigan, ovozli namoyishli interaktiv modellar.")]
+             ("sim", "simulyatorlar.html", "04", f"{len(SIMNAME) + N3D} ta model", f"{len(SIMNAME)} ta simulyator va {N3D} ta 3D model: brauzerda ishlaydi, ovozli namoyish bilan.")]
     fc = "".join(f'<a class="card feat" href="{h}"><span class="feat-ic">{FEAT_IC[i]}</span><div class="feat-head"><div class="feat-n">{n}</div><h3>{t}</h3></div><p>{d}</p></a>' for i, h, n, t, d in feats)
-    html = head("Bosh sahifa", f"Umumiy fizika — bakalavriat uchun interaktiv ovozli elektron darslik: 27 ma’ruza, 33 laboratoriya mashg‘uloti, 45 mustaqil ta’lim mavzusi, {len(SIMNAME)} interaktiv model.", body_cls="home").replace("</head>", JSONLD_BOOK + "</head>", 1) + header() + f"""<main id="main">
+    html = head("Bosh sahifa", f"Umumiy fizika — bakalavriat uchun interaktiv ovozli elektron darslik: 27 ma’ruza, 33 laboratoriya mashg‘uloti, 45 mustaqil ta’lim mavzusi, {len(SIMNAME) + N3D} interaktiv model.", body_cls="home").replace("</head>", JSONLD_BOOK + "</head>", 1) + header() + f"""<main id="main">
 <section class="hero-lab"><div class="hero-photo" aria-hidden="true"><img src="img/hero-lab.webp" alt="" width="882" height="392" fetchpriority="high"></div><div class="container"><div class="eyebrow">60530100 — Kimyo · Bakalavriat · {CODE} · 1–2-semestr</div><h1>Tabiat qonunlarini tushuning, o‘lchang va modellashtiring.</h1></div></section>
 <section class="intro"><div class="container"><p class="lead">Mexanikadan atom yadrosigacha — fan dasturi asosidagi ochiq interaktiv elektron darslik: har bir ma’ruza ovozli o‘qiladi, formulalar so‘z bilan aytiladi, har bir qonunni brauzerdagi modelda sinab ko‘rish mumkin. Baholash va rasmiy topshirish HEMIS orqali amalga oshiriladi.</p>
 <div class="grid grid-4 feat-cards">{fc}</div></div></section>
@@ -494,7 +507,7 @@ def sims_page():
     toc.append(("yadro3d", "3D ilmiy sayohatlar"))
     S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
     toc.append(("demo", "Namoyish modellari"))
-    html = head("Simulyatorlar", f"{len(SIMNAME)} ta interaktiv fizik model: mexanika, termodinamika, elektr, optika, atom fizikasi") + header("simulyatorlar.html") + '<main id="main">' + hero([("index.html", "Bosh sahifa"), ("", "Simulyatorlar")], "Interaktiv modellar", "Fizik jarayonlar simulyatorlari", "Har bir model tegishli ma’ruza yoki laboratoriya sahifasida ochiladi; modellar internetsiz ham ishlaydi.", [("c", f"{len(SIMNAME)} model"), ("v", "Ovozli namoyish")]) + doc(toc, S) + "</main>" + footer(sims=True)
+    html = head("Simulyatorlar", f"{len(SIMNAME) + N3D} ta interaktiv fizik model, shu jumladan {N3D} ta 3D model: mexanika, termodinamika, elektr, optika, atom fizikasi") + header("simulyatorlar.html") + '<main id="main">' + hero([("index.html", "Bosh sahifa"), ("", "Simulyatorlar")], "Interaktiv modellar", "Fizik jarayonlar simulyatorlari", "Har bir model tegishli ma’ruza yoki laboratoriya sahifasida ochiladi; modellar internetsiz ham ishlaydi.", [("c", f"{len(SIMNAME)} model"), ("v", "Ovozli namoyish")]) + doc(toc, S) + "</main>" + footer(sims=True)
     write("simulyatorlar.html", html)
 
 
@@ -630,8 +643,9 @@ def gloss_page():
 
 def tools_page():
     secs, toc = [], []
+    fill = lambda t: t.replace("{nmodel}", str(len(SIMNAME) + N3D)).replace("{nsim}", str(len(SIMNAME))).replace("{n3d}", str(N3D))
     for i, (cat, items) in enumerate(other.TOOLS, 1):
-        rows = [[(f'<a href="{u}" rel="noopener" target="_blank">{n}</a>' if u.startswith("http") else f'<a href="{u}">{n}</a>') if u else f"<b>{n}</b>", d, a] for n, u, d, a in items]
+        rows = [[(f'<a href="{u}" rel="noopener" target="_blank">{n}</a>' if u.startswith("http") else f'<a href="{u}">{n}</a>') if u else f"<b>{n}</b>", fill(d), a] for n, u, d, a in items]
         secs.append(sec(f"t{i}", i, cat, table(["Vosita", "Darslikda qo‘llanilishi", "Kirish"], rows)))
         toc.append((f"t{i}", cat))
     secs.append('<div class="callout info"><b>Eslatma</b>Tariflar va litsenziya shartlari o‘zgarib turadi — foydalanishdan oldin rasmiy saytni tekshiring. Darslikdagi barcha topshiriqlarni bepul vositalar (PhET, Python/Colab, Tracker, GeoGebra) bilan bajarish mumkin.</div>')
