@@ -124,7 +124,7 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_block(L):
-    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
+    """3D simulyatsiyalar: M1 — koinot-modellari.html, M2 — kinematika-modellari.html, M3 — nyuton-modellari.html, M4 — kuchlar-modellari.html, M5 — saqlanish-modellari.html, M6 — aylanma-modellari.html, M7 — tebranish-modellari.html, M8 — molekula-modellari.html, M9 — gaz-qonunlari-modellari.html, M10 — termodinamika-modellari.html, M11 — gidrostatika-modellari.html, M12 — elektrostatika-modellari.html, M13 — zanjir-modellari.html, M14 — razryad-modellari.html, M15 — magnit-modellari.html, M16 — induksiya-modellari.html, M17 — kontur-modellari.html, M18 — ozgaruvchan-modellari.html, M19 — interferensiya-modellari.html, M20 — difraksiya-modellari.html, M21 — dispersiya-modellari.html, M22 — kozgu-linza-modellari.html, M23 — nurlanish-modellari.html, M22 — optika-modellari.html, M25–M27 — yadro-modellari.html (`app` kaliti bilan tanlanadi);
     `sim3d` — bitta blok yoki bloklar ro'yxati (M27: atom modellari + yadro modellari)."""
     c = L.get("sim3d")
     if not c:
@@ -522,6 +522,9 @@ def sims_page():
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Linzalar va ko‘zgularda tasvir yasash — 3D model</h3>'
            '<p class="muted">To‘rt sahna: yassi ko‘zguda qaytish qonuni va mavhum tasvir, ikki ko‘zgudagi tasvirlar soni; botiq va qavariq ko‘zgularda to‘rtta qulay nur bilan tasvir yasash (F = R/2), fara va avtomobil ko‘zgusining ko‘rish maydoni; yig‘uvchi va sochuvchi linzalar, D = 1/F, ekranda aniq tasvirni topish; lupa, mikroskop va Kepler teleskopining kattalashtirishi.</p>'
            '<div class="actions"><a class="primary" href="kozgu-linza-modellari.html" target="_blank" rel="noopener">▶ Ko‘zgu va linza modelini ochish</a><a class="secondary" href="lecture22.html#model">M22 · Geometrik optika</a></div></div>')
+    y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Issiqlik nurlanishi va fotoeffekt — 3D model</h3>'
+           '<p class="muted">To‘rt sahna: absolyut qora jism (bo‘shliq modeli, cho‘g‘lanish rangi, Lesli kubi va Kirxgof qonuni), Plank spektri (r(λ, T) ning 3D sirti, Vin va Stefan–Bolsman qonunlari, Reley–Jins egri chizig‘i), tashqi fotoeffekt (vakuumli fotoelement, Eynshteyn tenglamasi, qizil chegara, I(U) va U<sub>z</sub>(ν) grafiklari) va Kompton effekti (Δλ = λ<sub>C</sub>(1 − cos θ), impulslar uchburchagi) hamda Lebedev tajribasi — yorug‘lik bosimi.</p>'
+           '<div class="actions"><a class="primary" href="nurlanish-modellari.html" target="_blank" rel="noopener">▶ Nurlanish modelini ochish</a><a class="secondary" href="lecture23.html#model">M23 · Nurlanishning kvant tabiati</a></div></div>')
     y3 += ('<div class="card" style="margin-top:1rem"><span class="badge">3D · WebGL</span><h3>Geometrik optika — 3D ilmiy sayohat</h3>'
           '<p class="muted">Tabiatdagi kirish parvozi: Quyosh nuri yomg‘ir tomchisida sinib, ichki qaytib kamalak hosil qiladi. So‘ng 7 ta interaktiv sahna — kamalak (tomchida sinish va dispersiya), '
           'yupqa linzada tasvir yasash, linzaning optik kuchi D = (n₂/n₁ − 1)(1/R₁ + 1/R₂), optik skam’yada fokus masofasini o‘lchash, ko‘z va ko‘zoynak (miopiya, gipermetropiya, astigmatizm), '
@@ -709,8 +712,8 @@ if __name__ == "__main__":
     assert [L["n"] for L in LECT] == list(range(1, 28)), "ma'ruzalar 1..27 bo'lishi kerak"
     allsess = sorted(s for b in LABS for s in b["sess"])
     assert allsess == list(range(1, 34)), f"laboratoriya mashg'ulotlari 1..33: {allsess}"
-    # M2–M22 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
-    assert sorted(SIMX) == list(range(23, 28)), f"simulyatsiya bloklari 23..27 ma'ruzalar uchun: {sorted(SIMX)}"
+    # M2–M23 da PhET bloki o'rniga o'z 3D modeli (sim3d) turadi
+    assert sorted(SIMX) == list(range(24, 28)), f"simulyatsiya bloklari 24..27 ma'ruzalar uchun: {sorted(SIMX)}"
     for k, c in SIMX.items():
         assert c["sims"] and c["steps"] and c["tasks"], k
         for s in c["sims"]: assert os.path.exists(os.path.join(OUT, "img", "sim", s["id"] + ".webp")), f"poster yo'q: img/sim/{s['id']}.webp"

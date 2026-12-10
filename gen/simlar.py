@@ -81,48 +81,7 @@ SIMX = {}
 # SIMX[22] yo‘q: M22 da PhET o‘rniga o‘z 3D modeli — kozgu-linza-modellari.html (gen/lec_opt.py dagi sim3d)
 
 # ============================ V. KVANT, ATOM VA YADRO FIZIKASI ============================
-SIMX[23] = dict(
-    title="Virtual laboratoriya: issiqlik nurlanishi va fotoeffekt",
-    text="Absolyut qora jism nurlanish spektrining temperaturaga bog‘liqligini kuzatib, Vinning siljish qonuni va Stefan–Bolsman qonunini tekshiring. "
-         "Ikkinchi simulyatsiyada fotoeffekt qonunlarini o‘rganing va Eynshteyn tenglamasidan Plank doimiysini aniqlang.",
-    sims=[
-        P("blackbody-spectrum", "Qora jism nurlanish spektri", "Blackbody Spectrum", desc=
-          "Qora jism temperaturasini o‘zgartirib, nurlanish quvvati zichligining to‘lqin uzunligiga bog‘liqligini kuzating; cho‘qqi to‘lqin uzunligi, to‘liq intensivlik va nurlanish sohalari ko‘rsatiladi. "
-          "Termometrda Sirius A, Quyosh, lampochka va Yer temperaturalari belgilangan."),
-        P("photoelectric-effect", "Fotoeffekt", "Photoelectric Effect", lang="en", desc=
-          "Metall plastinkani turli to‘lqin uzunligi va intensivlikdagi yorug‘lik bilan yoritib, fototok va urib chiqarilgan elektronlar energiyasini o‘lchang; "
-          "tormozlovchi kuchlanish va metall turini o‘zgartirish mumkin."),
-    ],
-    hide=["photoelectric"],
-    steps=[
-        "Grafik qora jismning nurlanish quvvati zichligini to‘lqin uzunligiga bog‘liq holda ko‘rsatadi. Boshlang‘ich temperatura besh ming sakkiz yuz kelvin — Quyosh sirti temperaturasiga yaqin. "
-        "«Qiymatlar» belgisini yoqing: egri chiziq cho‘qqisi taxminan nol butun besh mikrometrda, ya’ni ko‘rinadigan sohada.",
-        "Kamera tugmasini bosib, shu egri chiziqni saqlang. So‘ng termometrdagi «Lampochka» belgisini bosing: temperatura taxminan uch ming kelvinga tushadi, "
-        "cho‘qqi bir mikrometr atrofiga — infraqizil sohaga siljiydi va egri chiziq ancha pasayadi. Cho‘qqi to‘lqin uzunligi absolyut temperaturaga teskari proporsional — bu Vinning siljish qonuni.",
-        "«Intensivlik» belgisini yoqing: egri chiziq ostidagi yuza — to‘liq nurlanish intensivligi son bilan ko‘rsatiladi. Temperaturani uch ming kelvindan olti ming kelvinga, ya’ni ikki marta oshiring: "
-        "intensivlik o‘n olti marta ortadi. Bu Stefan–Bolsman qonuni: intensivlik temperaturaning to‘rtinchi darajasiga proporsional.",
-        "«Nurlanish sohalari» belgisini yoqing va «Yer» belgisini bosing: uch yuz kelvin atrofida cho‘qqi taxminan o‘n mikrometrda — butunlay infraqizil sohada. "
-        "Egri chiziqni ko‘rish uchun grafik o‘qlarini masshtablash tugmalaridan foydalaning. Xona temperaturasidagi jismlar ham nurlanadi, lekin bu nurlanish ko‘zga ko‘rinmaydi.",
-        "«Sirius A» belgisini bosing: temperatura taxminan o‘n ming kelvin, cho‘qqi esa taxminan nol butun uch mikrometrga — ultrabinafsha sohaga siljiydi. "
-        "Grafik tepasidagi ko‘k, yashil va qizil indikatorlarni hamda yulduz tasvirini kuzating: temperatura ortishi bilan yulduz rangi qizildan oq va havorang tusga o‘tadi.",
-        "Klassik fizika qisqa to‘lqinlarda nurlanish cheksiz ortishini bashorat qilgan edi — bu «ultrabinafsha halokat» deb ataladi. "
-        "Grafikdagi egri chiziq esa qisqa to‘lqinlarda nolga intiladi: buni faqat Plank gipotezasi, ya’ni energiya h nyu ulushlarda — kvantlarda nurlanadi degan faraz tushuntiradi.",
-    ],
-    tasks=[
-        r"Temperaturaning 5–6 qiymati uchun cho‘qqi to‘lqin uzunligini «Qiymatlar» yordamida yozib oling. \(\lambda_{\max}(1/T)\) grafigining qiyaligidan Vin doimiysini toping (javob: \(b\approx2{,}9\cdot10^{-3}\) m·K).",
-        r"«Intensivlik» ko‘rsatishlarini 3000, 4000, 5000 va 6000 K da yozib oling. \(\lg R\) ning \(\lg T\) ga bog‘liqligidan daraja ko‘rsatkichini toping va \(R=\sigma T^4\) dan Stefan–Bolsman doimiysini hisoblang (javob: \(\sigma\approx5{,}67\cdot10^{-8}\) Vt/(m²·K⁴)).",
-        r"Quyosh nurlanishining cho‘qqisi 0,50 µm da. Quyosh sirti temperaturasini va sirtning 1 m² idan nurlanadigan quvvatni toping (javob: ≈ 5800 K; ≈ 64 MVt/m²).",
-        r"Inson tanasi (\(T\approx310\) K) nurlanishining cho‘qqi to‘lqin uzunligini hisoblang (javob: ≈ 9,3 µm). Termal kameralar (teplovizorlar) nima uchun aynan shu sohada ishlaydi?",
-        r"«Fotoeffekt» simulyatsiyasida yorug‘lik chastotasini o‘zgartirib, tormozlovchi kuchlanish \(U_t\) ni o‘lchang. \(eU_t(\nu)\) grafigining qiyaligidan Plank doimiysini, chastotalar o‘qi bilan kesishish nuqtasidan qizil chegarani toping: \(h\nu=A_{\text{ch}}+eU_t\).",
-        r"Yorug‘lik intensivligi oshirilganda fototok va fotoelektronlarning eng katta kinetik energiyasi qanday o‘zgaradi? Natijani klassik to‘lqin nazariyasi bashorati bilan solishtiring. \(\lambda=400\) nm foton energiyasi va impulsini hisoblang (javob: ≈ 3,1 eV; \(\approx1{,}66\cdot10^{-27}\) kg·m/s).",
-    ],
-    links=[
-        V("opt_certeleso", "Absolyut qora jism", "Nurlanish spektrining temperaturaga bog‘liqligi."),
-        V("opt_model", "Absolyut qora jism modeli", "Kichik teshikli bo‘shliq — qora jismning amaliy modeli."),
-        V("opt_fotoefekt", "Fotoeffekt", "Yorug‘lik ta’sirida metalldan elektronlarning chiqishi."),
-        V("atom_compton", "Kompton effekti", "Rentgen fotonining elektronda sochilishi va to‘lqin uzunligining ortishi."),
-    ],
-)
+# SIMX[23] yo‘q: M23 da PhET o‘rniga o‘z 3D modeli — nurlanish-modellari.html (gen/lec_opt.py dagi sim3d)
 
 SIMX[24] = dict(
     title="Virtual laboratoriya: ko‘rinadigan nurlanish va yorug‘lik manbalari",
