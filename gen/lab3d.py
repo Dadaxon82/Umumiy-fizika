@@ -817,7 +817,7 @@ M[22] = dict(
          'Kirxgof qoidalari saqlanish qonunlaridan kelib chiqadi: tugun qoidasi zaryad saqlanishini, kontur qoidasi energiya saqlanishini ifodalaydi. Manbalar quvvati ikki butun yuzdan sakson sakkiz qo‘shuv ikki butun yuzdan o‘n olti, ya’ni besh butun yuzdan to‘rt vatt; tarmoqlarning qarshiliklarida ham aynan besh butun yuzdan to‘rt vatt issiqlik ajraladi.'),
     ],
     simtask=[
-        '«O‘lchash» sahnasida beshala bosqichni bajarib, natijalarni jadvalga yozing. Tugun yig‘indisi \\(I_1+I_2-I_3\\) o‘lchash xatoligi \\(\\pm\\sqrt{\\Delta I_1^2+\\Delta I_2^2+\\Delta I_3^2}\\) chegarasidami? Bu yerda \\(\\Delta I_k\\) — ko‘rsatishning 1 % i (klass 1,0).',
+        '«O‘lchash» sahnasida beshala bosqichni bajarib, natijalarni jadvalga yozing. Tugun yig‘indisi \\(I_1+I_2-I_3\\) o‘lchash xatoligi \\(\\pm\\sqrt{\\Delta I_1^2+\\Delta I_2^2+\\Delta I_3^2}\\) chegarasidami? Bu yerda \\(\\Delta I_k\\) — ko‘rsatishning 1 % i: modeldagi ampermetrlar klassi 1,0, belgisi aylana ichida (aylanasiz klassda xatolik shkala chegarasiga nisbatan olinadi).',
         '«Yangi tajriba (boshqa namuna)» tugmasi bilan uchta namuna oling. Har birida o‘lchangan toklarning hisobdan farqi ampermetr klassi chegarasida qoladimi? Qaysi asbob xatoligi tugun yig‘indisiga ko‘proq ta’sir qiladi?',
         '4-bosqichdagi kontur qoldig‘i \\(\\mathcal E_1-U_1-U_3\\) ni \\(I_1(r_1+R_{A1})+I_3R_{A3}\\) bilan solishtiring. Nima uchun 1-konturda qoldiq 2-konturdagidan katta?',
         '«Qutbni almashtirish» sahnasida qutblar almashtirilgan holda \\(\\mathcal E_2\\) ni o‘zgartirib, \\(I_3=0\\) bo‘ladigan qiymatni toping. Javobni tenglamadan tekshiring: \\(\\mathcal E_2/R_2=-\\mathcal E_1/R_1\\) (tanlangan yo‘nalishda).',
