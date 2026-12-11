@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To‘g‘ri geometrik shakldagi jismlarning zichligi — 3D model</title>
+<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi, 2-laboratoriya ishi: silindr va parallelepipedning massasini elektron tarozida, o‘lchamlarini shtangensirkulda o‘lchab zichligini aniqlash, bilvosita o‘lchash xatoligini hisoblash va jism materialini zichliklar jadvali bo‘yicha aniqlash — interaktiv 3D model.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>(function(d,q){var c=d.classList;c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');})(document.documentElement,location.search);</script>
+<script src="js/alifbo.js?v=23"></script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=23">
+<style>
+:root{
+  --bg:#02040b; --panel:rgba(7,13,30,.8); --line:rgba(120,170,255,.17);
+  --text:#e8eefc; --muted:#90a0c2; --gold:#f5c45e; --green:#4ef2b0; --blue:#5fb4ff;
+  --red:#ff5d5d; --violet:#a98bff; --orange:#ff9f43;
+  --serif:'STIX Two Text','Times New Roman',Times,serif;
+  --sans:Inter,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%);z-index:1}
+.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.ui{transition:opacity .8s ease}
+body.intro .ui,body.intro #labels{opacity:0;pointer-events:none}
+
+#side{position:fixed;top:10px;bottom:10px;right:10px;width:min(370px,40%);z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#sideInner{overflow:auto;padding:16px 16px 20px;flex:1}
+#sideInner::-webkit-scrollbar{width:6px}
+#sideInner::-webkit-scrollbar-thumb{background:rgba(120,170,255,.25);border-radius:6px}
+#side h2{font-family:var(--serif);font-size:23px;line-height:1.15;margin-bottom:4px;font-weight:600}
+.kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+#side p{font-size:13px;line-height:1.55;color:#c9d4ec;margin:8px 0}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px;margin:11px 0}
+.card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;font-weight:700}
+.btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s;line-height:1.2}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.gold{background:linear-gradient(180deg,rgba(245,196,94,.3),rgba(245,196,94,.1));border-color:rgba(245,196,94,.6);color:#ffe8b4}
+.btn.on{background:rgba(245,196,94,.2);border-color:var(--gold);color:#fff3d0;box-shadow:0 0 14px rgba(245,196,94,.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1 1 auto}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg .btn{flex:1 1 auto;padding:7px 6px;font-size:12px}
+label.lbl{font-size:11.5px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;margin:9px 0 4px}
+label.lbl b{color:#fff;font-family:var(--serif);font-size:14px;white-space:nowrap}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd9ef;margin:6px 0;cursor:pointer;user-select:none}
+.chk input{accent-color:#f5c45e;width:15px;height:15px;flex:none}
+.chk i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+table.sci{width:100%;border-collapse:collapse;font-size:12px}
+table.sci th{text-align:left;color:var(--gold);font-weight:700;padding:5px 4px;border-bottom:1px solid rgba(245,196,94,.35);font-size:10.5px;letter-spacing:.04em}
+table.sci td{padding:5px 4px;border-bottom:1px solid var(--line);color:#d5def3;font-variant-numeric:tabular-nums}
+table.facts td:first-child{color:var(--muted);width:52%}
+table.facts td:last-child{color:#fff}
+canvas.plot{width:100%;height:120px;display:block;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.bars .r{display:grid;grid-template-columns:104px 1fr 78px;gap:8px;align-items:center;font-size:12px;margin:6px 0;color:#cfd9ef}
+.bars .t{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:6px;transition:width .1s linear}
+.bars .r b{font-weight:600;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.res{font-family:var(--serif);font-size:18px;line-height:1.35;color:#fff;margin:2px 0 4px}
+.card.foc{border-color:rgba(245,196,94,.6);box-shadow:0 0 16px rgba(245,196,94,.18)}
+.ok{color:#7dffc4}.no{color:#ff9a9a}
+.virt{font-size:10px;color:#ffd98a;letter-spacing:.06em}
+
+#scenes{position:fixed;left:56px;top:12px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:12px;max-width:calc(60% - 70px);flex-wrap:wrap}
+#scenes .btn{padding:7px 11px;font-size:12.5px}
+#scenes .btn small{font-size:inherit}
+@media (max-width:1100px){#scenes .btn small{display:none}}
+#hud{position:fixed;left:12px;bottom:12px;z-index:14;padding:7px 12px;border-radius:12px;font-size:12px;line-height:1.55;max-width:calc(60% - 30px);pointer-events:none;color:#cfd9ef;font-variant-numeric:tabular-nums}
+#hud .k{color:var(--gold);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+#hud b{color:#fff;font-weight:600}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:600 12px var(--sans);text-shadow:0 1px 3px #000,0 0 7px #000;will-change:transform;transform-origin:0 0}
+.lb.st{white-space:pre;text-align:center;line-height:1.2}
+#toast{position:fixed;top:56px;left:12px;transform:translateY(-14px);opacity:0;z-index:70;padding:10px 16px;border-radius:12px;background:rgba(8,16,38,.9);border:1px solid rgba(245,196,94,.5);color:#ffe7b0;font-weight:600;font-size:13.5px;transition:.4s;pointer-events:none;max-width:calc(60% - 30px)}
+#toast.show{opacity:1;transform:none}
+#soloFull{display:grid;place-items:center;position:fixed;left:12px;top:12px;z-index:20;width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line);background:rgba(7,13,30,.6);backdrop-filter:blur(8px)}
+#soloFull:hover,#soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
+#introTitle{position:fixed;left:0;right:0;top:16%;z-index:25;text-align:center;padding:0 24px;opacity:0;transition:opacity 1s ease;pointer-events:none}
+body.intro #introTitle{opacity:1}
+#introTitle .big{font-family:var(--serif);font-size:clamp(24px,4vw,58px);letter-spacing:.05em;line-height:1.12;background:linear-gradient(180deg,#ffffff,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,94,.45));font-weight:600}
+#introTitle .sub{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,21px);color:#cfe0ff;margin-top:10px;text-shadow:0 1px 8px #000}
+#loader{position:fixed;inset:0;z-index:100;background:#02040b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1s}
+#loader .ring{width:66px;height:66px;border-radius:50%;border:2px solid rgba(245,196,94,.2);border-top-color:var(--gold);animation:spin 1s linear infinite}
+#loader .lt{font-family:var(--serif);letter-spacing:.14em;color:#cfd9ef;font-size:15px;text-align:center;padding:0 20px}
+#loader .err{color:#ff9a9a;max-width:520px;text-align:center;font-size:14px;line-height:1.6}
+@keyframes spin{to{transform:rotate(360deg)}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media (max-aspect-ratio:1/1),(max-width:520px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:48%}#side h2{font-size:19px}#sideInner{padding:12px}#toast{max-width:calc(100% - 70px)}#hud{bottom:auto;top:96px;max-width:calc(100% - 24px)}#scenes{max-width:calc(100% - 70px)}}
+</style>
+</head>
+<body class="intro">
+<div id="loader" role="status" aria-live="polite"><div class="ring" aria-hidden="true"></div><div class="lt">3D MODEL TAYYORLANMOQDA…</div></div>
+<div id="stage" role="img" aria-label="To‘g‘ri geometrik shakldagi jismlarning zichligi — interaktiv 3D model. Klaviatura: 1–3 — sahnalar; probel — tortish yoki o‘lchash; R — qaytadan; F — to‘liq ekran." aria-describedby="hud"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<aside id="side" class="glass ui" aria-label="Model boshqaruvi va o‘lchov natijalari"><div id="sideInner"></div></aside>
+<div id="scenes" class="glass ui" role="group" aria-label="Sahnalar"><button type="button" class="btn" data-s="tortish">1 · Tarozi<small>da tortish</small></button><button type="button" class="btn" data-s="olchash">2 · Shtangensirkul</button><button type="button" class="btn" data-s="natija">3 · Zichlik<small> va material</small></button></div>
+<div id="hud" class="glass ui"></div>
+<button id="soloFull" type="button" title="To‘liq ekran (F)" aria-label="To‘liq ekran"><span aria-hidden="true">⛶</span></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="introTitle" aria-hidden="true"><div class="big">Jismlarning zichligi</div><div class="sub">tarozi · shtangensirkul · ρ = m/V · bilvosita o‘lchash xatoligi · material</div></div>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+// =====================================================================
+//  TO'G'RI GEOMETRIK SHAKLDAGI JISMLARNING ZICHLIGI — 3D model (2-laboratoriya ishi). Dunyo birligi = 1 m;
+//  asboblar va jismlar millimetrda quriladi (guruh masshtabi 0,001). Hammasi bitta laboratoriya stolida.
+//  Sahna 1 «tortish»: elektron tarozi (d = 0,01 g), TARA, shamoldan himoya halqasi; jism 3 marta, har safar qaytadan qo'yib tortiladi.
+//  Sahna 2 «olchash»: shtangensirkul (10 bo'limli nonius, 0,1 mm): silindrning d, h yoki parallelepipedning a, b, c qirralari 5 martadan.
+//  Sahna 3 «natija»: ρ = m/V; ε_ρ = √(ε_m² + (2ε_d)² + ε_h²) (silindr) yoki √(ε_m² + ε_a² + ε_b² + ε_c²); material jadval bilan aniqlanadi.
+//  O'qishlar — virtual o'lchash: modeldagi haqiqiy qiymat + usulga xos tasodifiy chetlanish (urug'li PRNG: mulberry32 + Box–Muller),
+//  so'ng asbob bo'linishiga yaxlitlanadi. Har bir o'qish (urug', jism, kattalik, tartib raqami) dan hisoblanadi: urug' berilgach,
+//  holat faqat yuborilgan buyruqlarga bog'liq.
+//  ?embed=1 — laboratoriya sahifasi ichida; #tortish, #olchash, #natija — introsiz shu sahnadan. Ota sahifa command() ni postMessage orqali chaqiradi.
+// =====================================================================
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const INFRAME=window.parent!==window;
+const AL=s=>window.YAF_ALIF?YAF_ALIF.A(String(s)):String(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f=(v,d=2)=>{let s=(+v).toFixed(d);if(/^-0(\.0*)?$/.test(s))s=s.slice(1);return s.replace('.',',').replace('-','−');};
+const fi=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ').replace('-','−'); // butun son, minglar ajratilgan
+const sg=(v,d)=>Math.abs(v)<.5*10**-d?f(0,d):(v>0?'+':'')+f(v,d); // ishorali chetlanish
+const RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+const SCN=['tortish','olchash','natija'];
+const Y0=.78, MM=.001; // stol usti balandligi (m); millimetr
+
+// Zichliklar, g/sm³. lo–hi (t) — laboratoriya ishidagi moddalar zichligi jadvali: alyuminiy 2,70; po'lat 7,8; latun 8,4–8,7; mis 8,96; qo'rg'oshin 11,34.
+// r — modeldagi haqiqiy qiymat: Al 2,70; Cu 8,96; Pb 11,34 — CRC Handbook of Chemistry and Physics (20 °C);
+// po'lat 7,85 — uglerodli konstruksion po'lat (ASM Metals Handbook); latun 8,44 — L63 (CuZn37) latun, EN 12163 ma'lumot varag'i.
+const MAT={alyuminiy:{n:'Alyuminiy',r:2.70,lo:2.70,hi:2.70,t:'2,70',c:'#dfe4ec'},polat:{n:'Po‘lat',r:7.85,lo:7.8,hi:7.8,t:'7,8',c:'#8fb2e8'},
+  latun:{n:'Latun',r:8.44,lo:8.4,hi:8.7,t:'8,4–8,7',c:'#f2cb5c'},mis:{n:'Mis',r:8.96,lo:8.96,hi:8.96,t:'8,96',c:'#f28d5e'},qorgoshin:{n:'Qo‘rg‘oshin',r:11.34,lo:11.34,hi:11.34,t:'11,34',c:'#b9a7e6'}};
+const MK=Object.keys(MAT);
+// Jismlar: o'lchamlar mm (modeldagi haqiqiy qiymat); №1 va №2 — laboratoriya namunalari (20,14 × 45,26 mm; 20,0 × 15,1 × 44,1 mm).
+// №5 — bo'yalgan noma'lum jism: materiali urug'dan tanlanadi. №6 — ichida yopiq bo'shlig'i (14 × 28 mm) bor latun silindr.
+// s — patnisdagi joyi (x, z, m); parallelepiped stolda c qirrasi x bo'ylab, b — balandligi, a — eni.
+const BOD=[
+ {k:'al',n:'№1 silindr',sh:'c',mat:'alyuminiy',D:{d:20.14,h:45.26},look:'Oqish-kumushrang, yengil metall.',s:[-.05,-.065]},
+ {k:'lat',n:'№2 parallelepiped',sh:'p',mat:'latun',D:{a:20.02,b:15.08,c:44.08},look:'Sariq metall.',s:[-.05,.012]},
+ {k:'pol',n:'№3 silindr',sh:'c',mat:'polat',D:{d:19.96,h:30.04},look:'Kulrang metall.',s:[.02,-.065]},
+ {k:'mis',n:'№4 parallelepiped',sh:'p',mat:'mis',D:{a:25.02,b:10.04,c:40.06},look:'Qizg‘ish metall.',s:[.02,.012]},
+ {k:'nom',n:'№5 noma’lum jism',sh:'c',mat:'',D:{d:18.04,h:28.06},look:'Bo‘yalgan: materialini rangidan bilib bo‘lmaydi.',s:[.09,.012]},
+ {k:'bos',n:'№6 silindr',sh:'c',mat:'latun',D:{d:25,h:40},cav:{d:14,h:28},look:'Sariq metall.',s:[.09,-.065]}];
+const QN={d:'diametr',h:'balandlik',a:'qirra',b:'qirra',c:'qirra'};
+const qs=b=>b.sh==='c'?['d','h']:['a','b','c'];
+const T95={2:12.71,3:4.30,4:3.18,5:2.78,6:2.57,7:2.45,8:2.36,9:2.31,10:2.26}; // Styudent koeffitsiyenti, P = 0,95
+const DA={m:.02,l:.1}; // asbob xatoligi: tarozi 0,02 g (laboratoriya hisobidagidek), shtangensirkul 0,1 mm (nonius qiymati)
+
+// ---------------- holat ----------------
+let SEED=7,SCENE='tortish',SEL='al',VIEW='nonius',TRUTH=false,FOC='',NOMK='polat',READY=false,introT=null,MS={};
+const Q={},BAL={tar:false,z0:.05,sh:true,on:null,an:null,last:0,ex:0,ez:0,press:0},CL={x:30,xv:30,an:null,last:null,w:0,wv:0,pose:0};
+const B=k=>BOD.find(b=>b.k===k)||BOD[0],SB=()=>B(SEL),qq=b=>Q[b.k]||qs(b)[0];
+const mat=b=>MAT[b.k==='nom'?NOMK:b.mat];
+const vOut=b=>b.sh==='c'?Math.PI*b.D.d**2*b.D.h/4000:b.D.a*b.D.b*b.D.c/1000; // sm³
+const vCav=b=>b.cav?Math.PI*b.cav.d**2*b.cav.h/4000:0;
+const mTrue=b=>mat(b).r*(vOut(b)-vCav(b)); // g
+const hh=b=>(b.sh==='c'?b.D.h:b.D.b)/2; // stolda turgandagi yarim balandlik, mm
+const ms=k=>MS[k]||(MS[k]={m:[],d:[],h:[],a:[],b:[],c:[],n:{},L:{}}); // seriyalar, o'qish hisoblagichlari, oxirgi o'qish
+const nx=(s,q)=>{const i=s.n[q]|0;s.n[q]=i+1;return i;}; // shu kattalikning navbatdagi o'qish raqami
+
+// ---------------- urug'li tasodifiy sonlar ----------------
+function mb32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function hs(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return h>>>0;}
+const RNG=(...k)=>mb32(hs(SEED+'|'+k.join('|')));
+const gauss=r=>Math.sqrt(-2*Math.log(Math.max(r(),1e-12)))*Math.cos(2*Math.PI*r()); // Box–Muller
+
+// ---------------- virtual o'lchash ----------------
+// Namunaning nomukammalligi (urug'ga bog'liq): ovallik 0,02–0,07 mm, konuslik ±0,02 mm, qarama-qarshi yoqlar noparallelligi 0,01–0,05 mm.
+function imp(b){const r=RNG(b.k,'imp');return{ov:.02+.05*r(),f0:Math.PI*r(),tp:.04*(r()-.5),w:{h:.01+.04*r(),a:.01+.04*r(),b:.01+.04*r(),c:.01+.04*r()}};}
+// Tarozi: o'qish = m + (tara qilinmagan bo'lsa nol siljishi) + pallaning turli joyiga qo'yish (ekssentrik yuk, σ = 4 mg)
+//  + havo oqimlari (himoya halqasi bilan σ = 2 mg, halqasiz 12 mg); so'ng 0,01 g ga yaxlitlanadi. ex, ez — pallada turgan joyi (mm).
+function readM(b,i){const r=RNG(b.k,'m',i),e=.004*gauss(r)+(BAL.sh?.002:.012)*gauss(r);
+  return{v:Math.round((mTrue(b)+(BAL.tar?0:BAL.z0)+e)*100)/100,ex:18*(r()-.5),ez:18*(r()-.5)};}
+// Shtangensirkul: shu joydagi haqiqiy o'lcham (o'lchash joyi va yo'nalishi tasodifiy: ovallik, konuslik, yoqlar noparallelligi)
+//  + operator xatoligi (jag'larni turlicha siqish, jismni biroz qiyshiq ushlash: σ = 0,025 mm); so'ng 0,1 mm ga yaxlitlanadi (nonius).
+function readL(b,q,i){const r=RNG(b.k,q,i),P=imp(b),u=r(),w=r()-.5;let L=b.D[q];
+  L+=q==='d'?P.ov/2*Math.cos(2*(Math.PI*u-P.f0))+P.tp*w:P.w[q]*(u-.5);const x=L+.025*gauss(r);return{x,v:Math.round(x*10)/10,w};}
+
+// ---------------- qayta ishlash (laboratoriya ishidagi hisob) ----------------
+function stat(a,da){const n=a.length;if(!n)return null;const m=a.reduce((s,v)=>s+v,0)/n,dv=a.map(v=>v-m),s2=dv.reduce((s,v)=>s+v*v,0),
+  S=n>1?Math.sqrt(s2/(n*(n-1))):0,t=T95[n]||0,Dt=t*S,D=Math.hypot(Dt,da);return{n,m,dv,S,t,Dt,da,D,e:D/m};}
+// absolyut xatolik 1 ta (birinchi raqami 1 bo'lsa 2 ta) qiymatli raqamgacha, o'rtacha qiymat esa shu xonagacha yaxlitlanadi
+function rr(x,D){const dpo=v=>{const e=Math.floor(Math.log10(v)+1e-9);return -e+(v/10**e<2?1:0);};
+  let dp=dpo(D),Dr=Math.round(D*10**dp)/10**dp;const d2=dpo(Dr);if(d2<dp){dp=d2;Dr=Math.round(Dr*10**dp)/10**dp;}dp=Math.max(dp,0);
+  return{x:Math.round(x*10**dp)/10**dp,D:Dr,dp};}
+const rs=(R,u)=>`(${f(R.x,R.dp)} ± ${f(R.D,R.dp)})${u?' '+u:''}`;
+function proc(b){const s=ms(b.k),M=stat(s.m,DA.m),D={},L=qs(b);L.forEach(q=>D[q]=stat(s[q],DA.l));
+  const ok=!!M&&L.every(q=>D[q]);if(!ok)return{ok,M,D};
+  const V=b.sh==='c'?Math.PI*D.d.m**2*D.h.m/4000:D.a.m*D.b.m*D.c.m/1000,rho=M.m/V;
+  const T=[['m',M.e,1]].concat(L.map(q=>[q,D[q].e,q==='d'?2:1])),e=Math.sqrt(T.reduce((s,[,v,k])=>s+(k*v)**2,0)),Dr=e*rho,R=rr(rho,Dr);
+  return{ok,M,D,V,rho,T,e,Dr,R,id:ident(R.x,R.D)};}
+function ident(x,D){return MK.map(k=>{const M=MAT[k],d=x<M.lo?M.lo-x:x>M.hi?x-M.hi:0;return{k,M,d,in:d<=D+1e-9};}).sort((a,b)=>a.d-b.d);}
+
+// ---------------- three.js ----------------
+const stage=$('#stage');
+let renderer,scene,camera,controls,SUN,STARS,MAXA=4;
+const W=new THREE.Group(); // butun laboratoriya stoli (uchala sahna uchun umumiy)
+function std(c,o={}){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));}
+function cast(m){m.castShadow=m.receiveShadow=true;return m;}
+function cvTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=MAXA;return t;}
+function glassMat(o=.12){return new THREE.MeshStandardMaterial({color:0xcfe6ff,transparent:true,opacity:o,roughness:.08,metalness:.1,depthWrite:false,side:THREE.DoubleSide});}
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  stage.appendChild(renderer.domElement);renderer.domElement.tabIndex=0;MAXA=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x050a18);scene.fog=new THREE.Fog(0x050a18,6,60);
+  camera=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.004,5000);camera.position.set(-.4,Y0+.9,1.3);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;controls.addEventListener('start',()=>{camAnim=null;userCam=true;});
+  scene.add(new THREE.HemisphereLight(0xbfd6ff,0x0b1020,.5));
+  SUN=new THREE.DirectionalLight(0xfff1d6,.95);SUN.position.set(-.7,Y0+1.6,1.1);SUN.target.position.set(.02,Y0,-.02);scene.add(SUN.target);SUN.castShadow=true;
+  SUN.shadow.mapSize.set(2048,2048);Object.assign(SUN.shadow.camera,{left:-.55,right:.55,top:.55,bottom:-.55,near:.6,far:3.6});SUN.shadow.bias=-.00015;SUN.shadow.normalBias=.0006;scene.add(SUN);
+  const fl=new THREE.DirectionalLight(0xa8c4ff,.32);fl.position.set(1.2,Y0+.7,.9);scene.add(fl);
+  const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1800;i++){const u=i*2.39996,v=1-2*(i+.5)/1800,r=2000;sp.push(r*Math.cos(u)*Math.sqrt(1-v*v),r*v,r*Math.sin(u)*Math.sqrt(1-v*v));}
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));STARS=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e8,size:3,sizeAttenuation:false,fog:false}));scene.add(STARS);
+  envMap();scene.add(W);buildBench();buildBalance();buildCaliper();buildBodies();buildBoard();
+  addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;renderer.setSize(innerWidth,innerHeight);viewOffset();
+    clearTimeout(rzT);rzT=setTimeout(()=>{if(READY&&!userCam&&!introT)frame(SCENE);},300);});viewOffset(); // o'lcham o'zgarsa (to'liq ekran, iframe) ko'rinish qayta moslanadi
+}
+// metallar aks ettirishi uchun oddiy «xona» atrof-muhit xaritasi (PMREM): gradiyentli devorlar va yorug' panellar
+function envMap(){try{const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene();
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(10,6,10),new THREE.MeshBasicMaterial({side:THREE.BackSide,map:cvTex(16,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#9aaccc');g.addColorStop(.45,'#3c4a66');g.addColorStop(1,'#10151f');x.fillStyle=g;x.fillRect(0,0,w,h);})})));
+  [[0,2.9,0,5,.05,3],[-4.9,1.4,1,.05,1.4,3.2],[4.9,1.2,-1,.05,1,2]].forEach(([x,y,z,a,b,c],i)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),new THREE.MeshBasicMaterial({color:i?0x9fb8e0:0xffffff}));m.position.set(x,y,z);es.add(m);});
+  scene.environment=pm.fromScene(es,.02).texture;pm.dispose();}catch(e){/* atrof-muhit xaritasisiz ham ishlaydi */}}
+// sahna markazini panel egallamagan qismga suradi (panel o'ngda yoki telefonda pastda)
+let VOH=-1;
+function viewOffset(){const W=innerWidth,H=innerHeight,F=freeArea();let ox=0,oy=0;
+  if(F.right)ox=(W-F.w)/2;else{oy=H/2-(F.y0+Math.min(H,F.y1))/2;VOH=F.y0;} // telefonda: HUD bilan panel orasidagi joy markazi
+  camera.setViewOffset(W,H,ox,oy,W,H);camera.updateProjectionMatrix();}
+
+// ---------------- teksturalar ----------------
+function steelBg(x,w,h,a,b){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let i=0;i<w*h/5000;i++){x.fillStyle=i%2?'rgba(255,255,255,.07)':'rgba(40,50,70,.05)';x.fillRect((i*911.7)%w,(i*53.3)%h,w*.25,1+i%2);}} // silliqlangan po'lat izlari
+function woodTex(){return cvTex(1024,512,(x,w,h)=>{x.fillStyle='#86552f';x.fillRect(0,0,w,h);for(let i=0;i<420;i++){const y=(i*29.7)%h,a=.035+.05*(i%5)/5;
+  x.strokeStyle=i%3?`rgba(52,28,12,${a})`:`rgba(196,140,90,${a})`;x.lineWidth=1+i%3;x.beginPath();x.moveTo(0,y);for(let X=0;X<=w;X+=24)x.lineTo(X,y+5*Math.sin(X/110+i*.7)+3*Math.sin(X/37+i));x.stroke();}});}
+// asosiy shkala: −4…156 mm oraliq, 10 mm balandlik; chiziqlar 0,12 mm (o'yib chizilgan), raqamlar har 10 mm da
+function mainTex(){const W2=clamp(renderer.capabilities.maxTextureSize,2048,6144),k=W2/160;return cvTex(W2,Math.round(10*k),(x,w,h)=>{steelBg(x,w,h,'#e3e7ec','#c6ccd4');x.fillStyle='#10141a';
+  for(let m=0;m<=150;m++){const X=(m+4)*k,L=(m%10?(m%5?2.4:3.4):4.6)*k;x.fillRect(X-.06*k,h-L,.12*k,L);}
+  x.textAlign='center';x.font=`600 ${Math.round(3*k)}px Inter,Arial`;for(let m=0;m<=150;m+=10)x.fillText(String(m),(m+4)*k,h-5.3*k);
+  x.font=`600 ${Math.round(1.7*k)}px Inter,Arial`;x.fillText('mm',158.3*k,h-5.3*k);});}
+// nonius: 10 bo'lim 9 mm da (bitta bo'lim 0,9 mm), aniqligi 0,1 mm; plastinka −2…14 mm × 8 mm, 64 piksel/mm
+function vernTex(){return cvTex(1024,512,(x,w,h)=>{steelBg(x,w,h,'#d6dbe1','#c0c6ce');x.fillStyle='#10141a';
+  for(let j=0;j<=10;j++){const X=(2+.9*j)*64,L=(j%5?2.1:3.1)*64;x.fillRect(X-3.8,0,7.6,L);}
+  x.textAlign='center';x.font='600 92px Inter,Arial';[0,5,10].forEach(j=>x.fillText(String(j),(2+.9*j)*64,294));
+  x.font='600 64px Inter,Arial';x.fillText('0,1 mm',8*64,470);});}
+// tarozining old paneli (186 × 50 mm): displey ramkasi, TARA va ON/OFF tugmalari yozuvlari
+function faceTex(){return cvTex(1024,276,(x,w,h)=>{x.fillStyle='#2b3039';x.fillRect(0,0,w,h);x.strokeStyle='#4d5563';x.lineWidth=4;x.strokeRect(10,10,w-20,h-20);
+  x.fillStyle='#14181e';x.fillRect(46,46,490,172);x.fillStyle='#cdd5e2';x.textAlign='center';x.font='600 30px Inter,Arial';x.fillText('TARA',798,104);x.fillText('ON/OFF',941,104);
+  x.textAlign='left';x.font='22px Inter,Arial';x.fillStyle='#9aa5b8';x.fillText('Max 600 g    d = 0,01 g',52,252);});}
+// 7 segmentli suyuq kristall displey
+const SEGM={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg','-':'g'};
+function seg7(x,ch,X,Y,w,h,t,on,off){const H=h/2,R={a:[X+t,Y,w-2*t,t],b:[X+w-t,Y+t,t,H-1.5*t],c:[X+w-t,Y+H+.5*t,t,H-1.5*t],d:[X+t,Y+h-t,w-2*t,t],e:[X,Y+H+.5*t,t,H-1.5*t],f:[X,Y+t,t,H-1.5*t],g:[X+t,Y+H-t/2,w-2*t,t]};
+  for(const k in R){x.fillStyle=(SEGM[ch]||'').includes(k)?on:off;x.fillRect(...R[k]);}}
+function lcdDraw(s,st,z){const k=s+st+z;if(BL.lk===k)return;BL.lk=k;const x=BL.lx,on='#a4ffc4',off='rgba(164,255,196,.07)';
+  x.fillStyle='#0d1c15';x.fillRect(0,0,512,160);const dg=s.replace('.',''),dp=s.includes('.')?s.length-1-s.indexOf('.'):0,cw=58,gp=12,Y=24,Hh=104,R0=442;
+  x.save();x.transform(1,0,-.09,1,10,0);for(let i=0;i<6;i++)seg7(x,dg[dg.length-6+i],R0-(6-i)*(cw+gp)+gp,Y,cw,Hh,11,on,off);
+  if(dp){const X=R0-dp*(cw+gp)-2;x.fillStyle=on;x.fillRect(X,Y+Hh-11,11,11);x.fillRect(X+3,Y+Hh,6,9);} // o'nli vergul
+  x.restore();x.fillStyle=on;x.font='600 44px Inter,Arial';x.fillText('g',456,Y+Hh-4);x.font='600 22px Inter,Arial';
+  if(z)x.fillText('→0←',14,30);if(!st)x.fillText('~',20,140);BL.lt.needsUpdate=true;}
+
+// ---------------- stol, tarozi, shtangensirkul, jismlar, jadval ----------------
+const TR={x:.02,z:-.027},BL={x:-.255,z:0,top:Y0+.073},PD={x:.12,z:-.185},BD={x:.12,y:Y0+.205,z:-.30,w:.52,h:.26};
+function buildBench(){const wd=new THREE.MeshStandardMaterial({map:woodTex(),roughness:.62,envMapIntensity:.35}),fr=std(0x272d38,{metalness:.6,roughness:.45});
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(80,80),std(0x0b1426,{roughness:1,envMapIntensity:.2}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;W.add(fl);
+  const gh=new THREE.GridHelper(40,40,0x1c3460,0x132546);gh.position.y=.004;W.add(gh);
+  const top=new THREE.Mesh(new THREE.BoxGeometry(1.3,.04,.72),wd);top.position.set(.05,Y0-.02,-.03);top.receiveShadow=true;W.add(top);
+  [[-.56,-.35],[.66,-.35],[-.56,.29],[.66,.29]].forEach(([x,z])=>{const l=new THREE.Mesh(new THREE.BoxGeometry(.04,Y0-.04,.04),fr);l.position.set(x,(Y0-.04)/2,z);W.add(l);});
+  const mt=cast(new THREE.Mesh(new THREE.BoxGeometry(.225,.004,.16),std(0x1d2532,{roughness:.95,envMapIntensity:.2})));mt.position.set(TR.x,Y0+.002,TR.z);W.add(mt);}
+function buildBalance(){const g=new THREE.Group();g.scale.setScalar(MM);g.position.set(BL.x,Y0+.009,BL.z);W.add(g);BL.g=g;
+  const body=std(0xe6e9ee,{roughness:.42,envMapIntensity:.55}),dark=std(0x23272f,{roughness:.6}),steel=std(0xd8dde3,{metalness:.92,roughness:.2});
+  // korpus: yon profili (z–y) chiqarilgan, old tomoni qiya — unda displey va tugmalar
+  const hg=new THREE.ExtrudeGeometry(new THREE.Shape([[110,0],[-110,0],[-110,22],[-60,50],[110,50]].map(p=>new THREE.Vector2(...p))),{depth:200,bevelEnabled:true,bevelThickness:3,bevelSize:3,bevelSegments:3,curveSegments:2});
+  hg.rotateY(Math.PI/2);hg.translate(-100,0,0);g.add(cast(new THREE.Mesh(hg,body)));
+  const F=new THREE.Group();F.position.set(0,38.9,86.6);F.rotation.x=-1.0603;g.add(F);
+  F.add(new THREE.Mesh(new THREE.PlaneGeometry(186,50),new THREE.MeshStandardMaterial({map:faceTex(),roughness:.5,envMapIntensity:.4})));
+  const c=document.createElement('canvas');c.width=512;c.height=160;BL.lx=c.getContext('2d');BL.lt=new THREE.CanvasTexture(c);
+  const lcd=new THREE.Mesh(new THREE.PlaneGeometry(84,26),new THREE.MeshBasicMaterial({map:BL.lt}));lcd.position.set(-40,1,.4);F.add(lcd);
+  BL.tb=[[52,0x2f7fd0],[78,0x3a404c]].map(([x,cl])=>{const b=cast(new THREE.Mesh(new THREE.BoxGeometry(16,10,3),std(cl,{roughness:.45})));b.position.set(x,-3,1.5);F.add(b);return b;})[0];
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(9,12,10,20),dark);post.position.set(0,57,-25);g.add(post);
+  const pan=cast(new THREE.Mesh(new THREE.CylinderGeometry(60,59,3,64),steel));pan.position.set(0,62.5,-25);g.add(pan);
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(60,1.1,8,64),steel);rim.rotation.x=Math.PI/2;rim.position.set(0,64,-25);g.add(rim);
+  // shamoldan himoya halqasi (shisha), sath pufakchasi, oyoqchalar
+  BL.shg=new THREE.Group();g.add(BL.shg);const gl=new THREE.Mesh(new THREE.CylinderGeometry(74,74,82,48,1,true),glassMat(.13));gl.position.set(0,94,-25);BL.shg.add(gl);
+  const rm=std(0x9fb4cc,{metalness:.3,roughness:.3,transparent:true,opacity:.7});[53,135].forEach(y=>{const r=new THREE.Mesh(new THREE.TorusGeometry(74,1.4,8,48),rm);r.rotation.x=Math.PI/2;r.position.set(0,y,-25);BL.shg.add(r);});
+  const lv=new THREE.Mesh(new THREE.TorusGeometry(7,1.3,8,24),dark);lv.rotation.x=Math.PI/2;lv.position.set(78,53.5,-88);g.add(lv);
+  const dm=new THREE.Mesh(new THREE.SphereGeometry(6.5,20,10,0,2*Math.PI,0,Math.PI/2),glassMat(.3));dm.scale.y=.45;dm.position.set(78,53,-88);g.add(dm);
+  const bu=new THREE.Mesh(new THREE.SphereGeometry(2.2,12,8),std(0xf2fff4,{emissive:0x2a4a32,roughness:.2}));bu.scale.y=.5;bu.position.set(78,54.2,-88);g.add(bu);
+  [[-85,-90],[85,-90],[-85,90],[85,90]].forEach(([x,z])=>{const ft=new THREE.Mesh(new THREE.CylinderGeometry(7,8,6,16),dark);ft.position.set(x,-6,z);g.add(ft);});}
+// shtangensirkul (mm): x — o'lchash o'qi, x = 0 — qo'zg'almas jag'ning o'lchash yuzi; surilgich x = CL.xv da
+const CLP={rest:{p:V3(.165,Y0+.0038,.135),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,0,0))},held:{p:V3(.145,Y0+.118,.06),q:new THREE.Quaternion()}};
+function buildCaliper(){const g=new THREE.Group();g.scale.setScalar(MM);W.add(g);CL.g=g;g.position.copy(CLP.rest.p);g.quaternion.copy(CLP.rest.q);
+  const st=std(0xc9ced5,{metalness:.88,roughness:.27}),s2=std(0xb3bac4,{metalness:.85,roughness:.38});
+  const ext=(pts,d)=>{const e=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(...p))),{depth:d,bevelEnabled:false});e.translate(0,0,-d/2);return e;};
+  const bm=cast(new THREE.Mesh(new THREE.BoxGeometry(214,16,3.5),st));bm.position.set(93,0,0);g.add(bm);
+  g.add(cast(new THREE.Mesh(ext([[-14,-8],[0,-8],[0,-46],[-3,-49],[-14,-27]],3),st)),cast(new THREE.Mesh(ext([[-10,8],[0,8],[0,22],[-2,26],[-7,12]],3),st)));
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(160,10),new THREE.MeshStandardMaterial({map:mainTex(),metalness:.35,roughness:.5,envMapIntensity:.8}));sc.position.set(76,3,1.8);g.add(sc);
+  const sl=new THREE.Group();g.add(sl);CL.sl=sl;
+  [[50,24,2,21,-.5,-2.75],[44,3.5,7.5,20,9.75,0],[50,4.5,3.5,21,-10.25,0]].forEach(([a,b,c,x,y,z])=>{const m=cast(new THREE.Mesh(new THREE.BoxGeometry(a,b,c),s2));m.position.set(x,y,z);sl.add(m);});
+  // old plastinka: pastki qismi 2 mm qalin, nonius qirrasi qiya — chiziqlari shkala sirtidan atigi 0,12 mm oldinda (parallaks deyarli yo'q)
+  const fp=new THREE.ExtrudeGeometry(new THREE.Shape([[1.75,-12.5],[3.75,-12.5],[3.75,-9.8],[1.92,-1.8],[1.75,-1.8]].map(p=>new THREE.Vector2(...p))),{depth:50,bevelEnabled:false});fp.rotateY(-Math.PI/2);fp.translate(46,0,0);sl.add(cast(new THREE.Mesh(fp,s2)));
+  const vp=new THREE.Mesh(new THREE.PlaneGeometry(16,8.2),new THREE.MeshStandardMaterial({map:vernTex(),metalness:.3,roughness:.45,envMapIntensity:.8}));vp.rotation.x=-.2249;vp.position.set(6,-5.796,2.855);sl.add(vp);
+  sl.add(cast(new THREE.Mesh(ext([[0,-12.5],[12,-12.5],[12,-27],[3,-49],[0,-46]],3),st)),cast(new THREE.Mesh(ext([[0,11.5],[9,11.5],[2,26],[0,22]],3),st)));
+  const wh=cast(new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,3.2,18),std(0x9aa3ae,{metalness:.8,roughness:.5,flatShading:true})));wh.rotation.x=Math.PI/2;wh.position.set(41,-15.5,0);sl.add(wh);
+  const ls=cast(new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,4,12),s2));ls.position.set(22,13.5,0);sl.add(ls);
+  const rd=cast(new THREE.Mesh(new THREE.BoxGeometry(200,2,1.2),st));rd.position.set(100,-5,-2.6);sl.add(rd);}
+// jismlar: silindr — faskali aylanish jismi (o'qi y), parallelepiped — c × b × a (x, y, z)
+function buildBodies(){const P={alyuminiy:[0xd3d8df,.78,.3],latun:[0xd8b25c,.88,.26],polat:[0x9aa1aa,.82,.33],mis:[0xcf7f54,.88,.28]};
+  BOD.forEach(b=>{const o=new THREE.Group();o.scale.setScalar(MM);W.add(o);b.o=o;let geo;
+    if(b.sh==='c'){const r=b.D.d/2,H=b.D.h/2,c=.5;geo=new THREE.LatheGeometry([[0,-H],[r-c,-H],[r-c,-H],[r,-H+c],[r,-H+c],[r,H-c],[r,H-c],[r-c,H],[r-c,H],[0,H]].map(p=>new THREE.Vector2(...p)),64);}
+    else geo=new THREE.BoxGeometry(b.D.c,b.D.b,b.D.a);
+    const p=P[b.mat];b.mt=b.k==='nom'?std(0x3f5b86,{metalness:.05,roughness:.55,envMapIntensity:.5}):std(p[0],{metalness:p[1],roughness:p[2],transparent:!!b.cav});
+    b.m3=cast(new THREE.Mesh(geo,b.mt));o.add(b.m3);
+    if(b.cav){b.cm=new THREE.Mesh(new THREE.CylinderGeometry(b.cav.d/2,b.cav.d/2,b.cav.h,32),std(0x2a1d0b,{roughness:.9,emissive:0x3a2608}));b.cm.visible=false;o.add(b.cm);}
+    b.home=V3(b.s[0],Y0+.004+hh(b)*MM,b.s[1]);o.position.copy(b.home);});}
+// zichliklar jadvali taxtasi, natija uchun tagcha va o'lcham chiziqlari
+function buildBoard(){const c=document.createElement('canvas');c.width=1024;c.height=512;BD.cx=c.getContext('2d');BD.t=new THREE.CanvasTexture(c);BD.t.anisotropy=MAXA;
+  BD.g=new THREE.Group();W.add(BD.g); // taxta faqat 1- va 3-sahnada ko'rinadi (nonius yaqindan ko'rilganda orqa fonni chalg'itmasin)
+  const fm=std(0x39404e,{metalness:.5,roughness:.4}),fr=cast(new THREE.Mesh(new THREE.BoxGeometry(BD.w+.016,BD.h+.016,.012),fm));fr.position.set(BD.x,BD.y,BD.z-.007);BD.g.add(fr);
+  const fc=new THREE.Mesh(new THREE.PlaneGeometry(BD.w,BD.h),new THREE.MeshBasicMaterial({map:BD.t,color:0xe4e9f2}));fc.position.set(BD.x,BD.y,BD.z);BD.g.add(fc);
+  [-.21,.21].forEach(d=>{const h=BD.y-BD.h/2-Y0,l=cast(new THREE.Mesh(new THREE.BoxGeometry(.012,h,.012),fm));l.position.set(BD.x+d,Y0+h/2,BD.z-.007);BD.g.add(l);});
+  const pd=cast(new THREE.Mesh(new THREE.CylinderGeometry(.03,.034,.012,48),std(0x2a2f3a,{metalness:.5,roughness:.35})));pd.position.set(PD.x,Y0+.006,PD.z);W.add(pd);
+  BD.dl=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xf5c45e}));W.add(BD.dl);}
+
+// ---------------- kamera ----------------
+let camAnim=null;
+function flyTo(target,pos,dur=1.4){if(RM)dur=.01;camAnim={t0:performance.now()/1000,dur,ft:controls.target.clone(),fp:camera.position.clone(),tt:target,tp:pos};}
+// panel (va telefonda HUD) egallamagan bo'sh joy, px
+// telefonda HUD tepada: uning kamida 96 px balandligi zaxiralanadi (matn uzunligi o'zgarganda ko'rinish sakramasin)
+function freeArea(){const W=innerWidth,H=innerHeight,r=$('#side').getBoundingClientRect();
+  if(r.left>W*.4&&r.top<H*.3)return{right:1,w:r.left,h:H-90}; // panel o'ngda: tepada sahna tugmalari, pastda HUD
+  const h=$('#hud').getBoundingClientRect(),t0=h.top<r.top*.5?Math.max(h.bottom,h.top+96):0;return{right:0,w:W,h:Math.max(80,r.top-t0),y0:t0,y1:r.top};}
+// kamera masofasi shunday tanlanadiki, yarim kengligi hw va yarim balandligi hh (m) bo'lgan ko'rinish bo'sh joyga sig'adi
+function fit(t,dir,hw,hh,dur){const F=freeArea(),H=innerHeight,T=Math.tan(camera.fov*Math.PI/360),D=Math.max(hw/(T*F.w/H),hh/(T*F.h/H));
+  flyTo(t,t.clone().addScaledVector(dir.normalize(),D),dur);}
+// nonius yaqindan: qarash chizig'i shkalaga deyarli tik (parallaks xatosi bo'lmasin)
+let userCam=false,rzT=0;
+function frame(s){const H=CLP.held.p;userCam=false;
+  if(s==='tortish'){fit(V3(-.17,Y0+.06,0),V3(.07,.24,.52),.25,.14);controls.minDistance=.06;controls.maxDistance=3;}
+  else if(s==='olchash'){if(VIEW==='nonius'){const x=CL.an?CL.an.L[CL.an.L.length-1].x:CL.x;fit(H.clone().add(V3((x+5)*MM,-1.2*MM,2*MM)),V3(0,.007,.042),.0145,.0148);}
+    else fit(V3(H.x+.05,H.y-.024,H.z),V3(.01,.05,.22),.085,.05);controls.minDistance=.012;controls.maxDistance=3;}
+  else{fit(V3(BD.x,Y0+.16,-.24),V3(.02,.18,.79),.32,.19);controls.minDistance=.06;controls.maxDistance=3;}}
+
+// ---------------- yorliqlar, HUD ----------------
+const lbs={};
+// md: 0 — nuqtadan o'ngda, 1 — chapda, 'a' — markazlab tepasida, 'c' — markazlab ostida
+function label(id,txt,col,pos,md){let e=lbs[id];if(!e){e=lbs[id]=document.createElement('div');e.className='lb';$('#labels').appendChild(e);}
+  if(!pos||!txt){e.style.display='none';return;}const v=pos.clone().project(camera);if(v.z>1||Math.abs(v.x)>1.3||Math.abs(v.y)>1.3){e.style.display='none';return;}
+  e.style.display='block';e.style.color=col;const t=AL(txt);if(e._t!==t){e._t=t;e.textContent=t;e.classList.toggle('st',t.includes('\n'));}const X=(v.x+1)/2*innerWidth,Y=(1-v.y)/2*innerHeight;
+  e.style.transform=md==='a'?`translate(${X}px,${Y}px) translate(-50%,-100%)`:md==='c'?`translate(${X}px,${Y}px) translateX(-50%)`:md?`translate(${X-8}px,${Y-8}px) translateX(-100%)`:`translate(${X+8}px,${Y-8}px)`;}
+const lbOff=(...ids)=>ids.forEach(k=>label(k,''));
+function hideLabels(keep){for(const k in lbs)if(!k.startsWith(keep))lbs[k].style.display='none';}
+function hud(h){const e=$('#hud');if(e._h!==h){e._h=h;e.innerHTML=h;}}
+const wp=(o,x,y,z)=>o.localToWorld(V3(x,y,z)); // guruhning mahalliy nuqtasi (mm) → dunyo
+
+// ---------------- tortish va o'lchash animatsiyalari ----------------
+// O'qishlar buyruq paytida hisoblanadi (determinizm), animatsiya ularni ketma-ket jadvalga yozadi; yangi buyruq kelsa, qolgani darhol yoziladi.
+function commitM(A){const it=A.L[A.i++],s=ms(A.k);if(it.clr)s.m=[];s.m.push(it.v);Object.assign(BAL,{last:it.v,ex:it.ex,ez:it.ez,on:A.k});}
+function commitL(A){const it=A.L[A.i++],s=ms(A.k);if(it.clr)s[A.q]=[];s[A.q].push(it.v);s.L[A.q]=it;CL.x=it.x;CL.w=it.w;}
+function finish(){if(BAL.an){while(BAL.an.i<BAL.an.L.length)commitM(BAL.an);BAL.an=null;}if(CL.an){while(CL.an.i<CL.an.L.length)commitL(CL.an);CL.an=null;CL.xv=CL.x;CL.wv=CL.w;}}
+function weigh(n){finish();const b=SB(),s=ms(b.k),L=[];let c=s.m.length;
+  for(let i=0;i<n;i++){const it=readM(b,nx(s,'m'));if(c>=3){it.clr=1;c=0;}c++;L.push(it);}
+  BAL.an={k:b.k,L,i:0,t0:NOW(),u:0,p0:b.o.position.clone()};if(RM)finish();}
+function meas(n){finish();const b=SB(),q=qq(b),s=ms(b.k),L=[];let c=s[q].length;
+  for(let i=0;i<n;i++){const it=readL(b,q,nx(s,q));if(c>=5){it.clr=1;c=0;}c++;L.push(it);}
+  CL.an={k:b.k,q,L,i:0,t0:NOW(),x0:CL.xv,w0:CL.wv};if(RM)finish();}
+const TB=.42,TC=.28,NOW=()=>performance.now()/1000; // bitta qo'yish va bitta o'lchash (s, devor soati bo'yicha): 3 × 0,42 va 5 × 0,28 — 1,5 s dan oshmaydi
+const panP=(b,it)=>V3(BL.x+it.ex*MM,BL.top+hh(b)*MM,BL.z+(it.ez-25)*MM);
+const smo=s=>s*s*(3-2*s);
+function animBal(){const A=BAL.an;if(!A)return;const b=B(A.k);let el=NOW()-A.t0,ch=0;
+  while(A.i<A.L.length&&el>=TB){const it=A.L[A.i];commitM(A);A.p0=panP(b,it);A.t0+=TB;el-=TB;ch=1;}
+  if(A.i>=A.L.length){BAL.an=null;b.o.position.copy(A.p0);b.o.quaternion.identity();renderPanel();return;}
+  if(ch)renderPanel();const E=panP(b,A.L[A.i]),u=A.u=clamp(el/TB,0,1);
+  if(u<.62){const s=smo(u/.62),P0=A.p0,up=.045;b.o.position.set(0,0,0).addScaledVector(P0,(1-s)**3).addScaledVector(P0.clone().setY(P0.y+up),3*s*(1-s)**2).addScaledVector(E.clone().setY(E.y+up),3*s*s*(1-s)).addScaledVector(E,s**3);}
+  else b.o.position.copy(E);b.o.quaternion.identity();}
+function animCal(){const A=CL.an;if(!A)return;let el=NOW()-A.t0,ch=0;
+  while(A.i<A.L.length&&el>=TC){const it=A.L[A.i];commitL(A);A.x0=it.x;A.w0=it.w;A.t0+=TC;el-=TC;ch=1;}
+  if(A.i>=A.L.length){CL.an=null;CL.xv=CL.x;CL.wv=CL.w;renderPanel();return;}
+  if(ch)renderPanel();const it=A.L[A.i],u=clamp(el/TC,0,1),op=Math.max(A.x0,it.x)+2.5;
+  if(u<.4){const s=smo(u/.4);CL.xv=A.x0+(op-A.x0)*s;CL.wv=A.w0+(it.w-A.w0)*s;}else{CL.xv=op+(it.x-op)*smo((u-.4)/.6);CL.wv=it.w;}}
+// surilgich holati: oxirgi o'qishdagi joyi yoki (hali o'lchanmagan bo'lsa) jismdan 4 mm ochiq
+function clT(){const b=SB(),q=qq(b),s=ms(b.k),it=s[q].length&&s.L[q];if(it){CL.x=it.x;CL.w=it.w;}else{CL.x=b.D[q]+4;CL.w=0;}}
+
+// ---------------- jismlarning joylashuvi ----------------
+const QI=new THREE.Quaternion(),QB=new THREE.Quaternion(),_q=new THREE.Quaternion(),_m4=new THREE.Matrix4(),_e=new THREE.Euler(),PT=V3(0,0,0);
+// shtangensirkulda o'lchanayotgan o'lcham x o'qiga keladi: silindr d — o'qi z bo'ylab, h — o'qi x bo'ylab; parallelepiped a, b yoki c qirrasi
+function oriQ(b,q,ph){if(b.sh==='c')return q==='d'?_q.setFromEuler(_e.set(Math.PI/2,ph,0)):_q.setFromEuler(_e.set(0,0,Math.PI/2));
+  if(q==='a')return _q.setFromEuler(_e.set(0,Math.PI/2,0));if(q==='b')return _q.setFromRotationMatrix(_m4.set(0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1));return _q.identity();}
+function tgt(b){if(b.k===SEL&&SCENE==='olchash'){const q=qq(b),w=CL.wv;CL.g.updateMatrixWorld();
+    PT.set(CL.xv/2,-30+(q==='d'?0:8*w),q==='d'?.6*b.D.h*w:0);CL.g.localToWorld(PT);return[PT,QB.copy(CL.g.quaternion).multiply(oriQ(b,q,w*3))];}
+  if(b.k===SEL&&SCENE==='natija')return[PT.set(PD.x,Y0+.012+hh(b)*MM,PD.z),QI];
+  if(BAL.on===b.k)return[PT.set(BL.x+BAL.ex*MM,BL.top+hh(b)*MM,BL.z+(BAL.ez-25)*MM),QI];
+  return[b.home,QI];}
+function place(b,dt){if(BAL.an&&BAL.an.k===b.k)return;const[p,q]=tgt(b),a=RM||b.o.position.distanceTo(p)<.004?1:1-Math.exp(-dt*9);b.o.position.lerp(p,a);b.o.quaternion.slerp(q,a);}
+
+// ---------------- sahnalarni chizish ----------------
+let tick=0;
+function lcdNow(){const b=SB(),A=BAL.an,z=BAL.tar?0:Math.round(BAL.z0*100)/100;
+  if(A){const u=A.u,v=A.L[A.i].v;if(u<.62)return[z,1];return[u<.88?v+Math.round(Math.sin(performance.now()/41)*2)/100:v,u>=.88];}
+  return[BAL.on?BAL.last:z,1];}
+function drawT(v){const b=SB(),s=ms(b.k);
+  label('t_b',b.n,'#ffffff',V3(b.o.position.x,b.o.position.y+(hh(b)+9)*MM,b.o.position.z),'a');
+  label('t_s',BAL.sh?'shamoldan himoya halqasi':'','#9fc4ff',wp(BL.g,76,142,-25));
+  const M=stat(s.m,DA.m);
+  hud(`<div class="k">Elektron tarozi · virtual o‘lchash (model)</div>Ko‘rsatish: <b>${f(v,2)} g</b> · tara: <b>${BAL.tar?'bajarildi':'qilinmagan'}</b> · himoya halqasi: <b>${BAL.sh?'bor':'yo‘q'}</b><br>${b.n}: tortishlar <b>${s.m.length}</b> / 3${M?` · m̄ = <b>${f(M.m,3)} g</b>`:''}`);}
+function nk(v){const N=Math.floor(v+1e-9);return[N,Math.round((v-N)*10)];}
+function drawO(){const b=SB(),q=qq(b),s=ms(b.k),a=s[q],it=a.length&&!CL.an?s.L[q]:null,S=stat(a,DA.l);
+  if(it&&VIEW==='nonius'){const[N,k]=nk(it.v);label('o_N',`N = ${N} mm\n▼`,'#ffd98a',wp(CL.g,N,8.6,2),'a');label('o_k',`▲\nk = ${k}`,'#ffd98a',wp(CL.g,CL.xv+.9*k,-10.3,3.9),'c');}else lbOff('o_N','o_k');
+  label('o_r',it&&VIEW!=='nonius'?`${q} = ${f(it.v,1)} mm`:'','#7dffc4',wp(CL.g,CL.xv+12,-30,0));
+  label('o_b',VIEW!=='nonius'?b.n:'','#ffffff',wp(CL.g,CL.xv/2,-56,0),'c');
+  const r=it?nk(it.v):null;
+  hud(`<div class="k">Shtangensirkul · virtual o‘lchash (model)</div>${CL.an?'O‘lchanmoqda: jag‘lar jismga yaqinlashtirilmoqda…':it?`${QN[q]} ${q}, ${a.length}-o‘lchash: N = <b>${r[0]} mm</b>, k = <b>${r[1]}</b> → L = N + kΔ = <b>${f(it.v,1)} mm</b>`:'Jag‘lar ochiq: o‘lchash uchun probelni bosing'}<br>${b.n}: ${QN[q]} ${q} — o‘lchashlar <b>${a.length}</b> / 5${S?` · ${q}̄ = <b>${f(S.m,2)} mm</b>`:''}`);}
+const fx=S=>S?rs(rr(S.m,S.D)):'—';
+function drawN(){const b=SB(),P=proc(b),s=ms(b.k);boardDraw(b,P);dims(b);
+  const C=V3(PD.x,Y0+.012+hh(b)*MM,PD.z),yT=C.y+hh(b)*MM,cy=b.sh==='c';
+  const S=q=>stat(s[q],DA.l),c=b.sh==='c'?b.D.d/2*MM:b.D.c/2*MM;
+  if(cy){label('n_d',`d = ${fx(S('d'))} mm`,'#ffd98a',V3(C.x,yT+.007,C.z),'a');label('n_h',`h = ${fx(S('h'))} mm`,'#ffd98a',V3(C.x+c+.009,C.y,C.z));lbOff('n_a','n_b','n_c');}
+  else{const z=C.z+b.D.a/2*MM;label('n_c',`c = ${fx(S('c'))} mm`,'#ffd98a',V3(C.x,yT+.007,z),'a');label('n_b',`b = ${fx(S('b'))} mm`,'#ffd98a',V3(C.x+c+.009,C.y,z));
+    label('n_a',`a = ${fx(S('a'))} mm`,'#ffd98a',V3(C.x-c-.008,C.y-hh(b)*MM+.002,C.z),1);lbOff('n_d','n_h');}
+  const n0=P.ok?P.id[0]:null;
+  hud(`<div class="k">Zichlik · virtual o‘lchash (model)</div>${P.ok?`${b.n}: V = <b>${f(P.V,2)} sm³</b> · ρ = m/V = <b>${rs(P.R,'g/sm³')}</b>, P = 0,95 · ε<sub>ρ</sub> = <b>${f(P.e*100,1)} %</b><br>${n0.in?`material: <b>${n0.M.n.toLowerCase()}</b> — jadval qiymati ${n0.M.t} g/sm³ xatolik oralig‘ida`:`jadvaldagi birorta materialga mos kelmaydi (eng yaqini ${n0.M.n.toLowerCase()}, ${n0.M.t} g/sm³)`}`:`${b.n}: o‘lchovlar to‘liq emas — probel bosilsa, yetishmaganlari bajariladi`}`);}
+// natija sahnasidagi o'lcham chiziqlari (jism tagchada turgan holatiga nisbatan)
+function dims(b){if(BD.dk===b.k)return;BD.dk=b.k;const C=V3(PD.x,Y0+.012+hh(b)*MM,PD.z),h2=hh(b)*MM,yT=C.y+h2,yB=C.y-h2,P=[],L=(a,c)=>P.push(a,c),t=.0025;
+  if(b.sh==='c'){const r=b.D.d/2*MM,y=yT+.005,x=C.x+r+.007;L(V3(C.x-r,y,C.z),V3(C.x+r,y,C.z));L(V3(C.x-r,y-t,C.z),V3(C.x-r,y+t,C.z));L(V3(C.x+r,y-t,C.z),V3(C.x+r,y+t,C.z));
+    L(V3(x,yB,C.z),V3(x,yT,C.z));L(V3(x-t,yB,C.z),V3(x+t,yB,C.z));L(V3(x-t,yT,C.z),V3(x+t,yT,C.z));}
+  else{const c=b.D.c/2*MM,a=b.D.a/2*MM,y=yT+.005,z=C.z+a,x=C.x+c+.007,xl=C.x-c-.005;L(V3(C.x-c,y,z),V3(C.x+c,y,z));L(V3(C.x-c,y-t,z),V3(C.x-c,y+t,z));L(V3(C.x+c,y-t,z),V3(C.x+c,y+t,z));
+    L(V3(x,yB,z),V3(x,yT,z));L(V3(x-t,yB,z),V3(x+t,yB,z));L(V3(x-t,yT,z),V3(x+t,yT,z));
+    const yb=yB+.002;L(V3(xl,yb,C.z-a),V3(xl,yb,C.z+a));L(V3(xl-t,yb,C.z-a),V3(xl+t,yb,C.z-a));L(V3(xl-t,yb,C.z+a),V3(xl+t,yb,C.z+a));}
+  BD.dl.geometry.dispose();BD.dl.geometry=new THREE.BufferGeometry().setFromPoints(P);}
+
+// ---------------- zichliklar shkalasi (panel va 3D taxta uchun bitta funksiya) ----------------
+function rhoChart(x,X,Y,w,h,P,sc){const fs=Math.round(10.5*sc),L=X+14*sc,R=X+w-14*sc,y1=Y+h*.4,X1=v=>L+v/12*(R-L);x.save();x.textAlign='center';
+  x.strokeStyle='rgba(160,180,220,.6)';x.lineWidth=sc;x.beginPath();x.moveTo(L,y1);x.lineTo(R,y1);x.stroke();x.fillStyle='#90a0c2';x.font=`${fs}px Inter,Arial`;
+  for(let v=0;v<=12;v++){x.fillRect(X1(v)-sc/2,y1,sc,(v%2?3:6)*sc);if(v%2===0)x.fillText(String(v),X1(v),y1+7*sc+fs);}
+  x.font=`600 ${fs}px Inter,Arial`;MK.forEach((k,i)=>{const M=MAT[k],a=X1(M.lo),c=X1(M.hi),lv=[0,0,1,2,0][i];x.fillStyle=M.c;x.fillRect(a-1.5*sc,y1-5*sc,c-a+3*sc,10*sc);x.fillText(AL(M.n),(a+c)/2,y1-9*sc-lv*(fs+3*sc));});
+  if(!P||!P.ok){x.fillStyle='#90a0c2';x.font=`${fs}px Inter,Arial`;x.fillText(AL('Natija chiqqach, xatolik oralig‘i shu yerda kattalashtirib ko‘rsatiladi'),(L+R)/2,Y+h*.86);x.restore();return;}
+  const c0=P.R.x,D=P.R.D,hw=Math.min(2.5,Math.max(.12,3*D,P.id[0].d+2*D)),a0=c0-hw,a1=c0+hw,y2=Y+h*.8,X2=v=>L+(v-a0)/(a1-a0)*(R-L);
+  x.fillStyle='#ffffff';x.fillRect(X1(c0)-sc,y1-9*sc,2*sc,18*sc);
+  x.strokeStyle='rgba(245,196,94,.45)';x.setLineDash([3*sc,3*sc]);x.beginPath();x.moveTo(X1(a0),y1+8*sc);x.lineTo(L,y2-26*sc);x.moveTo(X1(a1),y1+8*sc);x.lineTo(R,y2-26*sc);x.stroke();x.setLineDash([]);
+  x.strokeStyle='rgba(160,180,220,.6)';x.beginPath();x.moveTo(L,y2);x.lineTo(R,y2);x.stroke();
+  const st=[.01,.02,.05,.1,.2,.5,1].find(s=>2*hw/s<=7),dd=st<.1?2:1;x.fillStyle='#90a0c2';x.font=`${fs}px Inter,Arial`;
+  for(let v=Math.ceil(a0/st-1e-9)*st;v<=a1+1e-9;v+=st){x.fillRect(X2(v)-sc/2,y2,sc,5*sc);x.fillText(f(v,dd),X2(v),y2+6*sc+fs);}
+  x.fillStyle='rgba(245,196,94,.38)';x.fillRect(X2(c0-D),y2-9*sc,X2(c0+D)-X2(c0-D),18*sc);x.strokeStyle='#f5c45e';x.lineWidth=1.5*sc;x.strokeRect(X2(c0-D),y2-9*sc,X2(c0+D)-X2(c0-D),18*sc);
+  x.font=`600 ${fs}px Inter,Arial`;let j=0;MK.forEach(k=>{const M=MAT[k];if(M.hi<a0||M.lo>a1)return;const a=X2(Math.max(M.lo,a0)),c=X2(Math.min(M.hi,a1));x.fillStyle=M.c;x.fillRect(a-1.5*sc,y2-4*sc,c-a+3*sc,8*sc);
+    x.fillText(AL(`${M.n} ${M.t}`),clamp((a+c)/2,L+40*sc,R-40*sc),y2-13*sc-(j++%2)*(fs+3*sc));});
+  x.fillStyle='#fff';x.beginPath();x.arc(X2(c0),y2,3.2*sc,0,7);x.fill();x.fillStyle='#ffd98a';x.fillText(AL(`ρ = ${rs(P.R,'g/sm³')}`),(L+R)/2,y2+9*sc+2*fs);x.restore();}
+// 3D taxta: chapda jadval, o'ngda shkala, pastda tanlangan jism natijasi
+function boardDraw(b,P){const key=b.k+(P.ok?P.R.x+'|'+P.R.D:'-')+NOMK;if(BD.key===key)return;BD.key=key;const x=BD.cx;
+  const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,'#13213b');g.addColorStop(1,'#0b1426');x.fillStyle=g;x.fillRect(0,0,1024,512);x.strokeStyle='rgba(120,170,255,.35)';x.lineWidth=3;x.strokeRect(6,6,1012,500);
+  x.textAlign='left';x.fillStyle='#f5c45e';x.font='600 30px Inter,Arial';x.fillText(AL('Moddalar zichligi jadvali, g/sm³'),30,52);
+  MK.forEach((k,i)=>{const M=MAT[k],y=118+i*62;x.fillStyle=M.c;x.fillRect(30,y-22,22,22);x.fillStyle='#e8eefc';x.font='28px Inter,Arial';x.textAlign='left';x.fillText(AL(M.n),64,y);x.textAlign='right';x.font='600 28px Inter,Arial';x.fillText(M.t,300,y);});
+  rhoChart(x,320,66,690,370,P,2.15);x.textAlign='left';x.font='600 26px Inter,Arial';x.fillStyle='#ffffff';
+  const n0=P.ok?P.id[0]:null;if(P.ok){x.font='22px Inter,Arial';x.fillStyle='#cfd9ef';x.fillText(AL(`m = ${rs(rr(P.M.m,P.M.D),'g')};   V = ${f(P.V,2)} sm³`),30,458);}
+  x.font='600 26px Inter,Arial';x.fillStyle='#ffffff';x.fillText(AL(P.ok?`${b.n}: ρ = ${rs(P.R,'g/sm³')} → ${n0.in?n0.M.n.toLowerCase():'mos material yo‘q'}`:`${b.n}: o‘lchovlar hali to‘liq emas`),30,494);BD.t.needsUpdate=true;}
+
+// ---------------- panel ----------------
+const seg=(a,list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button type="button" class="btn${String(cur)===String(k)?' on':''}" data-${a}="${k}">${t}</button>`).join('')}</div>`;
+const BSEG=()=>seg('body',BOD.map(b=>[b.k,b.n]),SEL);
+const pm=S=>{const R=rr(S.m,S.D);return`${f(R.x,R.dp)} ± ${f(R.D,R.dp)}`;};
+function tbl(y,a,dd,nmax,u){const S=stat(a,0);return`<table class="sci"><tr><th>№</th><th>${y}<sub>i</sub>, ${u}</th><th>${y}<sub>i</sub> − ${y}̄, ${u}</th></tr>${a.length?a.map((v,i)=>`<tr><td>${i+1}</td><td>${f(v,dd)}</td><td>${sg(S.dv[i],dd+1)}</td></tr>`).join(''):'<tr><td colspan="3">Hali o‘lchanmagan</td></tr>'}</table><p class="note">O‘qishlar soni: ${a.length} (laboratoriya ishida ${nmax} ta)</p>`;}
+// bitta kattalik bo'yicha hisob: o'rtacha, S, t, Δ_t, Δ_a, Δ, ε va yaxlitlangan natija
+function stTab(S,y,u,isM){const R=rr(S.m,S.D),k=isM?[3,4,3,2]:[2,3,3,1];
+  return`<table class="sci facts"><tr><td>O‘rtacha qiymat ${y}̄</td><td>${f(S.m,k[0])} ${u}</td></tr>`+
+   (S.n>1?`<tr><td>S<sub>${y}̄</sub> = √(Σ(${y}<sub>i</sub> − ${y}̄)²/(n(n − 1)))</td><td>${f(S.S,k[1])} ${u}</td></tr><tr><td>Styudent koeffitsiyenti (n = ${S.n}, P = 0,95)</td><td>t = ${f(S.t,2)}</td></tr><tr><td>Tasodifiy xatolik Δ<sub>t</sub> = tS<sub>${y}̄</sub></td><td>${f(S.Dt,k[2])} ${u}</td></tr>`:'<tr><td colspan="2">Bitta o‘qish: tasodifiy xatolikni baholab bo‘lmaydi</td></tr>')+
+   `<tr><td>Asbob xatoligi Δ<sub>a</sub></td><td>${f(S.da,k[3])} ${u}</td></tr><tr><td>Absolyut xatolik Δ${y} = √(Δ<sub>t</sub>² + Δ<sub>a</sub>²)</td><td>${f(S.D,3)} ${u}</td></tr><tr><td>Nisbiy xatolik ε<sub>${y}</sub> = Δ${y}/${y}̄</td><td>${f(S.e*100,2)} %</td></tr></table><div class="res">${y} = ${rs(R,u)}, P = 0,95</div>`;}
+function sumTab(b){const s=ms(b.k),r=(q,u,S,n)=>`<tr><td>${q}, ${u}</td><td>${n}</td><td>${S?pm(S):'—'}</td><td>${S?f(S.e*100,2)+' %':''}</td></tr>`;
+  return`<table class="sci"><tr><th>Kattalik</th><th>n</th><th>x̄ ± Δx</th><th>ε</th></tr>${r('m','g',stat(s.m,DA.m),s.m.length)}${qs(b).map(q=>r(q,'mm',stat(s[q],DA.l),s[q].length)).join('')}</table>`;}
+function truthHTML(){const b=SB(),M=mat(b),V=vOut(b);
+  return`<table class="sci facts"><tr><td>Material</td><td>${M.n}${b.k==='nom'?' (bo‘yoq ostida)':''}</td></tr><tr><td>Haqiqiy massa</td><td>${f(mTrue(b),3)} g</td></tr><tr><td>Haqiqiy o‘lchamlar</td><td>${qs(b).map(q=>`${q} = ${f(b.D[q],2)}`).join('; ')} mm</td></tr><tr><td>Tashqi hajm</td><td>${f(V,3)} sm³</td></tr>`+
+   (b.cav?`<tr><td>Ichidagi yopiq bo‘shliq</td><td>${f(vCav(b),2)} sm³</td></tr><tr><td>Metall zichligi; o‘rtacha zichlik m/V</td><td>${f(M.r,2)}; ${f(mTrue(b)/V,3)} g/sm³</td></tr>`:`<tr><td>Zichlik</td><td>${f(M.r,2)} g/sm³</td></tr>`)+'</table>';}
+const foot=()=>`<div class="card" id="cT"><label class="chk"><input type="checkbox" id="cktr"${TRUTH?' checked':''}>Modeldagi haqiqiy qiymat</label>${TRUTH?truthHTML():''}<div class="row" style="margin-top:8px"><button type="button" class="btn" id="bnew">Yangi tajriba (boshqa namuna)</button><button type="button" class="btn" id="brs">↺ Qaytadan <small>(R)</small></button></div><p class="note">Jadvallardagi o‘qishlar — virtual o‘lchash (model): modeldagi haqiqiy qiymatga usulga xos tasodifiy chetlanish qo‘shilib, asbob bo‘linishiga yaxlitlangan. Hisobotga faqat o‘zingiz o‘lchagan qiymatlarni yozing.</p></div>`;
+function natHTML(b,P){const cy=b.sh==='c',R=P.R,n0=P.id[0],e=v=>f(v*100,2),lo=R.x-R.D,hi=R.x+R.D,T=P.T,mx=T.reduce((a,c)=>c[1]*c[2]>a[1]*a[2]?c:a);
+  const nm=([q,,k])=>k>1?'2ε<sub>d</sub>':`ε<sub>${q}</sub>`,rows=[['m','g',P.M]].concat(qs(b).map(q=>[q,'mm',P.D[q]])).map(([q,u,S])=>`<tr><td>${q}, ${u}</td><td>${S.n}</td><td>${pm(S)}</td><td>${e(S.e)} %</td></tr>`).join('');
+  const why=cy?(mx[0]==='d'?`Diametr formulada kvadratda qatnashadi, shuning uchun uning nisbiy xatoligi ikki marta olinadi: 2ε<sub>d</sub> = ${e(2*P.D.d.e)} % — eng katta hissa.`:`Eng katta hissa: ${nm(mx)} = ${e(mx[1]*mx[2])} %.`):
+   `Asbob xatoligi (0,1 mm) hamma qirralarda bir xil, nisbiy xatolik esa qirra qancha qisqa bo‘lsa, shuncha katta: eng katta hissa ${nm(mx)} = ${e(mx[1])} % (${mx[0]} = ${f(P.D[mx[0]].m,2)} mm).`;
+  const bars=T.map(t=>`<div class="r"><span>${nm(t)}</span><div class="t"><i style="width:${clamp(t[1]*t[2]/(mx[1]*mx[2])*100,1,100)}%;background:${t[0]==='m'?'#4ef2b0':'#f5c45e'}"></i></div><b>${e(t[1]*t[2])} %</b></div>`).join('');
+  let v;if(n0.in)v=`<span class="ok">✓</span> Jism materiali — <b>${n0.M.n.toLowerCase()}</b>: jadval qiymati ${n0.M.t} g/sm³ ishonchli oraliq ${f(lo,R.dp)} … ${f(hi,R.dp)} g/sm³ ichida; boshqa materiallar bu oraliqdan uzoq.`;
+  else if(n0.d<=3*R.D)v=`<span class="no">✗</span> Eng yaqini — ${n0.M.n.toLowerCase()} (${n0.M.t} g/sm³), lekin farq ${f(n0.d,R.dp)} g/sm³ xatolikdan katta: o‘lchashlarni takrorlang, tara va nol holatni tekshiring.`;
+  else v=`<span class="no">✗</span> Natija jadvaldagi birorta materialga mos kelmaydi: eng yaqini ${n0.M.n.toLowerCase()} (${n0.M.t} g/sm³), farq ${f(n0.d,2)} g/sm³ — xatolikdan ${fi(n0.d/R.D)} marta katta. Jism ichida bo‘shliq bo‘lishi (o‘rtacha zichlik kichik chiqadi) yoki u jadvalda yo‘q boshqa qotishma bo‘lishi mumkin.`+
+   (b.k==='bos'?` Jismning rangi sariq — latunga o‘xshaydi. Agar u latundan bo‘lsa, ichidagi bo‘shliq hajmi V − m/ρ<sub>latun</sub> = ${f(P.V-P.M.m/8.4,1)} … ${f(P.V-P.M.m/8.7,1)} sm³.`:'');
+  const mt=MK.map(k=>P.id.find(o=>o.k===k)).map(o=>`<tr><td>${o.M.n}</td><td>${o.M.t}</td><td>${f(o.d,2)}</td><td>${o.in?'<span class="ok">oraliqda ✓</span>':'<span class="no">tashqarida</span>'}</td></tr>`).join('');
+  return`<div class="card" id="nA"><h4>Bevosita o‘lchangan kattaliklar</h4><table class="sci"><tr><th>Kattalik</th><th>n</th><th>x̄ ± Δx</th><th>ε</th></tr>${rows}</table></div>
+  <div class="card" id="nB"><h4>Hajm va zichlik</h4><table class="sci facts"><tr><td>${cy?'V = πd̄²h̄/4':'V = āb̄c̄'}</td><td>${f(P.V,2)} sm³</td></tr><tr><td>ρ = m̄/V</td><td><b>${f(P.rho,3)} g/sm³</b></td></tr><tr><td>SI birligida</td><td>${fi(P.rho*1000)} kg/m³</td></tr></table></div>
+  <div class="card" id="nC"><h4>Bilvosita o‘lchash xatoligi</h4><p class="note">${cy?`ε<sub>ρ</sub> = √(ε<sub>m</sub>² + (2ε<sub>d</sub>)² + ε<sub>h</sub>²) = √(${e(P.M.e)}² + (2 · ${e(P.D.d.e)})² + ${e(P.D.h.e)}²) %`:`ε<sub>ρ</sub> = √(ε<sub>m</sub>² + ε<sub>a</sub>² + ε<sub>b</sub>² + ε<sub>c</sub>²) = √(${e(P.M.e)}² + ${e(P.D.a.e)}² + ${e(P.D.b.e)}² + ${e(P.D.c.e)}²) %`}</p><div class="bars">${bars}</div>
+   <table class="sci facts"><tr><td>Nisbiy xatolik ε<sub>ρ</sub></td><td><b>${f(P.e*100,1)} %</b></td></tr><tr><td>Absolyut xatolik Δρ = ε<sub>ρ</sub>ρ</td><td>${f(P.Dr,3)} g/sm³</td></tr></table><p class="note">${why} Massaning hissasi (${e(P.M.e)} %) deyarli sezilmaydi.</p></div>
+  <div class="card" id="nD"><h4>Natija</h4><div class="res">ρ = ${rs(R,'g/sm³')}, P = 0,95</div><p class="note">Ishonchli oraliq: ${f(lo,R.dp)} … ${f(hi,R.dp)} g/sm³.</p></div>
+  <div class="card" id="nE"><h4>Materialni aniqlash</h4><canvas class="plot" id="pln" style="height:168px"></canvas><p class="note">${v}</p><table class="sci" style="margin-top:6px"><tr><th>Material</th><th>ρ<sub>jadval</sub>, g/sm³</th><th>farq</th><th></th></tr>${mt}</table></div>`;}
+function plotN(){const cv=$('#pln');if(!cv)return;const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(!r.width)return;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);rhoChart(x,0,0,r.width,r.height,proc(SB()),1);}
+function renderPanel(){const el=$('#sideInner'),b=SB(),s=ms(b.k);let h;
+  if(SCENE==='tortish'){const M=stat(s.m,DA.m),z0=f(Math.round(BAL.z0*100)/100,2);
+    h=`<div class="kicker">1-sahna · tarozida tortish</div><h2>Massani o‘lchash</h2>
+    <p>Elektron tarozining bo‘linish qiymati 0,01 g. Bo‘sh palla avval TARA tugmasi bilan nolga keltiriladi, so‘ng jism uch marta — har safar pallaga qaytadan qo‘yib — tortiladi. Shamoldan himoya halqasi havo oqimlari ta’sirini kamaytiradi.</p>
+    <div class="card"><h4>Jism</h4>${BSEG()}<p class="note">${b.look}</p></div>
+    <div class="card" id="cb"><h4>Tarozi</h4><div class="row"><button type="button" class="btn" id="btar">→0← TARA</button><button type="button" class="btn gold" id="bgo">▶ Tortish <small>(probel)</small></button><button type="button" class="btn" id="bw3">3 marta</button></div>
+    <label class="chk"><input type="checkbox" id="cksh"${BAL.sh?' checked':''}>Shamoldan himoya halqasi</label>
+    <p class="note">Bo‘linish qiymati 0,01 g, asbob xatoligi Δm = 0,02 g. ${BAL.tar?`Tara bajarildi: bo‘sh palla ${z0} g o‘rniga 0,00 g ko‘rsatadi.`:`Tara qilinmagan: bo‘sh palla ${z0} g ko‘rsatmoqda — bu qiymat har bir o‘qishga qo‘shiladi (sistematik xatolik).`}</p></div>
+    <div class="card" id="cm"><h4>Massa · <span class="virt">virtual o‘lchash (model)</span></h4>${tbl('m',s.m,2,3,'g')}${M?stTab(M,'m','g',1):''}</div>${foot()}`;}
+  else if(SCENE==='olchash'){const q=qq(b),a=s[q],S=stat(a,DA.l),it=a.length?s.L[q]:null,r=it?nk(it.v):null;
+    h=`<div class="kicker">2-sahna · shtangensirkul</div><h2>O‘lchamlarni o‘lchash</h2>
+    <p>Nonius 10 bo‘limli, ularning umumiy uzunligi 9 mm; nonius qiymati (aniqligi) Δ = 0,1 mm. O‘qish L = N + kΔ: N — nonius nolidan chapdagi butun millimetrlar, k — asosiy shkala chizig‘i bilan aniq ustma-ust tushgan nonius chizig‘ining tartib raqami.</p>
+    <div class="card"><h4>Jism va kattalik</h4>${BSEG()}${seg('q',qs(b).map(k=>[k,`${QN[k]} ${k}`]),q)}${seg('view',[['umumiy','Umumiy ko‘rinish'],['nonius','Nonius yaqindan']],VIEW)}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn gold" id="bgo">▶ O‘lchash <small>(probel)</small></button><button type="button" class="btn" id="bm5">5 marta</button></div></div>
+    <div class="card" id="cr"><h4>Nonius bo‘yicha o‘qish</h4><p class="note">Nonius 10 bo‘limli, umumiy uzunligi 9 mm: Δ = 1 mm − 0,9 mm = 0,1 mm.</p>${it?`<table class="sci facts"><tr><td>Nonius nolidan chapdagi butun millimetrlar N</td><td>${r[0]} mm</td></tr><tr><td>Mos tushgan nonius chizig‘i k</td><td>${r[1]}</td></tr><tr><td>L = N + kΔ</td><td><b>${r[0]} + ${r[1]} · 0,1 = ${f(it.v,1)} mm</b></td></tr></table>`:'<p class="note">Jag‘lar ochiq: «O‘lchash» tugmasini bosing.</p>'}</div>
+    <div class="card" id="cs"><h4>${b.n}: yig‘ma</h4>${sumTab(b)}</div>
+    <div class="card" id="cq"><h4>${QN[q]} ${q} · <span class="virt">virtual o‘lchash (model)</span></h4>${tbl(q,a,1,5,'mm')}${S?stTab(S,q,'mm',0):''}</div>${foot()}`;}
+  else{const P=proc(b);h=`<div class="kicker">3-sahna · natija</div><h2>Zichlik va material</h2><p>Zichlik bilvosita o‘lchanadi: ρ = m/V, ${b.sh==='c'?'silindr uchun V = πd²h/4':'parallelepiped uchun V = abc'}. Xatolik nisbiy xatoliklarni qo‘shish qoidasi bilan topiladi, natija moddalar zichligi jadvali bilan solishtiriladi.</p><div class="card"><h4>Jism</h4>${BSEG()}<p class="note">${b.look}</p></div>`+
+    (P.ok?natHTML(b,P):`<div class="card"><h4>O‘lchovlar to‘liq emas</h4><p class="note">Tortishlar: ${s.m.length} / 3; ${qs(b).map(q=>`${q}: ${s[q].length} / 5`).join('; ')}.</p><div class="row"><button type="button" class="btn gold" id="bfill">▶ Yetishmagan o‘lchovlarni bajarish <small>(probel)</small></button></div></div>`)+foot();}
+  el.innerHTML=h;bindPanel(el);if(SCENE==='natija')plotN();
+  try{if(SCENE==='tortish')drawT(lcdNow()[0]);else if(SCENE==='olchash')drawO();else drawN();}catch(e){} // HUD darhol yangilanadi
+  if(FOC){const c=$('#'+FOC);if(c){c.classList.add('foc');el.scrollTop=c.offsetTop-8;}}}
+function bindPanel(el){const U=fn=>()=>{FOC='';fn();renderPanel();},on=(id,fn)=>{const e=$('#'+id);if(e)e.onclick=U(fn);};
+  $$('[data-body]',el).forEach(x=>x.onclick=U(()=>{setBody(x.dataset.body);if(SCENE==='olchash')frame(SCENE);}));
+  $$('[data-q]',el).forEach(x=>x.onclick=U(()=>setQ(x.dataset.q)));
+  $$('[data-view]',el).forEach(x=>x.onclick=U(()=>{VIEW=x.dataset.view;frame('olchash');}));
+  on('bgo',go);on('bw3',()=>weigh(3));on('bm5',()=>meas(5));on('btar',()=>tare());on('bfill',()=>fill());on('bnew',()=>newSeed());on('brs',()=>resetScene(SCENE));
+  const sh=$('#cksh');if(sh)sh.onchange=e=>{BAL.sh=e.target.checked;FOC='';renderPanel();};
+  const tr=$('#cktr');if(tr)tr.onchange=e=>{TRUTH=e.target.checked;truthVis();FOC='';renderPanel();};}
+
+// ---------------- boshqaruv ----------------
+let toastT;function toast(s){const t=$('#toast');t.textContent=AL(s);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200);}
+function setSeed(v){finish();SEED=v;MS={};Object.assign(BAL,{tar:false,on:null,z0:.03+.06*RNG('z0')()});NOMK=MK[Math.floor(RNG('nom')()*5)];clT();CL.xv=CL.x;CL.wv=CL.w;}
+function newSeed(){setSeed(hs('y'+SEED)%89989+11);toast(`Yangi tajriba: boshqa namuna (urug‘ ${SEED}). O‘lchovlar tozalandi, tarozini qaytadan tara qiling.`);}
+function setBody(k){finish();if(!BOD.some(b=>b.k===k))return;SEL=k;BAL.on=null;clT();}
+function setQ(q){finish();if(!qs(SB()).includes(q))return;Q[SEL]=q;clT();if(SCENE==='olchash')frame(SCENE);}
+function tare(){finish();BAL.tar=true;BAL.on=null;BAL.press=.25;toast('TARA: bo‘sh palla nolga keltirildi — displeyda 0,00 g.');}
+function fill(w){finish();const b=SB(),s=ms(b.k),use=q=>typeof w!=='string'||w.includes(q);
+  if(use('m')){BAL.tar=true;BAL.on=null;while(s.m.length<3)s.m.push(readM(b,nx(s,'m')).v);}
+  qs(b).forEach(q=>{if(use(q))while(s[q].length<5){const it=readL(b,q,nx(s,q));s[q].push(it.v);s.L[q]=it;}});clT();}
+function go(){if(SCENE==='tortish')weigh(1);else if(SCENE==='olchash')meas(1);else fill(true);}
+function resetScene(sc){finish();const b=SB(),s=ms(b.k);
+  if(sc==='tortish'){s.m=[];BAL.on=null;}else if(sc==='olchash'){const q=qq(b);s[q]=[];delete s.L[q];}else{MS[b.k]=null;delete MS[b.k];}clT();}
+function truthVis(){const b=B('bos');b.mt.opacity=TRUTH?.36:1;b.mt.depthWrite=!TRUTH;b.cm.visible=TRUTH;b.m3.castShadow=!TRUTH;}
+function setScene(s){
+  if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');}finish();if(s!==SCENE)BAL.on=null;SCENE=s;
+  hideLabels({tortish:'t_',olchash:'o_',natija:'n_'}[s]);BD.dl.visible=s==='natija';BD.g.visible=s!=='olchash';
+  $$('#scenes .btn').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s);});
+  clT();frame(s);renderPanel();}
+function toggleFull(){const d=document,q=r=>{if(r&&r.catch)r.catch(()=>{});};try{if(d.fullscreenElement)q(d.exitFullscreen&&d.exitFullscreen());else q((d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement));}catch(e){}}
+function bindUI(){
+  $$('#scenes .btn').forEach(b=>b.onclick=()=>{FOC='';setScene(b.dataset.s);});
+  $('#soloFull').onclick=toggleFull;
+  document.addEventListener('fullscreenchange',()=>$('#soloFull').classList.toggle('on',!!document.fullscreenElement));
+  addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.nodeName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;
+    const k=e.key;FOC='';
+    if(k>='1'&&k<='3')setScene(SCN[+k-1]);else if(k==='f'||k==='F')toggleFull();else if(k==='r'||k==='R'){resetScene(SCENE);renderPanel();}
+    else if(k===' '&&e.target.nodeName!=='BUTTON'){e.preventDefault();go();renderPanel();}});
+}
+// ota sahifadagi «Ovozli namoyish»: {k3d:1, s, seed, body, q, view, shield, truth, clear, reset, tare, fill, weigh, meas, go, measure, new, focus}
+//  s — tortish | olchash | natija; seed — butun son (yangi urug': barcha o'lchovlar tozalanadi, tara bekor bo'ladi);
+//  body — al | lat | pol | mis | nom | bos; q — d | h (silindr) yoki a | b | c (parallelepiped); view — umumiy | nonius;
+//  shield, truth — true/false; clear, reset — joriy sahnadagi seriyani tozalash; tare — tarozini nolga keltirish;
+//  fill — tanlangan jismning yetishmagan o'lchovlarini (tara bilan) darhol bajarish: true — hammasi, satr — faqat shu kattaliklar (masalan 'md'); weigh — 1…3 marta tortish; meas — 1…5 marta o'lchash;
+//  go, measure — probel amali; new — yangi urug'; focus — paneldagi karta: tarozi | massa | nonius | jadval | yigma | olch | hajm | xato | natija | material | haqiqiy.
+const FOCM={tarozi:'cb',massa:'cm',nonius:'cr',jadval:'cq',yigma:'cs',olch:'nA',hajm:'nB',xato:'nC',natija:'nD',material:'nE',haqiqiy:'cT'};
+function tellParent(){if(INFRAME)try{window.parent.postMessage({k3d:'ready'},location.origin==='null'?'*':location.origin);}catch(e){}}
+function command(d){
+  let fresh=false;if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');fresh=true;}
+  const s=SCN.includes(d.s)?d.s:SCENE;if(fresh||s!==SCENE)setScene(s);
+  finish();
+  if(typeof d.seed==='number'&&isFinite(d.seed))setSeed(clamp(Math.round(d.seed),0,1e9));
+  if(typeof d.body==='string')setBody(d.body);
+  if(typeof d.q==='string'&&qs(SB()).includes(d.q))Q[SEL]=d.q;
+  if(d.view==='umumiy'||d.view==='nonius')VIEW=d.view;
+  if(typeof d.shield==='boolean')BAL.sh=d.shield;
+  if(typeof d.truth==='boolean'&&d.truth!==TRUTH){TRUTH=d.truth;truthVis();}
+  if(d.clear===true||d.reset===true)resetScene(SCENE);
+  if(d.tare===true)tare();
+  if(d.fill===true)fill();else if(typeof d.fill==='string'&&/^[mdhabc]{1,4}$/.test(d.fill))fill(d.fill);
+  if(typeof d.weigh==='number'&&isFinite(d.weigh))weigh(clamp(Math.round(d.weigh),1,3));
+  if(typeof d.meas==='number'&&isFinite(d.meas))meas(clamp(Math.round(d.meas),1,5));
+  if(d.go===true||d.measure===true)go();
+  if(d.new===true)newSeed();
+  FOC=FOCM[d.focus]||'';clT();frame(SCENE);renderPanel();
+}
+addEventListener('message',e=>{
+  if(e.source!==window.parent||(location.origin!=='null'&&e.origin!==location.origin))return;
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.k3d==='ping'){if(READY)tellParent();return;}
+  if(d.k3d!==1||!READY)return;
+  try{command(d);}catch(err){console.error(err);}
+});
+let last=0;
+function animate(){requestAnimationFrame(animate);const now=performance.now()/1000,dt=Math.min(.5,now-last);last=now;tick++; // haqiqiy vaqt: sekin kompyuterda ham harakatlar o'z vaqtida tugaydi
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;controls.target.lerpVectors(camAnim.ft,camAnim.tt,e);camera.position.lerpVectors(camAnim.fp,camAnim.tp,e);if(u>=1)camAnim=null;}
+  animBal();animCal();
+  if(!CL.an){const a=RM?1:Math.min(1,dt*10);CL.xv+=(CL.x-CL.xv)*a;CL.wv+=(CL.w-CL.wv)*a;}CL.sl.position.x=CL.xv;
+  const P=SCENE==='olchash'?CLP.held:CLP.rest,a=RM?1:1-Math.exp(-dt*6);CL.g.position.lerp(P.p,a);CL.g.quaternion.slerp(P.q,a);
+  BOD.forEach(b=>place(b,dt));
+  const[v,st]=lcdNow();lcdDraw(v.toFixed(2),st,BAL.tar&&Math.abs(v)<.005);BL.shg.visible=BAL.sh;BAL.press=Math.max(0,BAL.press-dt);BL.tb.position.z=BAL.press>0?.3:1.5;
+  if(SCENE==='tortish')drawT(v);else if(SCENE==='olchash')drawO();else{drawN();if(tick%30===0)plotN();}
+  if(VOH>=0&&tick%20===0&&Math.abs(freeArea().y0-VOH)>6)viewOffset();
+  controls.update();STARS.position.copy(camera.position);
+  renderer.render(scene,camera);}
+function init(){
+  try{
+    if(!window.THREE)throw new Error('three.js yuklanmadi');
+    initThree();bindUI();setSeed(SEED);truthVis();
+    const want=SCN.find(s=>s===decodeURIComponent((location.hash||'').slice(1)));
+    const calm=want||RM;
+    SCENE=want||'tortish';
+    if(calm){document.body.classList.remove('intro');setScene(SCENE);}
+    else{ // qisqa kirish: kamera stol tepasidan tarozi tomonga tushadi
+      camera.position.set(-.55,Y0+.8,1.3);controls.target.set(0,Y0+.05,0);flyTo(V3(-.06,Y0+.06,-.02),V3(-.12,Y0+.45,.8),2.6);
+      introT=setTimeout(()=>{introT=null;document.body.classList.remove('intro');setScene(SCENE);},2600);}
+  }catch(err){console.error(err);const L=$('#loader');L.innerHTML='<div class="err">'+AL('3D modelni ishga tushirib bo‘lmadi. Brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.')+'<br><small></small></div>';L.querySelector('small').textContent=String(err&&err.message||err);return;}
+  $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},1000);
+  last=performance.now()/1000;animate();READY=true;tellParent();
+}
+init();
+</script>
+<script>
+// Yangi o'zbek alifbosi: DOM matnlari
+(function(){const AL=window.YAF_ALIF;if(!AL)return;const bad=/^(SCRIPT|STYLE|TEXTAREA)$/;
+ const fix=n=>{if(n.nodeType===3){const p=n.parentNode;if(!p||bad.test(p.nodeName))return;const v=n.nodeValue,w=AL.A(v);if(w!==v)n.nodeValue=w;}
+  else if(n.nodeType===1&&!bad.test(n.nodeName)){if(n.title){const t=AL.A(n.title);if(t!==n.title)n.title=t;}const al=n.getAttribute('aria-label');if(al){const t=AL.A(al);if(t!==al)n.setAttribute('aria-label',t);}n.childNodes.forEach(fix);}};
+ document.title=AL.A(document.title);fix(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</body></html>

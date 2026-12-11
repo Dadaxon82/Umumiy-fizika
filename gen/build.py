@@ -11,6 +11,7 @@ from lec_atom import L as L5
 from labs_a import B as B1
 from labs_b import B as B2
 from lab_intro import INTRO
+from lab3d import M as LAB3D
 import other
 from tours import T as TOURS
 from alifbo import html_to_new
@@ -123,12 +124,16 @@ JSONLD_BOOK = '<script type="application/ld+json">{"@context": "https://schema.o
 
 
 def sim3d_apps():
-    """Darslikdagi 3D model sahifalari: ma'ruzalardagi sim3d bloklarining `app` fayllari (standart — yadro-modellari.html, sim3d_one dagi kabi)."""
+    """Darslikdagi 3D model sahifalari: ma'ruzalardagi sim3d bloklarining `app` fayllari (standart — yadro-modellari.html, sim3d_one dagi kabi)
+    va laboratoriya ishlarining 3D modellari (gen/lab3d.py)."""
     apps = set()
     for L in LECT:
         c = L.get("sim3d")
         for b in (c if isinstance(c, list) else [c] if c else []):
             apps.add(b.get("app", "yadro-modellari.html"))
+    for b in LABS:
+        if b["n"] in LAB3D:
+            apps.add(LAB3D[b["n"]]["app"])
     return apps
 
 
@@ -283,11 +288,38 @@ SAFETY = {
 }
 
 
+VIRTUAL_NOTE = '<p class="muted" style="font-size:.85rem">Virtual model haqiqiy tajribaning o‘rnini bosmaydi: undan bashorat qilish va natijangizni tekshirish uchun foydalaning.</p>'
+
+
+def lab3d_title(b):
+    """Lab sahifasidagi 3D bo‘lim sarlavhasi: «Interaktiv model: <ish maqsadi> (3D)»."""
+    return f'Interaktiv model: {b["goal"].strip().rstrip(".")} (3D)'
+
+
+def lab3d_block(b, sims):
+    """Laboratoriya ishining 3D modeli (gen/lab3d.py): iframe, «Ovozli namoyish», topshiriqlar; mavjud 2D model pastda saqlanadi."""
+    n, m = b["n"], LAB3D[b["n"]]
+    uid = f"tour3d-l{n}"
+    lis = "".join(f"<li data-cmd='{json.dumps(p)}'>{t}</li>" for p, t in m["steps"])
+    h = (f'<div class="sim3d sim3d-solo"><p>{m["text"]}</p>'
+         f'<div class="sim3d-stage"><iframe src="{m["app"]}?embed=1&amp;tour=l{n}" loading="lazy" title="{esc(strip_tags(b["title"]))} — interaktiv 3D model" allow="fullscreen" allowfullscreen></iframe></div>'
+         f'<div class="tour-bar"><button class="voice-btn" type="button" data-tour3d="{uid}">{SPEAKER}<span>Ovozli namoyish</span></button>'
+         f'<span class="muted" style="font-size:.82rem">{m["hint"]}</span></div>'
+         f'<div class="tour-cap" aria-live="polite"></div><ol class="vh tour-steps" id="{uid}">{lis}</ol>'
+         f'<p class="muted" style="font-size:.85rem">{m["note"]}</p></div>')
+    h += f'<h3>Model bilan topshiriqlar</h3>{ul(m["simtask"], True)}'
+    for k, s in enumerate(sims):
+        h += f'<h3>2D model: {SIMNAME[s]}</h3>{sim_block(s, f"l{n}{k}")}'
+    return h + VIRTUAL_NOTE
+
+
 def lab_page(b):
     n = b["n"]
     sims = sims_of(b)
+    m3 = LAB3D.get(n)
     toc = [("maqsad", "Ishning maqsadi"), ("jihoz", "Asbob va jihozlar"), ("nazariy", "Nazariy asos"), ("tartib", "Bajarish tartibi"), ("jadval", "O‘lchash jadvali"), ("hisob", "Hisoblash va xatolik")]
-    if sims: toc.append(("model", "Virtual model"))
+    if m3: toc.append(("model", "Interaktiv model (3D)"))
+    elif sims: toc.append(("model", "Virtual model"))
     toc += [("kod", "Python bilan ishlov"), ("savollar", "Nazorat savollari"), ("xavfsizlik", "Xavfsizlik"), ("baho", "Hisobot va baholash")]
     lec = b["lec"]
     S = [sec("maqsad", 1, "Ishning maqsadi", f'<p>{b["goal"]}</p><p class="muted">Nazariy asos: <a href="lecture{lec}.html">{lec}-ma’ruza</a>. Ta’lim natijalari: {", ".join(f"<b>{t}</b>" for t in b["tn"])}. Hajmi: {lab_hours(b)} akademik soat{" (ikki mashg‘ulot)" if len(b["sess"]) > 1 else ""}.</p><div class="callout info"><b>Tayyorgarlik</b>Mashg‘ulotdan oldin nazariy asos va bajarish tartibini o‘qing, o‘lchash jadvalini daftarga chizib keling. Xatoliklarni hisoblash qoidalari: <a href="laboratoriya.html#xatolik">laboratoriya ishlariga kirish</a>.</div>'),
@@ -296,9 +328,11 @@ def lab_page(b):
          sec("tartib", 4, "Ishni bajarish tartibi", ul(b["steps"], True)),
          sec("jadval", 5, "O‘lchash natijalari jadvali", '<p class="muted">Quyida namunaviy (o‘quv) natijalar keltirilgan. Hisobotda o‘zingiz o‘lchagan qiymatlarni yozing.</p>' + table(b["table"][0], b["table"][1])),
          sec("hisob", 6, "Natijalarni hisoblash va xatolikni baholash", b["calc"])]
-    if sims:
+    if m3:
+        S.append(sec("model", 7, lab3d_title(b), lab3d_block(b, sims)))
+    elif sims:
         simh = "".join(f'{"<h3>" + SIMNAME[s] + "</h3>" if len(sims) > 1 else ""}{sim_block(s, f"l{n}{k}")}' for k, s in enumerate(sims))
-        S.append(sec("model", 7, "Virtual model (tayyorgarlik va tekshiruv uchun)", simh + '<p class="muted" style="font-size:.85rem">Virtual model haqiqiy tajribaning o‘rnini bosmaydi: undan bashorat qilish va natijangizni tekshirish uchun foydalaning.</p>'))
+        S.append(sec("model", 7, "Virtual model (tayyorgarlik va tekshiruv uchun)", simh + VIRTUAL_NOTE))
     k = len(S)
     S.append(sec("kod", k + 1, "Kompyuterda ishlov berish (Python)", f'<p class="muted">Kodni Google Colab yoki Jupyter’da ishga tushiring, namunaviy sonlar o‘rniga o‘z o‘lchovlaringizni kiriting va natijani qo‘lda hisob bilan solishtiring.</p>{code(f"code-{n}", b["code"])}'))
     S.append(sec("savollar", k + 2, "Nazorat savollari", ul(b["questions"], True)))
@@ -505,7 +539,16 @@ def sims_page():
            '<a class="secondary" href="lecture25.html#model">M25 · Atom tuzilishi</a><a class="secondary" href="lecture27.html#model">M27 · Atom yadrosi</a></div></div>')
     S.append(sec("yadro3d", len(groups) + 1, "3D ilmiy sayohatlar: koinot tuzilishi, geometrik optika, atom va atom yadrosi", y3))
     toc.append(("yadro3d", "3D ilmiy sayohatlar"))
-    S.append(sec("demo", len(groups) + 2, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
+    lab3 = "".join(f'<div class="card"><span class="badge">3D · WebGL</span><h3>L{lab_label(b)} · {b["title"]}</h3><p class="muted">{LAB3D[b["n"]]["card"]}</p>'
+                   f'<div class="actions"><a class="primary" href="{LAB3D[b["n"]]["app"]}" target="_blank" rel="noopener">▶ 3D modelni ochish</a>'
+                   f'<a class="secondary" href="lab{b["n"]}.html#model">{lab_label(b)}-laboratoriya ishi</a></div></div>' for b in LABS if b["n"] in LAB3D)
+    if lab3:
+        S.append(sec("lab3d", len(S) + 1, "Laboratoriya ishlarining 3D modellari",
+                     '<p class="muted">Har bir model laboratoriya ishining asboblari va bajarish tartibini takrorlaydi: o‘lchash, jadval, xatolik hisobi va natija. '
+                     'Modeldagi o‘lchovlar virtual — ular mashg‘ulotga tayyorlanish va o‘z natijangizni tekshirish uchun.</p>'
+                     f'<div class="grid grid-2">{lab3}</div>'))
+        toc.append(("lab3d", "Laboratoriya 3D modellari"))
+    S.append(sec("demo", len(S) + 1, "Namoyish: tebranishlar va fotoeffekt", sim_block("oscill", "s1") + '<div style="margin-top:1.4rem"></div>' + sim_block("photo", "s2")))
     toc.append(("demo", "Namoyish modellari"))
     html = head("Simulyatorlar", f"{len(SIMNAME) + N3D} ta interaktiv fizik model, shu jumladan {N3D} ta 3D model: mexanika, termodinamika, elektr, optika, atom fizikasi") + header("simulyatorlar.html") + '<main id="main">' + hero([("index.html", "Bosh sahifa"), ("", "Simulyatorlar")], "Interaktiv modellar", "Fizik jarayonlar simulyatorlari", "Har bir model tegishli ma’ruza yoki laboratoriya sahifasida ochiladi; modellar internetsiz ham ishlaydi.", [("c", f"{len(SIMNAME)} model"), ("v", "Ovozli namoyish")]) + doc(toc, S) + "</main>" + footer(sims=True)
     write("simulyatorlar.html", html)
@@ -679,6 +722,11 @@ if __name__ == "__main__":
     for L in LECT:
         for s in sims_of(L): assert s in SIMNAME, s
         lecture_page(L)
+    for n, m in LAB3D.items():  # 3D modellar: buyruqlar bir tirnoqli atributga sig‘ishi (ASCII, apostrofsiz) va maydonlar to‘liq bo‘lishi kerak
+        assert n in {b["n"] for b in LABS}, f"LAB3D: {n}-laboratoriya ishi yo‘q"
+        assert all(m.get(k) for k in ("app", "text", "note", "hint", "steps", "simtask", "card")), f"LAB3D[{n}]: maydon yetishmaydi"
+        for p, t in m["steps"]:
+            assert json.dumps(p).isascii() and "'" not in json.dumps(p), f"LAB3D[{n}]: buyruq {p}"
     for b in LABS:
         for s in sims_of(b): assert s in SIMNAME, s
         lab_page(b)
