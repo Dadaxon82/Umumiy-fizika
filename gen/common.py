@@ -37,7 +37,7 @@ ADD_LIT = {
 }
 WEB = [
     ("https://www.tdpu.uz", "www.tdpu.uz"), ("https://www.edu.uz", "www.edu.uz"), ("https://www.pedagog.uz", "www.pedagog.uz"),
-    ("https://www.ziyonet.uz", "www.ziyonet.uz"), ("https://ocw.mit.edu/courses/5-61-physical-chemistry-fall-2017/", "MIT OpenCourseWare: 5.61 Physical Chemistry"),
+    ("https://www.ziyonet.uz", "www.ziyonet.uz"), ("https://ocw.mit.edu/courses/5-61-physical-chemistry-fall-2017/", '<span lang="en">MIT OpenCourseWare: 5.61 Physical Chemistry</span>'),
 ]
 # Xalqaro darsliklar (mustaqil chuqurlashtirish uchun)
 INTL = {
