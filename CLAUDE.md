@@ -64,7 +64,7 @@ Natijalar `docs/audit/TEST_REPORT.md` va `docs/audit/AUDIT_PROGRESS.md` ga yozil
   - N/m — «nyuton taqsim metr» (nyuton metr emas);
   - darajalar «o‘nning … darajasi» deb o‘qiladi;
   - «ikki», «bir», «bitta» so‘zlarini «yarim yemirilish davri» oldiga qo‘ymang (2,5 yoki 1,5 davr deb eshitiladi).
-- MP3 ni qo‘lda tahrirlamang va ovozni almashtirmang: hamma MP3 qayta yaratiladi va tarixga ~100 MB qo‘shiladi.
+- MP3 ni qo‘lda tahrirlamang va ovozni almashtirmang: hamma MP3 qayta yaratiladi va tarixga ~200 MB qo‘shiladi (2026-12-11: 2275 ta MP3, 205 MB).
 - Haqiqatan tinglanmagan audio faylni «tekshirilgan» deb belgilamang. Avtomatik tekshiruv (mavjudligi, davomiyligi) tinglash o‘rnini bosmaydi.
 
 ## 3D modellar

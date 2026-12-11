@@ -11,6 +11,9 @@ Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizik
 - [docs/MASTER_PROMPT.md](docs/MASTER_PROMPT.md) — loyihaning asosiy texnik topshirig‘i (MASTER PROMPT, 2026-12-11).
 - [CLAUDE.md](CLAUDE.md) — repozitoriy bilan ishlashning doimiy qoidalari.
 - [docs/audit/AUDIT_PROGRESS.md](docs/audit/AUDIT_PROGRESS.md) — kompleks audit jurnali: bosqichlar, bajarilgan ishlar, keyingi vazifalar.
+- [docs/audit/FINAL_EXPERT_REPORT.md](docs/audit/FINAL_EXPERT_REPORT.md) — auditning yakuniy xulosasi: sonli natijalar, 100 ballik ichki baho (oldin va keyin), erishilmagan natijalar.
+- [docs/audit/ISSUE_TRACKER.csv](docs/audit/ISSUE_TRACKER.csv) — barcha topilmalar: fayl va qator, ilmiy asos, ustuvorlik, tuzatish, test natijasi, holat.
+- Mavzular bo‘yicha hisobotlar: [ilmiy ekspertiza](docs/audit/SCIENTIFIC_AUDIT.md), [formulalar](docs/audit/FORMULA_VALIDATION.md), [simulyatsiyalar](docs/audit/SIMULATION_VALIDATION.md), [animatsiyalar](docs/audit/ANIMATION_AUDIT.md), [ovoz](docs/audit/AUDIO_AUDIT.md), [pedagogika](docs/audit/PEDAGOGICAL_AUDIT.md), [foydalanish imkoniyati](docs/audit/ACCESSIBILITY_REPORT.md), [testlar](docs/audit/TEST_REPORT.md), [xalqaro tajriba](docs/audit/INTERNATIONAL_BENCHMARK.md), [qamrov](docs/audit/AUDIT_COVERAGE.csv), [o‘zgarishlar](docs/audit/CHANGELOG.md).
 
 ## Tarkibi
 
@@ -84,12 +87,16 @@ Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizik
 | 3D model — 31-laboratoriya ishi «Tashqi fotoeffekt hodisasini o‘rganish» (Three.js, ovozli namoyish bilan): Uch sahna: vakuumli fotoelement VAX i va Stoletov qonuni (to‘yinish toki yorug‘lik oqimiga proporsional, I·r² = const); yorug‘lik filtrlari bilan tormozlovchi kuchlanish eU<sub>z</sub> = hν − A; U<sub>z</sub>(ν) chizig‘ining qiyaligidan h = e·k, chiqish ishi va qizil chegara λ₀ = c/ν₀. | `fotoelement-modellari.html` |
 | 3D model — 33-laboratoriya ishi «Atomlar spektrlari bo‘yicha kompyuter tajribasi. Frank–Gers tajribasini o‘rganish» (Three.js, ovozli namoyish bilan): Uch sahna: vodorodning Balmer seriyasi (Bor modeli, prizmali spektroskop); 1/λ ning 1/n<sub>yu</sub>² ga bog‘liqligidan eng kichik kvadratlar usulida Ridberg doimiysi R; Frank–Gers tajribasida I(U) maksimumlari oralig‘i ΔU = E₁/e dan simob atomining birinchi qo‘zg‘alish energiyasi va λ = hc/E₁. | `spektr-frank-gers-modellari.html` |
 
+Avtomatik testlar (`tests/`, [tests/README.md](tests/README.md)): fizik konstantalar, laboratoriya kodlari, 36 ta 2D modelning ekrandagi natijasi analitik formulalar bilan, kontent va test savollari, WCAG ning statik qismi; Playwright brauzer testi (Chromium, Firefox, WebKit). GitHub Actions ularni har bir Pull Request da ishga tushiradi (`.github/workflows/tests.yml`).
+
 Ko‘p mashg‘ulotli ishlarning ikkinchi sahifalari (`lab7`, `lab14`, `lab16`, `lab32`) va eski manzillar (`lectures/`, `labs/`, `yoriqnomalar/`) yangi sahifalarga avtomatik yo‘naltiriladi.
 
 ## Imkoniyatlar
 
 - **O‘zbekcha ovozli o‘qish.** «Tinglash» tugmasi ma’ruza va laboratoriya matnlarini o‘qiydi: pauza, oldingi/keyingi xatboshi, tezlik, istalgan joydan boshlash. Formulalar so‘z bilan aytiladi. Ovoz oldindan tayyorlangan MP3 fayllardan (`audio/uz/`, Microsoft Edge neyron ovozi `uz-UZ-SardorNeural`) ijro etiladi; MP3 yo‘q joyda brauzer ovozi (Web Speech API) ishlatiladi.
 - **Interaktiv modellar.** Har bir model parametrlarni surgich bilan o‘zgartirish, natijani SI birliklarida ko‘rish va «Ovozli namoyish» rejimida bosqichma-bosqich tushuntirishni beradi.
+- **Animatsiyani boshqarish.** Harakatlanuvchi 2D modellarda «Pauza / Davom ettirish» tugmasi bor. Tizimda harakatni kamaytirish (`prefers-reduced-motion`) yoqilgan bo‘lsa, 2D modellar to‘xtatilgan holda ochiladi, 3D modellar ham buni hisobga oladi.
+- **Foydalanish imkoniyati.** Klaviatura bilan boshqarish, «asosiy mazmunga o‘tish» havolasi, 3D sahna va grafiklar uchun matnli nomlar. WCAG 2.2 AA ning avtomatik tekshiriladigan qismi (axe-core) yorug‘ va qorong‘i mavzuda tekshiriladi ([hisobot](docs/audit/ACCESSIBILITY_REPORT.md)).
 - **Yangi o‘zbek alifbosi** (Ö, Ğ, Ş, Ç): sahifalar yangi imloda ko‘rsatiladi, tarjima va ovoz uchun matn avtomatik 1995-yilgi lotin yozuviga qaytariladi; manba matnlar 1995-yilgi yozuvda saqlanadi (`gen/alifbo.py`, `js/alifbo.js`).
 - **UZ / RU / EN** (Google Translate), kun/tun rejimi, chop etish uslubi, elektron doska va telefonlarga moslashuv.
 - Shaxsiy ma’lumot to‘planmaydi: testlar brauzerning o‘zida tekshiriladi, hisob yaratilmaydi. Rasmiy topshiriqlar va baholash HEMIS’da.
@@ -170,13 +177,16 @@ O‘zgartirgandan so‘ng repozitoriya ildizida:
 ```bash
 python gen/build.py .            # barcha sahifalarni qayta yaratish
 python tools/check_pages.py .    # ichki havolalar, #ankorlar va fayl nomlari registrini tekshirish
+python -m pytest tests -q        # ilmiy, kontent va statik testlar
 ```
+
+Brauzer testi (`tests/e2e_browser.py`) va testlarning to‘liq ro‘yxati: [tests/README.md](tests/README.md).
 
 ## Ovoz fayllari
 
 GitHub’ga (`main`) yuklangach `.github/workflows/ovoz.yml` faqat yangi yoki o‘zgargan xatboshilar uchun MP3 yaratadi. Ovozni almashtirish: Actions → «Ovoz (o‘zbekcha MP3)» → Run workflow → `uz-UZ-SardorNeural` (erkak) yoki `uz-UZ-MadinaNeural` (ayol).
 
-Hajmi: `audio/uz/` da ~1500 ta MP3 (~100 MB, har biri o‘rtacha ~70 KB). Matn o‘zgarganda faqat o‘sha xatboshilar qayta ovozlanadi; eski MP3 lar o‘chiriladi, lekin git tarixida qoladi. Ovozni almashtirish barcha MP3 larni qayta yaratadi va tarixga yana ~100 MB qo‘shadi (GitHub Pages uchun tavsiya etilgan chegara — 1 GB), shuning uchun ovozni zarurat bo‘lmasa almashtirmang.
+Hajmi: `audio/uz/` da ~2300 ta MP3 (~205 MB, har biri o‘rtacha ~90 KB; 2026-12-11 holati). Matn o‘zgarganda faqat o‘sha xatboshilar qayta ovozlanadi; eski MP3 lar o‘chiriladi, lekin git tarixida qoladi. Ovozni almashtirish barcha MP3 larni qayta yaratadi va tarixga yana ~200 MB qo‘shadi (GitHub Pages uchun tavsiya etilgan chegara — 1 GB), shuning uchun ovozni zarurat bo‘lmasa almashtirmang.
 
 Lokal (Python 3.10+, `pip install edge-tts playwright` va `python -m playwright install chromium`):
 
