@@ -12,6 +12,11 @@ if str(GEN) not in sys.path:
     sys.path.insert(0, str(GEN))
 
 
+# Brauzer fixture'i bitta joyda ro‘yxatdan o‘tadi: bir jarayonda faqat bitta Playwright (sync) nusxasi ishlay oladi,
+# test modullari uni alohida import qilsa, har biriga yangi nusxa ochilib xato beradi (test_sims_physics, test_tts_speech).
+from simlib import sims  # noqa: E402,F401
+
+
 def load_gen():
     """gen/ modullarini import qiladi (build.py import paytida fayl yozmaydi)."""
     with contextlib.redirect_stdout(io.StringIO()):

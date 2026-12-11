@@ -199,9 +199,9 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
   };
   // qo'shimcha belgilar: EYuK (\mathcal E), strelkalar, hosila nuqtalari, antineytrino
   const DICT_X = {
-    uz: { Longrightarrow: 'demak', implies: 'demak', Leftrightarrow: 'mos', leftrightarrow: 'mos', longleftrightarrow: 'mos', perp: 'perpendikulyar', ne: 'teng emas', lesssim: 'taxminan kichik yoki teng', gtrsim: 'taxminan katta yoki teng', emf: 'EYuK', antinu: 'antineytrino', d1: 'ning hosilasi', d2: 'ning ikkinchi hosilasi' },
-    ru: { Longrightarrow: 'следовательно', implies: 'следовательно', Leftrightarrow: 'соответствует', leftrightarrow: 'соответствует', longleftrightarrow: 'соответствует', perp: 'перпендикулярно', ne: 'не равно', lesssim: 'меньше или порядка', gtrsim: 'больше или порядка', emf: 'ЭДС', antinu: 'антинейтрино', d1: 'производная', d2: 'вторая производная' },
-    en: { Longrightarrow: 'therefore', implies: 'therefore', Leftrightarrow: 'corresponds to', leftrightarrow: 'corresponds to', longleftrightarrow: 'corresponds to', perp: 'perpendicular to', ne: 'is not equal to', lesssim: 'less than about', gtrsim: 'greater than about', emf: 'emf', antinu: 'antineutrino', d1: 'dot', d2: 'double dot' }
+    uz: { Longrightarrow: 'demak', implies: 'demak', Leftrightarrow: 'mos', leftrightarrow: 'mos', longleftrightarrow: 'mos', perp: 'perpendikulyar', ne: 'teng emas', lesssim: 'taxminan kichik yoki teng', gtrsim: 'taxminan katta yoki teng', emf: 'EYuK', antinu: 'antineytrino', d1: 'ning hosilasi', d2: 'ning ikkinchi hosilasi', prime: 'shtrix' },
+    ru: { Longrightarrow: 'следовательно', implies: 'следовательно', Leftrightarrow: 'соответствует', leftrightarrow: 'соответствует', longleftrightarrow: 'соответствует', perp: 'перпендикулярно', ne: 'не равно', lesssim: 'меньше или порядка', gtrsim: 'больше или порядка', emf: 'ЭДС', antinu: 'антинейтрино', d1: 'производная', d2: 'вторая производная', prime: 'штрих' },
+    en: { Longrightarrow: 'therefore', implies: 'therefore', Leftrightarrow: 'corresponds to', leftrightarrow: 'corresponds to', longleftrightarrow: 'corresponds to', perp: 'perpendicular to', ne: 'is not equal to', lesssim: 'less than about', gtrsim: 'greater than about', emf: 'emf', antinu: 'antineutrino', d1: 'dot', d2: 'double dot', prime: 'prime' }
   };
   const GREEK_X = {
     uz: { xi: 'ksi', zeta: 'dzeta', Omega: 'omega', Lambda: 'lyambda', Sigma: 'sigma', Psi: 'psi', Theta: 'teta', vartheta: 'teta', varrho: 'ro', ell: 'el' },
@@ -209,13 +209,25 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     en: { xi: 'xi', zeta: 'zeta', Omega: 'omega', Lambda: 'lambda', Sigma: 'sigma', Psi: 'psi', Theta: 'theta', vartheta: 'theta', varrho: 'rho', ell: 'ell' }
   };
   Object.keys(DICT_X).forEach(l => { Object.assign(DICT[l], DICT_X[l]); Object.assign(GREEK[l], GREEK_X[l]); });
-  function tex2words(tex, lang) {
+  // Formuladagi yashirin ko'paytma: 2gh → 2·g·h, mg → m·g, dt → d·t — har bir harf alohida o'qiladi.
+  // Bo'laklar U+2062 (ko'rinmas ko'paytma) bilan bog'lanadi, shunda birlik qoidalari "2 m" ni "2 metr" qilmaydi; normUz uni bo'shliqqa aylantiradi.
+  // Indeks ichidagi qisqartmalar (max, kr, sh) va funksiya nomlari bo'linmaydi.
+  const TEXW = new Set(['sin', 'cos', 'tg', 'ctg', 'tan', 'cot', 'lg', 'ln', 'log', 'exp', 'max', 'min', 'lim', 'const', 'sh', 'ch', 'th', 'det', 'eff', 'opt', 'Re', 'Ox', 'Oy', 'Oz']);
+  function splitRun(w) {
+    const m = w.match(/^(\d+(?:[.,]\d+)*)?([A-Za-z]{1,4})$/);
+    if (!m || TEXW.has(m[2]) || (!m[1] && m[2].length === 1)) return w;
+    return (m[1] ? m[1] + '\u2062' : '') + [...m[2]].join('\u2062');
+  }
+  function tex2words(tex, lang, sub) {
     const W = DICT[lang] || DICT.uz, G = GREEK[lang] || GREEK.uz;
     let i = 0; const s = tex.replace(/\{,\}/g, ',').replace(/\^\*/g, '');
     const group = () => {
       while (s[i] === ' ') i++;
       if (s[i] === '{') { let d = 0, j = i; for (; j < s.length; j++) { if (s[j] === '{') d++; else if (s[j] === '}' && --d === 0) break; } const g = s.slice(i + 1, j); i = j + 1; return g; }
-      if (s[i] === '\\') { let j = i + 1; while (/[a-zA-Z]/.test(s[j] || '')) j++; const g = s.slice(i, Math.max(j, i + 2)); i = Math.max(j, i + 2); return g; }
+      if (s[i] === '\\') { let j = i + 1; while (/[a-zA-Z]/.test(s[j] || '')) j++; let k = Math.max(j, i + 2);
+        // _\text{kr}, _\mathrm{atm}: buyruq argumenti bilan bitta guruh, aks holda {kr} indeksdan tashqarida qolib harflarga bo'linadi
+        if (/^\\(text|mathrm|mathbf|operatorname|textbf)$/.test(s.slice(i, j))) { let m = k; while (s[m] === ' ') m++; if (s[m] === '{') { let d = 0; for (; m < s.length; m++) { if (s[m] === '{') d++; else if (s[m] === '}' && --d === 0) break; } k = m + 1; } }
+        const g = s.slice(i, k); i = k; return g; }
       return s[i++] || '';
     };
     const out = [];
@@ -232,7 +244,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
         else if (name === 'tilde' || name === 'widetilde') { const g = group(); out.push(g.trim() === '\\nu' ? W.antinu : tex2words(g, lang)); }
         else if (/^(text|mathrm|mathbf|operatorname|textbf)$/.test(name)) out.push(group());
         else if (/^(left|right|big|Big|bigg|Bigg)$/.test(name)) { if (s[i] === '\\') group(); else i++; }
-        else if (/^(quad|qquad|displaystyle|limits|nolimits|rangle|mathrm|,|;|!|prime)$/.test(name)) { /* bo'shliq */ }
+        else if (/^(quad|qquad|displaystyle|limits|nolimits|rangle|mathrm|,|;|!)$/.test(name)) { /* bo'shliq */ }
         else if (name === 'cdot' || name === 'times') out.push(W.times);
         else if (name === 'lt') out.push(W.lt);
         else if (name === 'gt') out.push(W.gt);
@@ -250,25 +262,26 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
         i++; const g = group();
         // asossiz daraja: izotop (\(^{60}\)Co → ^{60}, normUz uni "kobalt-60" qiladi) yoki belgi (\(^A_ZX\) → A)
         const nb = !out.length || out[out.length - 1] === '\u0001'; if (out[out.length - 1] === '\u0001') out.pop();
-        if (nb) { const e0 = tex2words(g, lang), e = e0.replace(/\s+/g, ''); out.push(lang === 'uz' && /^\d+m?$/.test(e) ? `^{${e}}` : e0); continue; }
+        if (nb) { const e0 = tex2words(g, lang, true), e = e0.replace(/\s+/g, ''); out.push(lang === 'uz' && /^\d+m?$/.test(e) ? `^{${e}}` : e0); continue; }
         // ishora: β⁻ → beta-minus, 4⁺ → 4-plyus
         if (/^[+\-−]$/.test(g)) { const b = out.pop() || ''; out.push(`${b}-${g === '+' ? W.plus : W.minus}`); continue; }
-        if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube); else if (g === '\\circ') out.push(W.circ); else if (g === '\\prime' || g === "'") { /* shtrix */ }
+        if (g === '2') out.push(W.sq); else if (g === '3') out.push(W.cube); else if (g === '\\circ') out.push(W.circ); else if (g === '\\prime' || g === "'") out.push(W.prime);
         else if (lang === 'uz') { const e = tex2words(g, lang); const simple = /^(minus )?[A-Za-z0-9]{1,3}$/.test(e); const b = out.pop() || ''; out.push(`${b} ning ${e}${simple ? '-darajasi' : ' darajasi'},`); }
         else out.push(`${W.pow} ${tex2words(g, lang)}`);
         continue;
       }
-      if (c === '_') { i++; const g = group(); if (out.length && /^\^\{\d+m?\}$/.test(out[out.length - 1])) continue; out.push(tex2words(g, lang)); continue; }
+      if (c === '_') { i++; const g = group(); if (out.length && /^\^\{\d+m?\}$/.test(out[out.length - 1])) continue; out.push(tex2words(g, lang, true)); continue; }
       if (c === '{' && s[i + 1] === '}') { out.push('\u0001'); i += 2; continue; }
       if (c === '{' || c === '}') { i++; continue; }
       if (c === '=') out.push(W.eq); else if (c === '+') out.push(W.plus); else if (c === '-' || c === '−') out.push(W.minus);
       else if (c === '<') out.push(W.lt); else if (c === '>') out.push(W.gt); else if (c === '/') out.push(W.over);
       else if (/[()[\]|&~]/.test(c)) out.push(' ');
-      else if (/[A-Za-z0-9]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z0-9.,‘ʻ’]/.test(s[j])) j++; out.push(s.slice(i, j)); i = j; continue; }
+      else if (/[A-Za-z0-9]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z0-9.,‘ʻ’]/.test(s[j])) j++; out.push(sub ? s.slice(i, j) : splitRun(s.slice(i, j))); i = j; continue; }
+      else if (c === "'") out.push(W.prime);
       else out.push(c);
       i++;
     }
-    return out.filter(x => x !== '\u0001').join(' ').replace(/\s+([,.])/g, '$1').replace(/\s{2,}/g, ' ').replace(/(\d) , (\d)/g, '$1,$2').trim();
+    return out.filter(x => x !== '\u0001').join(' ').replace(/\u2062/g, lang === 'uz' ? '\u2062' : ' ').replace(/\s+([,.])/g, '$1').replace(/\s{2,}/g, ' ').replace(/(\d) , (\d)/g, '$1,$2').trim();
   }
   function textOf(el) {
     let t = '';
@@ -289,6 +302,8 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
   /* ---- O'zbekcha neyron ovoz: oldindan tayyorlangan MP3 (barcha qurilmalarda bir xil) ---- */
   const SUPD = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
   const UNIT = { eV: 'elektron-volt', meV: 'millielektron-volt', keV: 'kiloelektron-volt', mA: 'milliamper', mkA: 'mikroamper', nA: 'nanoamper', pA: 'pikoamper', kA: 'kiloamper', A: 'amper', mV: 'millivolt', kV: 'kilovolt', mkV: 'mikrovolt', V: 'volt', mVt: 'millivatt', mkVt: 'mikrovatt', kVt: 'kilovatt', Vt: 'vatt', K: 'kelvin', Om: 'om', kOm: 'kiloom', MOm: 'megaom', mOm: 'milliom', mkm: 'mikrometr', nm: 'nanometr', mm: 'millimetr', sm: 'santimetr', km: 'kilometr', m: 'metr', ns: 'nanosekund', ps: 'pikosekund', fs: 'femtosekund', mks: 'mikrosekund', ms: 'millisekund', s: 'sekund', Hz: 'gers', kHz: 'kilogers', Gs: 'gers', kGs: 'kilogers', MGs: 'megagers', GGs: 'gigagers', TGs: 'teragers', mS: 'millisimens', S: 'simens', MHz: 'megagers', GHz: 'gigagers', THz: 'teragers', pF: 'pikofarad', nF: 'nanofarad', mkF: 'mikrofarad', F: 'farad', dB: 'detsibel', Gy: 'grey', rad: 'rad', T: 'tesla', W: 'vatt', Pa: 'paskal', J: 'joul', C: 'kulon', kg: 'kilogramm', g: 'gramm', mg: 'milligramm', N: 'nyuton', kN: 'kilonyuton', mN: 'millinyuton', kPa: 'kilopaskal', MPa: 'megapaskal', GPa: 'gigapaskal', hPa: 'gektopaskal', atm: 'atmosfera', mol: 'mol', kmol: 'kilomol', L: 'litr', ml: 'millilitr', kJ: 'kilojoul', MJ: 'megajoul', mJ: 'millijoul', cd: 'kandela', kd: 'kandela', sr: 'steradian', lm: 'lyumen', lk: 'lyuks', lx: 'lyuks', Bq: 'bekkerel', Sv: 'zivert', Wb: 'veber', Vb: 'veber', Gn: 'genri', mGn: 'milligenri', mkGn: 'mikrogenri', H: 'genri', mH: 'milligenri', Tl: 'tesla', mT: 'millitesla', mkT: 'mikrotesla', mTl: 'millitesla', mkTl: 'mikrotesla', MeV: 'megaelektron-volt', GeV: 'gigaelektron-volt', dptr: 'dioptriya', min: 'minut', soat: 'soat', sut: 'sutka', kVA: 'kilovolt-amper', mkF: 'mikrofarad', Kl: 'kulon', mKl: 'millikulon', mkKl: 'mikrokulon', nKl: 'nanokulon', dm: 'detsimetr', mkm: 'mikrometr', Angstrom: 'angstrem', u: 'atom massa birligi', aem: 'atom massa birligi', pm: 'pikometr', fm: 'femtometr' };
+  // songa bog'lanmagan birlik belgisi so'z bilan o'qiladi; mg va ml bu ro'yxatda yo'q: matnda ular ko'pincha m·g, m·l ko'paytmasi
+  const SOLO = new Set(['mm', 'sm', 'dm', 'km', 'mkm', 'nm', 'kg', 'lm', 'lk', 'kd', 'atm']);
   const UPROD = new Set(['N·m', 'N·s', 'J·s', 'eV·s', 'V·A', 'T·m', 'Pa·s', 'kg·m', 'kg·K', 'kg·s', 'mol·K', 'm·K', 'kd·sr', 'cd·sr', 'L·s', 'om·m', 'Om·m', 'C·m', 'Kl·m', 'Vt·s', 'kVt·soat']);
   const DEN = ['', 'o‘ndan', 'yuzdan', 'mingdan', 'o‘n mingdan', 'yuz mingdan', 'milliondan'];
   const LET = { a: 'a', b: 'be', c: 'se', d: 'de', e: 'e', f: 'ef', g: 'ge', h: 'ha', i: 'i', j: 'je', k: 'ka', l: 'el', m: 'em', n: 'en', p: 'pe', q: 'ku', r: 'er', s: 'es', t: 'te', v: 've', w: 'dubl-ve', x: 'iks', y: 'igrek', z: 'zet' };
@@ -330,9 +345,13 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
     s = s.replace(/(\d+),(\d+)/g, (m, a, b) => b.length < DEN.length ? `${a} butun ${DEN[b.length]} ${parseInt(b, 10)}` : m);
     s = s.replace(/(\d)\s*[–—-]\s*(\d+)/g, '$1 dan $2 gacha');
     s = s.replace(/\s*\/\s*/g, ' bo‘lingan ').replace(/\s*=\s*/g, ' teng ').replace(/\s*≈\s*/g, ' taxminan ').replace(/\s*→\s*/g, ', keyin ').replace(/\s*[≤]\s*/g, ' kichik yoki teng ').replace(/\s*[≥]\s*/g, ' katta yoki teng ');
+    // formuladagi yashirin ko'paytma (tex2words, U+2062) endi alohida so'zlar; matndagi 2x, 4m kabi tokenlar ham (birlik bo'lmasa) shunday o'qiladi
+    s = s.replace(/\u2062/g, ' ').replace(/(^|[\s(,\/–-])(\d+)([A-Za-z]{1,3})(?=[\s),.;:\/–-]|$)/g, (m, p, d, w) => UNIT[w] || w === 'D' ? m : `${p}${d} ${[...w].join(' ')}`);
     // harfiy belgilar (o'zgaruvchilar) odam o'qiganidek: V → ve, kT → ka te, p-n → pe-en
-    s = s.replace(/(^|[\s(,\/–-])([A-Za-z][A-Za-z0-9]{0,6})(?=[\s),.;:\/–-]|$)/g, (m, p, w) => {
+    s = s.replace(/(^|[\s(,\/–-])([A-Za-z][A-Za-z0-9]{0,6})(?=[\s),.;:\/–-]|$)/g, (m, p, w, off, str) => {
       if (MULTI[w]) return p + MULTI[w];
+      // songa bog'lanmagan birlik: (mm bo'limli), bir necha mm; "kilogramm (kg)" da nom takrorlanmaydi
+      if (SOLO.has(w)) return str.slice(0, off).replace(/[\s(,]+$/, '').endsWith(UNIT[w]) ? m : p + UNIT[w];
       if (w.length === 1 && !/[uoUO]/.test(w)) return p + LET[w.toLowerCase()];
       if (/^[a-zA-Z]\d$/.test(w)) return p + LET[w[0].toLowerCase()] + ' ' + w[1];
       if (KEEP.has(w)) return m;
@@ -367,7 +386,7 @@ Cheklovlar: formulalarni LaTeX’da yoz; har bir son qiymatni manba yoki hisob b
   function audioStop() { if (TTS.el) { TTS.el.pause(); } TTS.bi = -1; }
   // Ovoz matnlarini yig'ish (GitHub Actions dagi generator uchun)
   window.YAF_TTS = {
-    h32, normUz,
+    h32, normUz, tex2words, uzSpeech,   // tex2words, uzSpeech — tests/test_tts_speech.py uchun
     items() {
       const out = [];
       const add = t => { const s = uzSpeech(t); if (s.replace(/[^A-Za-z0-9‘’']/g, '').length > 1) out.push({ h: h32(s), t: s }); };

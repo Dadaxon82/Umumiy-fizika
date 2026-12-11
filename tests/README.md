@@ -68,3 +68,15 @@ Ruxsat etilgan xatolik: ekranda ko‘rsatilgan oxirgi xonaning yarmi va qo‘shi
 holatning asosi test ichidagi izohda. Oxirgi test 36 ta modelning hammasi kamida bitta etalon test bilan
 qamralganini va sahifada JavaScript xatosi yo‘qligini tekshiradi. Brauzer topilmasa testlar o‘tkazib yuboriladi;
 CI da `REQUIRE_BROWSER=1` — xato hisoblanadi.
+
+## Ovozli o‘qish qoidalari (pytest + Playwright)
+
+```bash
+BROWSER=chromium python -m pytest tests/test_tts_speech.py -q
+```
+
+`test_tts_speech.py` `js/app.js` dagi formula → nutq matni aylantirishini (`tex2words`, `normUz`) odam o‘qiganidek
+natija bilan solishtiradi: shtrix «shtrix» deb o‘qiladi; formulada yonma-yon yozilgan harflar ko‘paytma sifatida alohida
+o‘qiladi (Q = cmΔT → «ku teng se em delta te», √(2gh) → «2 ge ha»), indeks ichidagi so‘z (F_ishq, T_kr), `\text{}` dagi
+birlik va izotop bo‘linmaydi; songa bog‘lanmagan birlik belgisi so‘z bilan o‘qiladi, matndagi m·g esa «milligramm» emas.
+Brauzer `sims` fixture’i bilan umumiy (`conftest.py`).

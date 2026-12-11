@@ -10,7 +10,7 @@ import math
 import numpy as np
 import pytest
 
-from simlib import NUM, close, find, parse_nums, sims  # noqa: F401  (sims — pytest fixture)
+from simlib import NUM, close, find, parse_nums  # sims fixture'i conftest.py da ro‘yxatdan o‘tgan
 
 COVERED = set()   # testlar tekshirgan modellar — oxirgi test 36 tasining hammasi qamralganini tasdiqlaydi
 
