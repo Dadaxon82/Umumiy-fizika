@@ -44,13 +44,13 @@ jobs:
           python-version: "3.12"
       - run: pip install playwright
       - run: python -m playwright install --with-deps ${{ matrix.browser }}
-      - name: Simulyatorlar fizik validatsiyasi (36 model, analitik etalon)
+      - name: Simulyatorlar fizik validatsiyasi (36 model, analitik etalon) va formulaning o‘qilishi
         env:
           BROWSER: ${{ matrix.browser }}
           REQUIRE_BROWSER: "1"
         run: |
           pip install pytest numpy
-          python -m pytest tests/test_sims_physics.py -q -rf
+          python -m pytest tests/test_sims_physics.py tests/test_tts_speech.py -q -rf
       - name: axe-core (WCAG tekshiruvi uchun)
         run: npm install --no-save --no-audit --no-fund axe-core@4.14.1
       - run: >
