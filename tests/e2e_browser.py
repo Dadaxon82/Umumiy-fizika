@@ -57,6 +57,8 @@ PREFIX = "/Umumiy-fizika/"
 
 class QuietServer(http.server.ThreadingHTTPServer):
     daemon_threads = True
+    # Standart navbat (5) protsessor band bo‘lganda to‘lib qoladi va Windows yangi ulanishni rad etadi (ERR_CONNECTION_REFUSED)
+    request_queue_size = 128
 
     def handle_error(self, request, client_address):
         if isinstance(sys.exc_info()[1], ConnectionError):
@@ -72,6 +74,15 @@ def serve(root):
 
 def pages():
     return sorted(p.name for p in ROOT.glob("*.html") if not p.name.startswith("_"))
+
+
+REFRESH_RE = re.compile(r'<meta http-equiv="refresh" content="\d+;\s*url=([^"]+)"', re.I)
+
+
+def redirect_target(name):
+    """Yo‘naltiruvchi sahifa (meta refresh) bo‘lsa — manzil sahifa nomi, aks holda None."""
+    m = REFRESH_RE.search((ROOT / name).read_text(encoding="utf-8", errors="replace"))
+    return m.group(1) if m else None
 
 
 def launch(pw, name):
@@ -297,6 +308,9 @@ def check_pages(ctx, base, names, manifest, report, sample):
         w = Watch(page, base)
         try:
             page.goto(base + name, wait_until="load", timeout=90000)
+            target = redirect_target(name)
+            if target:   # yo‘naltiruvchi sahifa: tekshiruv manzil sahifa yuklanib, formulalar chizilgandan keyin bajariladi
+                page.wait_for_url("**/" + target, wait_until="load", timeout=90000)
             page.wait_for_timeout(2500 if name.endswith("-modellari.html") else 900)
             items = page.evaluate(SPEECH_JS)
             katex = page.evaluate(KATEX_JS)
