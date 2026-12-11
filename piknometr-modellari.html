@@ -714,4 +714,17 @@ init();
  new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>/* Canvaslarga matnli nom (WCAG 1.1.1): 3D sahna — sahifa sarlavhasi, grafik — o‘z kartochkasining sarlavhasi */
+(function () {
+  function label() {
+    document.querySelectorAll('canvas:not([aria-label])').forEach(function (c) {
+      var h = c.closest('.card'); h = h && h.querySelector('h4, h3');
+      c.setAttribute('role', 'img');
+      c.setAttribute('aria-label', (c.id || c.className) && h ? h.textContent.trim() : document.title);
+    });
+  }
+  label();
+  new MutationObserver(label).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body></html>
