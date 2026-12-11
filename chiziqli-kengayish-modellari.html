@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qattiq jismlarning issiqlikdan kengayishi: dilatometr va indikator — 3D model</title>
+<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi ilovasi, 18-laboratoriya ishi: metall naycha uzunligining temperatura bilan o‘zgarishini soat tipidagi indikator bilan o‘lchab, chiziqli issiqlikdan kengayish koeffitsiyentini aniqlash bo‘yicha interaktiv 3D model — dilatometr, isitish va sovitish, Δl(Δt) grafigi, xatoliklar, angarmonizm.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<script>(function(d,q){var c=d.classList;c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');})(document.documentElement,location.search);</script>
+<script src="js/alifbo.js?v=23"></script>
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=23">
+<style>
+:root{
+  --bg:#02040b; --panel:rgba(7,13,30,.8); --line:rgba(120,170,255,.17);
+  --text:#e8eefc; --muted:#90a0c2; --gold:#f5c45e; --green:#4ef2b0; --blue:#5fb4ff;
+  --red:#ff5d5d; --violet:#a98bff; --orange:#ff9f43;
+  --serif:'STIX Two Text','Times New Roman',Times,serif;
+  --sans:Inter,'Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;color:inherit}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;outline:none;touch-action:none}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,.42) 100%);z-index:1}
+.glass{background:var(--panel);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05)}
+.ui{transition:opacity .8s ease}
+body.intro .ui,body.intro #labels{opacity:0;pointer-events:none}
+
+#side{position:fixed;top:10px;bottom:10px;right:10px;width:min(370px,40%);z-index:15;display:flex;flex-direction:column;overflow:hidden}
+#sideInner{overflow:auto;padding:16px 16px 20px;flex:1}
+#sideInner::-webkit-scrollbar{width:6px}
+#sideInner::-webkit-scrollbar-thumb{background:rgba(120,170,255,.25);border-radius:6px}
+#side h2{font-family:var(--serif);font-size:23px;line-height:1.15;margin-bottom:4px;font-weight:600}
+.kicker{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+#side p{font-size:13px;line-height:1.55;color:#c9d4ec;margin:8px 0}
+.card{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:12px;padding:12px;margin:11px 0}
+.card h4{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:8px;font-weight:700}
+.card h4 .fm{text-transform:none;letter-spacing:.03em;font-size:12px}
+.btn{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;transition:.2s;line-height:1.2}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.gold{background:linear-gradient(180deg,rgba(245,196,94,.3),rgba(245,196,94,.1));border-color:rgba(245,196,94,.6);color:#ffe8b4}
+.btn.on{background:rgba(245,196,94,.2);border-color:var(--gold);color:#fff3d0;box-shadow:0 0 14px rgba(245,196,94,.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .btn{flex:1 1 auto}
+.seg{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+.seg .btn{flex:1 1 auto;padding:7px 6px;font-size:12px}
+label.lbl{font-size:11.5px;color:var(--muted);letter-spacing:.04em;display:flex;justify-content:space-between;gap:8px;margin:9px 0 4px}
+label.lbl b{color:#fff;font-family:var(--serif);font-size:14px;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:999px;background:linear-gradient(90deg,rgba(95,180,255,.5),rgba(245,196,94,.5));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:none;box-shadow:0 0 0 4px rgba(245,196,94,.35),0 0 14px rgba(245,196,94,.8)}
+.chk{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#cfd9ef;margin:6px 0;cursor:pointer;user-select:none}
+.chk input{accent-color:#f5c45e;width:15px;height:15px;flex:none}
+.chk i{display:inline-block;width:18px;height:3px;border-radius:2px;flex:none}
+.note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:6px}
+table.sci{width:100%;border-collapse:collapse;font-size:12px}
+table.sci th{text-align:left;color:var(--gold);font-weight:700;padding:5px 4px;border-bottom:1px solid rgba(245,196,94,.35);font-size:10.5px;letter-spacing:.04em}
+table.sci td{padding:5px 4px;border-bottom:1px solid var(--line);color:#d5def3;font-variant-numeric:tabular-nums}
+table.sci tr.sel td{background:rgba(245,196,94,.1);color:#fff}
+table.sci tr.cl td{color:#a9d6ff}
+table.facts td:first-child{color:var(--muted);width:52%}
+table.facts td:last-child{color:#fff}
+canvas.plot{width:100%;height:120px;display:block;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px}
+canvas.lupa{width:100%;height:158px;display:block;background:#0a1122;border:1px solid var(--line);border-radius:10px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:5px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.bars .r{display:grid;grid-template-columns:104px 1fr 62px;gap:8px;align-items:center;font-size:12px;margin:6px 0;color:#cfd9ef}
+.bars .t{height:10px;border-radius:6px;background:rgba(255,255,255,.06);overflow:hidden}
+.bars .t i{display:block;height:100%;border-radius:6px;transition:width .1s linear}
+.bars .r b{font-weight:600;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.rd{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:3px 10px;font-size:12px;margin-top:8px;color:#cfd9ef}
+.rd b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.ok{color:var(--green)!important}.wait{color:var(--orange)!important}
+.res{margin-top:9px;padding:9px 10px;border-radius:10px;background:rgba(245,196,94,.1);border:1px solid rgba(245,196,94,.45);color:#ffe7b0;font-size:13.5px;font-weight:600;text-align:center;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:rgba(255,159,67,.18);border:1px solid rgba(255,159,67,.5);color:#ffd2a6;font-size:10px;letter-spacing:.04em;text-transform:none}
+
+#scenes{position:fixed;left:56px;top:12px;z-index:20;display:flex;gap:4px;padding:4px;border-radius:12px;max-width:calc(60% - 70px);flex-wrap:wrap}
+#scenes .btn{padding:7px 11px;font-size:12.5px}
+#scenes .btn small{font-size:inherit}
+@media (max-width:1100px){#scenes .btn small{display:none}}
+#hud{position:fixed;left:12px;bottom:12px;z-index:14;padding:7px 12px;border-radius:12px;font-size:12px;line-height:1.55;max-width:calc(60% - 30px);pointer-events:none;color:#cfd9ef;font-variant-numeric:tabular-nums}
+#hud .k{color:var(--gold);font-size:10px;letter-spacing:.16em;text-transform:uppercase;font-weight:800}
+#hud b{color:#fff;font-weight:600}
+#labels{position:fixed;inset:0;pointer-events:none;z-index:11;overflow:hidden}
+.lb{position:absolute;left:0;top:0;display:none;white-space:nowrap;font:600 12px var(--sans);text-shadow:0 1px 3px #000,0 0 7px #000;will-change:transform;transform-origin:0 0}
+#toast{position:fixed;top:56px;left:12px;transform:translateY(-14px);opacity:0;z-index:70;padding:10px 16px;border-radius:12px;background:rgba(8,16,38,.9);border:1px solid rgba(245,196,94,.5);color:#ffe7b0;font-weight:600;font-size:13.5px;transition:.4s;pointer-events:none;max-width:calc(60% - 30px)}
+#toast.show{opacity:1;transform:none}
+#soloFull{display:grid;place-items:center;position:fixed;left:12px;top:12px;z-index:20;width:36px;height:36px;border-radius:10px;font-size:16px;border:1px solid var(--line);background:rgba(7,13,30,.6);backdrop-filter:blur(8px)}
+#soloFull:hover,#soloFull.on{background:rgba(95,180,255,.16);border-color:rgba(95,180,255,.55)}
+#introTitle{position:fixed;left:0;right:0;top:16%;z-index:25;text-align:center;padding:0 24px;opacity:0;transition:opacity 1s ease;pointer-events:none}
+body.intro #introTitle{opacity:1}
+#introTitle .big{font-family:var(--serif);font-size:clamp(24px,4vw,58px);letter-spacing:.05em;line-height:1.12;background:linear-gradient(180deg,#ffffff,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(245,196,94,.45));font-weight:600}
+#introTitle .sub{font-family:var(--serif);font-style:italic;font-size:clamp(14px,1.6vw,21px);color:#cfe0ff;margin-top:10px;text-shadow:0 1px 8px #000}
+#loader{position:fixed;inset:0;z-index:100;background:#02040b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity 1s}
+#loader .ring{width:66px;height:66px;border-radius:50%;border:2px solid rgba(245,196,94,.2);border-top-color:var(--gold);animation:spin 1s linear infinite}
+#loader .lt{font-family:var(--serif);letter-spacing:.14em;color:#cfd9ef;font-size:15px;text-align:center;padding:0 20px}
+#loader .err{color:#ff9a9a;max-width:520px;text-align:center;font-size:14px;line-height:1.6}
+@keyframes spin{to{transform:rotate(360deg)}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+@media (max-aspect-ratio:1/1),(max-width:520px){#side{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:48%}#side h2{font-size:19px}#sideInner{padding:12px}#toast{max-width:calc(100% - 70px)}#hud{bottom:auto;top:96px;max-width:calc(100% - 24px)}#scenes{max-width:calc(100% - 70px)}}
+</style>
+</head>
+<body class="intro">
+<div id="loader" role="status" aria-live="polite"><div class="ring" aria-hidden="true"></div><div class="lt">3D MODEL TAYYORLANMOQDA…</div></div>
+<div id="stage" role="img" aria-label="Qattiq jismlarning issiqlikdan kengayishi — dilatometr va soat tipidagi indikator, interaktiv 3D model. Klaviatura: 1–4 — sahnalar; probel — keyingi amal yoki bosqich; R — qaytadan; F — to‘liq ekran." aria-describedby="hud"></div>
+<div id="vignette" aria-hidden="true"></div>
+<div id="labels" aria-hidden="true"></div>
+<aside id="side" class="glass ui" aria-label="Model boshqaruvi va o‘lchov natijalari"><div id="sideInner"></div></aside>
+<div id="scenes" class="glass ui" role="group" aria-label="Sahnalar"><button type="button" class="btn" data-s="qurilma">1 · Qurilma</button><button type="button" class="btn" data-s="isitish">2 · Isitish<small> va sovitish</small></button><button type="button" class="btn" data-s="natija">3 · Natija<small>: α</small></button><button type="button" class="btn" data-s="sabab">4 · Angarmonizm</button></div>
+<div id="hud" class="glass ui"></div>
+<button id="soloFull" type="button" title="To‘liq ekran (F)" aria-label="To‘liq ekran"><span aria-hidden="true">⛶</span></button>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="introTitle" aria-hidden="true"><div class="big">Issiqlikdan kengayish</div><div class="sub">dilatometr · soat tipidagi indikator · Δl = αl₀Δt · angarmonizm</div></div>
+
+<script src="vendor/three/three.min.js"></script>
+<script src="vendor/three/examples/js/controls/OrbitControls.js"></script>
+<script>
+'use strict';
+// =====================================================================
+//  QATTIQ JISMLARNING ISSIQLIKDAN KENGAYISHI — 3D model (18-laboratoriya ishi). Dunyo birligi = 1 m, stol ustki sirti y = 0,8 m.
+//  Sahna 1 «qurilma»: vertikal metall naycha — pastki uchi qisqichda, yuqori uchi soat tipidagi indikator (0,01 mm) shtokiga tiralgan;
+//     ishchi uzunlik l₀ = 600 mm o'lchov tasmasi bilan; gardishni burab indikatorni nolga sozlash; ko'rsatishni o'qish (aylanish + bo'lim).
+//  Sahna 2 «isitish»: termostatdan 40, 60, 80 °C suv, bug' generatoridan ≈ 98 °C bug', so'ng sovitish 80…20 °C.
+//     Naycha temperaturasi suvdan eksponensial kechikadi (vaqt tezlashtirilgan, yorliq bilan); ko'rsatish barqarorlashgach yoziladi.
+//  Sahna 3 «natija»: Δl(Δt) grafigi, eng kichik kvadratlar usuli bilan qiyalik k, α = k/l₀, xatoliklar, jadval va boshqa metallar.
+//  Sahna 4 «sabab»: angarmonik atomlararo potensial U(r) (sxematik): tebranish energiyasi ortishi bilan o'rtacha masofa ⟨r⟩ ortadi.
+//  ?embed=1 — laboratoriya sahifasi ichida; #qurilma, #isitish, #natija, #sabab — introsiz shu sahnadan.
+//  Ota sahifa postMessage orqali boshqaradi (laboratoriya sahifasidagi «Ovozli namoyish»): command() pastda.
+// =====================================================================
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const INFRAME=window.parent!==window;
+const AL=s=>window.YAF_ALIF?YAF_ALIF.A(String(s)):String(s);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f=(v,d=2)=>{let s=(+v).toFixed(d);if(/^-0(\.0*)?$/.test(s))s=s.slice(1);return s.replace('.',',').replace('-','−');};
+const fi=v=>String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g,' ').replace('-','−'); // butun son, minglar ajratilgan
+const pc=(v,d=2)=>f(v*100,d)+' %';
+const E5=(v,d=2)=>f(v*1e5,d)+'·10⁻⁵';
+const HEX=c=>'#'+c.toString(16).padStart(6,'0');
+const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
+const REDUCED=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const SCN=['qurilma','isitish','natija','sabab'];
+
+// ---------------- tasodifiy sonlar (urug'li): mulberry32 + Box–Muller ----------------
+function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gaussOf(r){return()=>{let u=0;while(!u)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());};}
+
+// ---------------- materiallar va asboblar ----------------
+// α — o'rtacha chiziqli kengayish koeffitsiyenti (≈ 20…100 °C), laboratoriya nazariyasidagi qiymatlar; modeldagi «haqiqiy» qiymat sifatida olingan.
+// Manbalar: Halliday, Resnick, Walker «Fundamentals of Physics», chiziqli kengayish koeffitsiyentlari jadvali (Al 23, latun 19, mis 17 ·10⁻⁶ K⁻¹);
+// OpenStax «University Physics», 2-jild, 1.2-jadval (latun 19, mis 17, temir va po'lat 12 ·10⁻⁶ K⁻¹); CRC Handbook (25 °C): Al 23,1; Cu 16,5; Fe 11,8.
+const MET={polat:{n:'Po‘lat',k:'po‘lat',a:12e-6,c:0x8e99a8,g:'#a98bff'},mis:{n:'Mis',k:'mis',a:17e-6,c:0xc8733f,g:'#ff9f43'},
+  latun:{n:'Latun',k:'latun',a:19e-6,c:0xd2ad4e,g:'#f5c45e'},alyuminiy:{n:'Alyuminiy',k:'alyuminiy',a:23e-6,c:0xc8ced8,g:'#5fb4ff'}};
+const MK=['polat','mis','latun','alyuminiy'];
+const L0N=600,DL0=1;          // ishchi uzunlik: tasma bo'yicha 600 mm, xatoligi ±1 mm (lab matni)
+const DIND=.01,DTA=.5;        // indikator xatoligi ±0,01 mm; termometr xatoligi ±0,5 °C (lab matni)
+const PRE=1.06;               // indikator shtokining oldindan siqilishi, mm (kichik strelka ≈ 1 da)
+const LEV=[20,40,60,80,98];   // termostat 20…80 °C; bug' ≈ 98 °C (lab jadvali)
+const PROTO=[40,60,80,98,80,60,40,20];
+// Styudent koeffitsiyenti, P = 0,95; indeks — erkinlik darajalari soni (to'g'ri chiziq uchun n − 2)
+const TS=[0,12.71,4.30,3.18,2.78,2.57,2.45,2.36,2.31,2.26,2.23,2.20,2.18,2.16,2.14,2.13,2.12,2.11,2.10,2.09,2.09];
+// suv temperaturasi rangi: sovuq — ko'k, iliq — oq, issiq — to'q sariq
+const TC=[[20,0x4f9cff],[50,0xdfe9ff],[80,0xffb060],[100,0xff6a3a]],_c1=new THREE.Color(),_c2=new THREE.Color();
+function tCol(T){if(T<=TC[0][0])return _c1.setHex(TC[0][1]);for(let k=1;k<TC.length;k++)if(T<=TC[k][0])return _c1.setHex(TC[k-1][1]).lerp(_c2.setHex(TC[k][1]),(T-TC[k-1][0])/(TC[k][0]-TC[k-1][0]));return _c1.setHex(TC[TC.length-1][1]);}
+
+// ---------------- tajriba (virtual o'lchash) ----------------
+// Har bir tajriba urug' (seed) bilan boshlanadi; tasodifiy sonlar faqat yangi temperatura bosqichi o'rnatilganda olinadi,
+// shuning uchun natijalar faqat urug' va buyruqlar ketma-ketligiga bog'liq (kadrlar tezligiga emas).
+function newExp(seed,met){
+  const r=mulberry32(seed>>>0),g=gaussOf(r),G=(s,m)=>clamp(g()*s,-m,m);
+  const X={seed:seed>>>0,met:MET[met]?met:'mis',G,recs:[],ev:0,dir:'up',L:20,tm:0,hist:[],zero:false};
+  X.l0=L0N+G(.25,.45);     // haqiqiy ishchi uzunlik, mm: qisqich nuqtasi ~±0,5 mm noaniq; tasma bo'yicha 600 mm o'qiladi
+  X.Tr=20+G(.15,.3);       // xona (boshlang'ich) temperaturasi, °C
+  X.dr=G(.1,.3);           // termometrni o'qishdagi farq (parallaks, bo'lim ichini ko'z bilan baholash)
+  X.t0=r05(X.Tr+X.dr);     // boshlang'ich temperatura t₀ ko'rsatishi
+  X.Ts=X.Tw=X.Tt=X.TB=X.Tr;X.e=0;X.st=true;return X;}
+const r05=v=>Math.round(v*2)/2, r01=v=>Math.round(v*100)/100;
+function setLevel(X,L){if(L===X.L)return false;X.dir=L>X.L?'up':'down';X.L=L;
+  X.Ts=L+X.G(.12,.3);      // termostat (bug') temperaturasi: rostlash aniqligi ~±0,2 °C
+  X.dr=X.G(.1,.3);         // termometrni o'qish: parallaks va 0,5 °C gacha baholash
+  X.e=X.G(.003,.008);      // indikator: tishli uzatma ishqalanishi va lyufti, tayanchning mikrosiljishi (~±0,005 mm)
+  X.ev++;X.st=false;return true;}
+// naycha temperaturasi suvnikidan kechikadi: ketma-ket ikki eksponensial yaqinlashish (suv τ = 40 s, naycha τ = 15 s; bug'da 12 va 6 s)
+function simStep(X,h){const s=X.L>=98,a=s?12:40,b=s?6:15;
+  X.Tw+=(X.Ts-X.Tw)*(1-Math.exp(-h/a));X.Tt+=(X.Tw-X.Tt)*(1-Math.exp(-h/b));if(!s)X.TB=X.Tw;
+  if(Math.abs(X.Ts-X.Tw)<.05&&Math.abs(X.Ts-X.Tt)<.05)snap(X);}
+function snap(X){X.Tw=X.Tt=X.Ts;if(X.L<98)X.TB=X.Ts;X.st=true;}
+const dlTrue=X=>MET[X.met].a*X.l0*(X.Tt-X.Tr);   // haqiqiy uzayish, mm
+const needle=X=>dlTrue(X)+X.e;                    // indikator strelkasi (nolga sozlangan shkala bo'yicha), mm
+const rdT=X=>r05(X.Tw+X.dr);                      // termometr ko'rsatishi, °C (0,5 °C gacha)
+const rdL=X=>r01(needle(X));                      // indikator ko'rsatishi, mm (0,01 mm gacha)
+function zeroExp(X){if(X.zero)return;X.zero=true;X.recs.push({n:1,L:20,t:X.t0,dt:0,dl:0,dir:'up',ev:0});}
+function record(X){const t=rdT(X);X.recs.push({n:X.recs.length+1,L:X.L,t,dt:t-X.t0,dl:rdL(X),dir:X.dir,ev:X.ev});if(X===EX)VER++;}
+function recOnce(X){const l=X.recs[X.recs.length-1];if(l&&l.ev===X.ev)return false;record(X);return true;}
+// model vaqti h sekund o'tadi: navbatdagi bosqichlar (QUEUE) va barqarorlashganda yozish (CUR.rec)
+function advance(X,h){
+  for(let i=0;i<400;i++){
+    if(X.st){if(CUR){const c=CUR;CUR=null;if(c.rec&&X===EX){recOnce(X);liveTab();}}if(!QUEUE.length)break;CUR=QUEUE.shift();setLevel(X,CUR.L);if(X.st)continue;}
+    if(h<=0)break;const s=Math.min(h,1);simStep(X,s);h-=s;X.tm+=s;
+    const l=X.hist[X.hist.length-1];if(!l||X.tm-l[0]>=2){X.hist.push([X.tm,X.Tw,X.Tt]);if(X.hist.length>500)X.hist.shift();}}}
+function flush(X){for(let i=0;i<60&&!(X.st&&!CUR&&!QUEUE.length);i++)advance(X,400);if(!X.st){snap(X);advance(X,0);}}
+const nextL=X=>{const i=LEV.indexOf(X.L);return X.dir==='up'?(X.L<98?LEV[i+1]:80):(X.L>20?LEV[i-1]:null);};
+function runTo(X,T){let L=QUEUE.length?QUEUE[QUEUE.length-1].L:CUR?CUR.L:X.L;for(let i=0;i<10&&L!==T;i++){const j=LEV.indexOf(L);L=T>L?LEV[j+1]:LEV[j-1];QUEUE.push({L,rec:true});}}
+// to'liq bayonnoma (pure): 20 → 40 → 60 → 80 → bug' → 80 → 60 → 40 → 20 °C, har bosqich barqarorlashgach yoziladi
+function runProto(seed,met){const X=newExp(seed,met);X.auto=true;zeroExp(X);PROTO.forEach(L=>{setLevel(X,L);snap(X);record(X);});return X;}
+const fitPts=X=>N.all?X.recs:X.recs.filter(r=>r.dir==='up');
+// eng kichik kvadratlar usuli: Δl = kΔt + b; S_k, Styudent t (n − 2), asbob xatoliklari va l₀ xatoligi
+function fit(pts){const n=pts.length;if(n<3)return null;let sx=0,sy=0;pts.forEach(p=>{sx+=p.dt;sy+=p.dl;});const xm=sx/n,ym=sy/n;let Sxx=0,Sxy=0;
+  pts.forEach(p=>{Sxx+=(p.dt-xm)*(p.dt-xm);Sxy+=(p.dt-xm)*(p.dl-ym);});const xmax=Math.max(...pts.map(p=>p.dt)),ymax=Math.max(...pts.map(p=>p.dl));
+  if(Sxx<1||xmax<=0||ymax<=0)return null;const k=Sxy/Sxx,b=ym-k*xm;let Se=0;pts.forEach(p=>{const e=p.dl-k*p.dt-b;Se+=e*e;});
+  const Sk=Math.sqrt(Se/((n-2)*Sxx)),t=TS[Math.min(n-2,20)],er=t*Sk/k,ei=DIND/ymax,et=DTA/xmax,ek=Math.sqrt(er*er+ei*ei+et*et),el=DL0/L0N,ea=Math.sqrt(ek*ek+el*el),a=k/L0N;
+  return{n,xm,ym,Sxx,k,b,Sk,t,er,ei,et,ek,el,ea,a,da:a*ea,xmax,ymax};}
+// x ± Δ: Δ — bitta qiymatli raqam (birinchi raqami 1 bo'lsa ikkita), x — o'sha xonagacha
+function pm(v,d){if(!(d>0))return[f(v,2),'0'];const e=Math.floor(Math.log10(d)),m=d/Math.pow(10,e),k=Math.max(0,-e+(m<2?1:0));return[f(v,k),f(d,k)];}
+const aRes=F=>{const[a,d]=pm(F.a*1e5,F.da*1e5);return`(${a} ± ${d})·10⁻⁵ K⁻¹`;};
+
+// ---------------- holat ----------------
+const P={x:100};                                       // vaqt tezlashtirilishi (model vaqti / ekran vaqti)
+const Q={cam:'umumiy',tape:false,push:0,pv:0,bz:0};   // 1-sahna: ko'rinish, tasma, mashq uchun shtok surilishi
+const I={cam:'umumiy',ghost:false,truth:false};       // 2-sahna
+const N={all:false,g:1,key:'',rows:null};              // 3-sahna: sovitish nuqtalari ham, o'sish animatsiyasi
+const S={n:2,harm:false,r:1,v:0,ph:0};                // 4-sahna: tebranish sathi, garmonik taqqoslash
+let SCENE='qurilma',paused=false,READY=false,introT=null,tick=0,EX=null,QUEUE=[],CUR=null,VER=0,SEED0=1904;   // 1904-urug' laboratoriya matnidagi namunaviy jadvalni (mis) aynan beradi
+const OBJ={P,Q,I,S};
+
+// ---------------- three.js ----------------
+const stage=$('#stage');
+let renderer,scene,camera,controls,SUN,STARS;
+const G={app:new THREE.Group(),rack:new THREE.Group(),sab:new THREE.Group()},VIS={qurilma:'app',isitish:'app',natija:'rack',sabab:'sab'};
+function initThree(){
+  renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;envMap();
+  stage.appendChild(renderer.domElement);renderer.domElement.tabIndex=0;
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x050a18);scene.fog=new THREE.Fog(0x050a18,14,60);
+  camera=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,0.005,5000);camera.position.set(-1.4,2.4,3.2);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.08;
+  controls.minDistance=.06;controls.maxDistance=8;controls.addEventListener('start',()=>{camAnim=null;});
+  scene.add(new THREE.HemisphereLight(0xbfd6ff,0x0b1020,.8));
+  SUN=new THREE.DirectionalLight(0xfff1d6,.85);SUN.position.set(-2.2,4.6,3.3);SUN.castShadow=true;SUN.target.position.set(0,1,0);scene.add(SUN.target);
+  SUN.shadow.mapSize.set(2048,2048);Object.assign(SUN.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.5,far:12});SUN.shadow.bias=-.0005;scene.add(SUN);
+  const fill=new THREE.DirectionalLight(0xcfe0ff,.35);fill.position.set(1.6,1.8,3);scene.add(fill);
+  const sg=new THREE.BufferGeometry(),sp=[];for(let i=0;i<1500;i++){const u=Math.random()*2*Math.PI,v=Math.random()*2-1,r=2000;sp.push(r*Math.cos(u)*Math.sqrt(1-v*v),r*v,r*Math.sin(u)*Math.sqrt(1-v*v));}
+  sg.setAttribute('position',new THREE.Float32BufferAttribute(sp,3));STARS=new THREE.Points(sg,new THREE.PointsMaterial({color:0x9fb6e8,size:3,sizeAttenuation:false,fog:false}));scene.add(STARS);
+  Object.values(G).forEach(g=>scene.add(g));buildApp();buildRack();buildSab();
+  let rt;addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;renderer.setSize(innerWidth,innerHeight);viewOffset();clearTimeout(rt);rt=setTimeout(()=>{if(SCENE==='natija')liveN();},200);});viewOffset();
+}
+// sahna markazini panel egallamagan qismga suradi (panel o'ngda yoki telefonda pastda; telefonda yuqorida HB px — tugmalar va HUD)
+const HB=160;
+function viewOffset(){const W=innerWidth,H=innerHeight,r=$('#side').getBoundingClientRect(),right=r.left>W*.4&&r.top<H*.3;
+  const ox=right?(W-r.left)/2:0,oy=right?0:(H-r.top-HB)/2;camera.setViewOffset(W,H,ox,oy,W,H);camera.updateProjectionMatrix();}
+function std(c,o={}){const m=new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));if(ENV&&m.metalness>=.5)m.envMap=ENV;return m;}
+// metall sirtlar uchun soddalashtirilgan muhit xaritasi: qorong'i xona va bir nechta yorug' panel (bir marta, ishga tushishda)
+let ENV=null;function envMap(){const pm=new THREE.PMREMGenerator(renderer),es=new THREE.Scene(),pg=new THREE.PlaneGeometry(1,1);es.background=new THREE.Color(0x1b1b1d);
+  [[0,5,0,-Math.PI/2,0,8,8,0xffffff,2.2],[-5,2.5,1,0,Math.PI/2,5,3,0xf2f4f8,1.4],[5,2,-1,0,-Math.PI/2,5,3,0xfff4e6,1.7],[0,1.5,5,0,Math.PI,8,1.5,0xffffff,1],[0,-3,0,Math.PI/2,0,10,10,0x4a3826,1]].forEach(([x,y,z,rx,ry,w,h,c,k])=>{
+    const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k),side:THREE.DoubleSide}));m.position.set(x,y,z);m.rotation.set(rx,ry,0);m.scale.set(w,h,1);es.add(m);});
+  ENV=pm.fromScene(es,.03).texture;pm.dispose();}
+function cast(m){m.castShadow=m.receiveShadow=true;return m;}
+function floor(g,size=40){const fl=new THREE.Mesh(new THREE.PlaneGeometry(size,size),std(0x0b1426,{roughness:1}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;g.add(fl);
+  const gh=new THREE.GridHelper(size/2,size/2,0x1c3460,0x132546);gh.position.y=.004;g.add(gh);}
+function dashed(color,op=.7,ds=.03,gs=.02){const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineDashedMaterial({color,dashSize:ds,gapSize:gs,transparent:true,opacity:op}));l.frustumCulled=false;return l;}
+function setLine(l,pts){l.geometry.dispose();l.geometry=new THREE.BufferGeometry().setFromPoints(pts);if(l.material.isLineDashedMaterial)l.computeLineDistances();}
+function cvTex(w,h,draw,an=4){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');draw(x,w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=an;return t;}
+function glassMat(o=.14){return new THREE.MeshStandardMaterial({color:0xcfe6ff,transparent:true,opacity:o,roughness:.06,metalness:.1,depthWrite:false,side:THREE.DoubleSide});}
+const basic=(map,o={})=>new THREE.MeshBasicMaterial(Object.assign({map},o));
+// a → b silindr (tirgak, quvurcha, nippel)
+function rod(g,a,b,r,mat,seg=12){const d=b.clone().sub(a),L=d.length(),m=cast(new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,seg),mat));m.position.copy(a).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(V3(0,1,0),d.normalize());g.add(m);return m;}
+const legG=new THREE.BoxGeometry(.05,.76,.05);
+function bench(g,w=1.6,d=.74){const wood=std(0x6b4423,{roughness:.62}),top=cast(new THREE.Mesh(new THREE.BoxGeometry(w,.04,d),wood));top.position.set(0,BY-.02,0);g.add(top);
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>{const l=cast(new THREE.Mesh(legG,wood));l.position.set(a*(w/2-.07),.38,b*(d/2-.07));g.add(l);});}
+
+// ---- dilatometr: geometriya (m) ----
+const BY=.8,AP={z:.03,yc:BY+.1};AP.yt=AP.yc+.6;AP.yd=AP.yt+.094;AP.zf=AP.z+.0118; // qisqich nuqtasi, naycha yuqori uchi (l₀ = 600 mm), siferblat
+const IR=.028,TH={x:.088,o:.017,k:.002,H:.26};TH.y0=AP.yt+.004;                     // siferblat radiusi; termometr: 0 °C plita tagidan 17 mm, 1 °C = 2 mm
+const thY=T=>TH.y0+TH.o+T*TH.k;
+const TSx=.4,TSz=-.03,SGx=-.4,SGz=-.02,VX=-.17,VY=BY+.045,VZ=.02;
+const IND={},THM={},TST={},SGN={},FLW={},GH={},TP={},VAL={},TUBE={};
+// indikator siferblati: aylanuvchi shkala halqasi (100 bo'lim, 0…90) — gardish bilan birga buriladi
+function ringCv(){const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),C=256,R=252;
+  x.fillStyle='#f7f6f0';x.beginPath();x.arc(C,C,R,0,7);x.fill();x.strokeStyle=x.fillStyle='#15171d';
+  for(let i=0;i<100;i++){const a=i/100*2*Math.PI,s=Math.sin(a),co=-Math.cos(a),mj=i%10===0,md=i%5===0,r0=R*(mj?.8:md?.85:.885),r1=R*.965;
+    x.lineWidth=mj?4.4:md?3.2:2.2;x.beginPath();x.moveTo(C+r0*s,C+r0*co);x.lineTo(C+r1*s,C+r1*co);x.stroke();}
+  x.lineWidth=2;x.beginPath();x.arc(C,C,R*.965,0,7);x.stroke();
+  x.font='bold 42px Inter,Arial';x.textAlign='center';x.textBaseline='middle';
+  for(let i=0;i<10;i++){const a=i/10*2*Math.PI;x.fillText(String(i*10),C+R*.675*Math.sin(a),C-R*.675*Math.cos(a)+2);}
+  return c;}
+// qo'zg'almas ichki yuz: aylanishlar hisoblagichi (0…10 mm) va yozuvlar
+function innerCv(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),C=128,k=128/.56;
+  x.fillStyle='#f7f6f0';x.fillRect(0,0,256,256);x.strokeStyle=x.fillStyle='#15171d';const cy=C-.3*k,rr=.2*k;
+  x.lineWidth=2;x.beginPath();x.arc(C,cy,rr,0,7);x.stroke();
+  for(let i=0;i<10;i++){const a=i/10*2*Math.PI;x.lineWidth=2.4;x.beginPath();x.moveTo(C+rr*.78*Math.sin(a),cy-rr*.78*Math.cos(a));x.lineTo(C+rr*Math.sin(a),cy-rr*Math.cos(a));x.stroke();}
+  x.font='bold 15px Inter,Arial';x.textAlign='center';x.textBaseline='middle';for(let i=0;i<10;i+=2){const a=i/10*2*Math.PI;x.fillText(String(i),C+rr*.55*Math.sin(a),cy-rr*.55*Math.cos(a));}
+  x.font='bold 21px Inter,Arial';x.fillText('0,01 mm',C,C+.2*k);x.font='13px Inter,Arial';x.fillStyle='#4a5060';x.fillText('0 – 10 mm',C,C+.31*k);
+  return c;}
+function needleShape(L,w,tail){const s=new THREE.Shape();s.moveTo(-w*.7,-tail);s.lineTo(w*.7,-tail);s.lineTo(w,0);s.lineTo(w*.2,L);s.lineTo(-w*.2,L);s.lineTo(-w,0);s.closePath();return new THREE.ShapeGeometry(s);}
+function tapeTex(){return cvTex(64,4096,(x,w,h)=>{x.fillStyle='#f2c81e';x.fillRect(0,0,w,h);const pm=h/650;x.fillStyle='#16130a';
+  for(let mm=0;mm<=650;mm++){const y=h-mm*pm,c=mm%10===0,m5=mm%5===0;x.fillRect(0,y-(c?1.6:1),c?27:m5?19:12,c?3.2:2);}
+  x.font='bold 22px Inter,Arial';x.textAlign='right';x.textBaseline='middle';for(let k=1;k<65;k++){x.fillStyle=k%10?'#16130a':'#c2141b';x.fillText(String(k),w-3,h-k*10*pm);}
+  x.font='bold 15px Inter,Arial';x.fillStyle='#16130a';x.fillText('sm',w-4,h-50);},8);}
+function thermoTex(){return cvTex(64,2048,(x,w,h)=>{x.fillStyle='#f4f4ee';x.fillRect(0,0,w,h);x.fillStyle='#14161c';const py=T=>h-(TH.o+T*TH.k)/TH.H*h;
+  for(let T=0;T<=110;T++){const y=py(T),m10=T%10===0,m5=T%5===0;x.fillRect(m10?3:m5?8:12,y-(m10?1.7:1.1),m10?30:m5?23:17,m10?3.4:2.2);}
+  x.font='bold 19px Inter,Arial';x.textAlign='left';x.textBaseline='middle';for(let T=0;T<=110;T+=10)x.fillText(String(T),35,py(T));x.font='bold 16px Inter,Arial';x.fillText('°C',36,py(115));},8);}
+
+function buildApp(){
+  const g=G.app;floor(g);bench(g);
+  const steel=std(0xb9c5da,{metalness:.8,roughness:.25}),dark=std(0x2a2f3a,{metalness:.6,roughness:.4}),paint=std(0x3b5652,{metalness:.35,roughness:.55}),
+    brass=std(0xc9a227,{metalness:.85,roughness:.3}),rub=std(0x7a2420,{roughness:.8});
+  // og'ir asos va tik ustun
+  const base=cast(new THREE.Mesh(new THREE.BoxGeometry(.3,.035,.24),paint));base.position.set(-.03,BY+.0175,-.02);g.add(base);
+  rod(g,V3(-.075,BY+.03,-.045),V3(-.075,AP.yd+.04,-.045),.01,steel,16);
+  // qisqich: ustundagi mufta, yelka, naychani siquvchi halqa va vint
+  const blk=cast(new THREE.Mesh(new THREE.BoxGeometry(.034,.04,.034),dark));blk.position.set(-.075,AP.yc,-.045);g.add(blk);
+  rod(g,V3(-.075,AP.yc,-.045),V3(0,AP.yc,AP.z),.0065,dark);
+  const col=cast(new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.028,24),dark));col.position.set(0,AP.yc,AP.z);g.add(col);
+  rod(g,V3(0,AP.yc,AP.z+.012),V3(0,AP.yc,AP.z+.03),.0028,steel);const kn=cast(new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.007,16),dark));kn.rotation.x=Math.PI/2;kn.position.set(0,AP.yc,AP.z+.033);g.add(kn);
+  // naycha (material tanlanadi) va uchlari
+  TUBE.m=std(MET.mis.c,{metalness:.85,roughness:.3});TUBE.o=cast(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,AP.yt-AP.yc+.035,24),TUBE.m));TUBE.o.position.set(0,(AP.yt+AP.yc-.035)/2,AP.z);g.add(TUBE.o);
+  rod(g,V3(0,AP.yc-.035,AP.z),V3(0,AP.yc-.05,AP.z),.0068,brass);rod(g,V3(0,AP.yc-.05,AP.z),V3(-.032,AP.yc-.05,AP.z),.0055,brass);
+  const cap=cast(new THREE.Mesh(new THREE.CylinderGeometry(.0092,.0092,.02,24),brass));cap.position.set(0,AP.yt-.01,AP.z);g.add(cap);
+  rod(g,V3(.008,AP.yt-.01,AP.z),V3(.045,AP.yt-.01,AP.z),.0032,brass);
+  // yo'naltiruvchi halqa (naycha erkin sirpanadi) va indikator ushlagichi
+  const gr=cast(new THREE.Mesh(new THREE.TorusGeometry(.0088,.0022,8,24),steel));gr.rotation.x=Math.PI/2;gr.position.set(0,AP.yt-.09,AP.z);g.add(gr);
+  rod(g,V3(-.075,AP.yt-.09,-.045),V3(-.006,AP.yt-.09,AP.z-.004),.004,steel);
+  rod(g,V3(-.075,AP.yt+.046,-.045),V3(0,AP.yt+.046,AP.z),.0055,dark);const hb=cast(new THREE.Mesh(new THREE.BoxGeometry(.022,.016,.02),dark));hb.position.set(0,AP.yt+.046,AP.z);g.add(hb);
+  // soat tipidagi indikator: korpus, gardish, aylanuvchi shkala, ichki yuz, strelkalar, oyna, shtok
+  const o=new THREE.Group();o.position.set(0,AP.yd,AP.z);g.add(o);IND.o=o;const chrome=std(0xd7dce4,{metalness:.9,roughness:.2});
+  const back=cast(new THREE.Mesh(new THREE.CylinderGeometry(IR+.003,IR+.003,.02,40),std(0x30353f,{metalness:.6,roughness:.35})));back.rotation.x=Math.PI/2;o.add(back);
+  const bez=cast(new THREE.Mesh(new THREE.TorusGeometry(IR+.0016,.003,10,56),chrome));bez.position.z=.0105;o.add(bez);
+  IND.ringCv=ringCv();IND.innerCv=innerCv();const rt=new THREE.CanvasTexture(IND.ringCv),it=new THREE.CanvasTexture(IND.innerCv);rt.anisotropy=it.anisotropy=4;
+  IND.ring=new THREE.Mesh(new THREE.RingGeometry(IR*.56,IR,72,1),basic(rt));IND.ring.position.z=.0102;o.add(IND.ring);
+  const face=new THREE.Mesh(new THREE.CircleGeometry(IR*.562,48),basic(it));face.position.z=.0101;o.add(face);
+  const nm=new THREE.MeshBasicMaterial({color:0x14161c});
+  IND.big=new THREE.Mesh(needleShape(IR*.9,IR*.032,IR*.2),nm);IND.big.position.z=.0112;o.add(IND.big);
+  IND.sm=new THREE.Mesh(needleShape(IR*.17,IR*.022,IR*.04),nm);IND.sm.position.set(0,IR*.3,.0108);o.add(IND.sm);
+  const hub=new THREE.Mesh(new THREE.CylinderGeometry(IR*.07,IR*.07,.002,16),chrome);hub.rotation.x=Math.PI/2;hub.position.z=.0116;o.add(hub);
+  const gl=new THREE.Mesh(new THREE.CircleGeometry(IR+.001,40),glassMat(.1));gl.position.z=.0125;o.add(gl);
+  rod(o,V3(0,IR+.002,0),V3(0,IR+.016,0),.0042,chrome);
+  rod(o,V3(0,-IR-.002,0),V3(0,-IR-.034,0),.0042,chrome);rod(o,V3(0,-IR-.034,0),V3(0,AP.yt+.0028-AP.yd,0),.0021,chrome);
+  const tip=new THREE.Mesh(new THREE.SphereGeometry(.0028,12,8),dark);tip.position.y=AP.yt+.0028-AP.yd;o.add(tip);
+  // chiqish: shisha uchlik, termometr (simobli, ichki shkalali)
+  const gm=glassMat(.22);const h1=new THREE.Mesh(new THREE.CylinderGeometry(.0055,.0055,.09,20,1,true),gm);h1.rotation.z=Math.PI/2;h1.position.set(.087,AP.yt-.01,AP.z);g.add(h1);
+  const h2=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,.022,20,1,true),gm);h2.position.set(TH.x,AP.yt+.001,AP.z);g.add(h2);
+  const stp=cast(new THREE.Mesh(new THREE.CylinderGeometry(.0066,.006,.012,16),rub));stp.position.set(TH.x,AP.yt+.016,AP.z);g.add(stp);
+  const env=new THREE.Mesh(new THREE.CylinderGeometry(.0043,.0043,.29,20,1,true),glassMat(.18));env.position.set(TH.x,AP.yt+.125,AP.z);g.add(env);
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.0043,16,8,0,Math.PI*2,0,Math.PI/2),glassMat(.18));top.position.set(TH.x,AP.yt+.27,AP.z);g.add(top);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.0058,TH.H),basic(thermoTex()));pl.position.set(TH.x,TH.y0+TH.H/2,AP.z-.001);g.add(pl);
+  const hg=std(0xc9d0da,{metalness:.95,roughness:.15});THM.bulb=new THREE.Mesh(new THREE.CylinderGeometry(.0022,.0022,.017,12),hg);THM.bulb.position.set(TH.x,AP.yt-.011,AP.z);g.add(THM.bulb);
+  THM.col=new THREE.Mesh(new THREE.CylinderGeometry(.0007,.0007,1,8),hg);THM.col.position.set(TH.x-.0016,0,AP.z+.0009);g.add(THM.col);
+  // termostat (o'ngda): korpus, boshqaruv bloki, displey, dastak, chiqish va qaytish nippellari
+  const T=new THREE.Group();T.position.set(TSx,BY,TSz);g.add(T);const hous=std(0xdfe4ea,{roughness:.45});
+  const tb=cast(new THREE.Mesh(new THREE.BoxGeometry(.25,.2,.3),hous));tb.position.y=.1;T.add(tb);
+  const lid=cast(new THREE.Mesh(new THREE.BoxGeometry(.23,.008,.17),std(0x59606e,{metalness:.4,roughness:.45})));lid.position.set(0,.204,.055);T.add(lid);
+  const hd=cast(new THREE.Mesh(new THREE.BoxGeometry(.25,.08,.11),std(0x2b313d,{roughness:.5})));hd.position.set(0,.24,-.095);T.add(hd);
+  const c=document.createElement('canvas');c.width=256;c.height=128;TST.lx=c.getContext('2d');TST.ltex=new THREE.CanvasTexture(c);
+  const disp=new THREE.Mesh(new THREE.PlaneGeometry(.1,.05),basic(TST.ltex));disp.position.set(-.035,.24,-.0392);T.add(disp);
+  const knob=cast(new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,.014,20),std(0x9aa3b2,{metalness:.6,roughness:.35})));knob.rotation.x=Math.PI/2;knob.position.set(.07,.24,-.033);T.add(knob);
+  TST.led=new THREE.Mesh(new THREE.SphereGeometry(.004,10,8),new THREE.MeshBasicMaterial({color:0x4ef2b0}));TST.led.position.set(.105,.262,-.04);T.add(TST.led);
+  rod(T,V3(-.125,.035,.09),V3(-.15,.035,.09),.0045,steel);rod(T,V3(-.06,.208,.09),V3(-.06,.228,.09),.0045,steel);
+  // bug' generatori (chapda): elektr plita, qaynatgich, qopqoq, bug' quvuri
+  const SG=new THREE.Group();SG.position.set(SGx,BY,SGz);g.add(SG);
+  const hp=cast(new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,.045,40),std(0x1c2029,{roughness:.6})));hp.position.y=.0225;SG.add(hp);
+  SGN.glow=new THREE.Mesh(new THREE.TorusGeometry(.062,.005,8,40),std(0x3a1a12,{emissive:0xff4a10,emissiveIntensity:0}));SGN.glow.rotation.x=Math.PI/2;SGN.glow.position.y=.046;SG.add(SGN.glow);
+  const bo=cast(new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,.16,40),std(0xc4ccd8,{metalness:.85,roughness:.25})));bo.position.y=.125;SG.add(bo);
+  const bl=cast(new THREE.Mesh(new THREE.CylinderGeometry(.078,.078,.012,40),std(0x8d96a6,{metalness:.8,roughness:.3})));bl.position.y=.211;SG.add(bl);
+  rod(SG,V3(0,.217,0),V3(0,.25,0),.004,steel);rod(SG,V3(.06,.19,0),V3(.11,.19,0),.0042,steel);
+  const sk=cast(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,16),std(0x9aa3b2,{metalness:.6})));sk.rotation.x=Math.PI/2;sk.position.set(0,.022,.1);SG.add(sk);
+  const pt=cvTex(64,64,(x)=>{const gg=x.createRadialGradient(32,32,2,32,32,30);gg.addColorStop(0,'rgba(255,255,255,.9)');gg.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gg;x.fillRect(0,0,64,64);});
+  SGN.puff=[];for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:pt,transparent:true,opacity:0,depthWrite:false}));s.position.set(SGx,BY+.26,SGz);g.add(s);SGN.puff.push({s,p:i/7});}
+  // uch yo'lli kran: termostat yoki bug' generatorini naychaga ulaydi
+  const vb=cast(new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.024,16),brass));vb.position.set(VX,VY,VZ);g.add(vb);
+  rod(g,V3(VX-.026,VY,VZ),V3(VX+.026,VY,VZ),.0035,brass);rod(g,V3(VX,VY,VZ-.026),V3(VX,VY,VZ),.0035,brass);
+  VAL.h=new THREE.Group();VAL.h.position.set(VX,VY+.014,VZ);const lev=cast(new THREE.Mesh(new THREE.BoxGeometry(.045,.005,.009),std(0xd2322d,{roughness:.5})));lev.position.x=-.02;VAL.h.add(lev);g.add(VAL.h);
+  // shlanglar (shaffof silikon) va ulardagi oqim zarralari
+  const hm=new THREE.MeshStandardMaterial({color:0xdfe9ff,transparent:true,opacity:.32,roughness:.25,depthWrite:false});
+  FLW.c=[[[SGx+.11,BY+.19,SGz],[SGx+.16,BY+.15,0],[VX-.06,BY+.06,VZ],[VX-.026,VY,VZ]],
+    [[TSx-.15,BY+.035,TSz+.09],[TSx-.2,BY+.016,-.07],[.05,BY+.014,-.17],[VX+.03,BY+.016,-.13],[VX,BY+.03,-.05],[VX,VY,VZ-.026]],
+    [[VX+.026,VY,VZ],[-.11,BY+.036,AP.z],[-.055,AP.yc-.05,AP.z],[-.032,AP.yc-.05,AP.z]],
+    [[.132,AP.yt-.01,AP.z],[.2,AP.yt-.03,.04],[TSx-.1,AP.yt-.2,.06],[TSx-.07,BY+.3,.07],[TSx-.06,BY+.228,TSz+.09]]].map(p=>new THREE.CatmullRomCurve3(p.map(q=>V3(...q))));
+  FLW.c.forEach(cv=>g.add(new THREE.Mesh(new THREE.TubeGeometry(cv,60,.0062,10,false),hm)));
+  FLW.len=FLW.c.map(c=>c.getLength());FLW.n=12;FLW.m=new THREE.MeshBasicMaterial({color:0x5fb4ff});FLW.s=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.75});
+  FLW.w=new THREE.InstancedMesh(new THREE.SphereGeometry(.0032,6,4),FLW.m,FLW.n*4);FLW.w.frustumCulled=false;g.add(FLW.w);FLW.u=0;FLW.M=new THREE.Matrix4();
+  // o'lchov tasmasi: noli qisqich nuqtasida, 600 mm belgisi naycha yuqori uchida
+  TP.o=new THREE.Group();g.add(TP.o);const tape=new THREE.Mesh(new THREE.PlaneGeometry(.0135,.65),basic(tapeTex()));tape.position.set(-.0158,AP.yc+.325,AP.z+.0135);TP.o.add(tape);
+  const hk=new THREE.Mesh(new THREE.BoxGeometry(.0135,.0035,.006),std(0x8d96a6,{metalness:.8}));hk.position.set(-.0158,AP.yc-.0015,AP.z+.012);TP.o.add(hk);
+  TP.ln=dashed(0xff5d5d,.95,.004,.003);setLine(TP.ln,[V3(-.03,AP.yt,AP.z+.014),V3(.012,AP.yt,AP.z+.014)]);TP.o.add(TP.ln);
+  // kattalashtirilgan ko'rinish (sxematik): naycha uzayishi ×500
+  GH.o=new THREE.Group();g.add(GH.o);
+  const gb=GH.gb=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,1,16),new THREE.MeshStandardMaterial({color:0xc8733f,transparent:true,opacity:.5,depthWrite:false}));gb.scale.y=AP.yt-AP.yc;gb.position.set(-.145,(AP.yt+AP.yc)/2,AP.z);GH.o.add(gb);
+  GH.ext=new THREE.Mesh(new THREE.CylinderGeometry(.0078,.0078,1,16),std(0xff9f43,{emissive:0xff6a10,emissiveIntensity:.55,transparent:true,opacity:.9}));GH.ext.position.x=-.145;GH.ext.position.z=AP.z;GH.o.add(GH.ext);
+  GH.l0=dashed(0xffffff,.55,.008,.006);setLine(GH.l0,[V3(-.17,AP.yt,AP.z),V3(-.006,AP.yt,AP.z)]);GH.o.add(GH.l0);
+  GH.l1=dashed(0xff9f43,.9,.008,.006);GH.o.add(GH.l1);
+}
+function lcd(t){if(TST.lt===t)return;TST.lt=t;const x=TST.lx;x.fillStyle='#140707';x.fillRect(0,0,256,128);x.fillStyle='#ff5a3c';x.font='bold 64px Inter,Arial';x.textAlign='right';x.fillText(t,196,90);
+  x.font='bold 30px Inter,Arial';x.fillText('°C',248,90);x.font='bold 18px Inter,Arial';x.fillStyle='#ffb3a0';x.textAlign='left';x.fillText('TERMOSTAT',10,24);TST.ltex.needsUpdate=true;}
+function setTube(){const M=MET[EX.met];TUBE.m.color.setHex(M.c);GH.gb.material.color.setHex(M.c);TUBE.m.metalness=EX.met==='polat'?.7:.85;}
+
+// ---- 3-sahna: to'rt metall naycha — uzayishlar ×500 (sxematik) ----
+const RK={dx:.22,yc:BY+.1};RK.yt=RK.yc+.6;
+function rackTex(){return cvTex(128,1024,(x,w,h)=>{x.fillStyle='rgba(12,22,44,.92)';x.fillRect(0,0,w,h);x.fillStyle='#cfe0ff';x.font='bold 26px Inter,Arial';const py=v=>h-8-v/1.2*(h-40);
+  for(let i=0;i<=24;i++){const v=i*.05,y=py(v),mj=i%4===0;x.fillRect(0,y-1,mj?40:i%2?14:26,mj?3:2);if(mj&&i)x.fillText(f(v,1),46,y+9);}x.font='bold 20px Inter,Arial';x.fillText('Δl, mm',8,26);});}
+function buildRack(){
+  const g=G.rack;floor(g);bench(g);const paint=std(0x3b5652,{metalness:.35,roughness:.55}),dark=std(0x2a2f3a,{metalness:.6,roughness:.4}),brass=std(0xc9a227,{metalness:.85,roughness:.3});
+  const base=cast(new THREE.Mesh(new THREE.BoxGeometry(.98,.035,.16),paint));base.position.set(0,BY+.0175,0);g.add(base);
+  RK.t=MK.map((m,i)=>{const x=(i-1.5)*RK.dx,M=MET[m];
+    const cl=cast(new THREE.Mesh(new THREE.BoxGeometry(.05,.04,.05),dark));cl.position.set(x,RK.yc,0);g.add(cl);rod(g,V3(x,BY+.035,0),V3(x,RK.yc-.02,0),.008,dark);
+    const tb=cast(new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,RK.yt-RK.yc+.04,24),std(M.c,{metalness:m==='polat'?.7:.85,roughness:.3})));tb.position.set(x,(RK.yt+RK.yc-.04)/2,0);g.add(tb);
+    const cp=cast(new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.016,20),brass));cp.position.set(x,RK.yt-.008,0);g.add(cp);
+    const gc=new THREE.Color(M.g),ext=new THREE.Mesh(new THREE.CylinderGeometry(.0085,.0085,1,16),std(gc.getHex(),{emissive:gc.getHex(),emissiveIntensity:.5,transparent:true,opacity:.88}));ext.position.set(x,RK.yt,0);g.add(ext);
+    return{x,ext};});
+  const ln=dashed(0xffffff,.55,.012,.008);setLine(ln,[V3(-.48,RK.yt,0),V3(.5,RK.yt,0)]);g.add(ln);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(.075,.6),basic(rackTex(),{transparent:true}));sc.position.set(.47,RK.yt+.3-.004,-.01);g.add(sc);
+}
+
+// ---- 4-sahna: atomlararo potensial (sxematik) ----
+const MO={a:1.6,w:.2};   // Morze potensiali U = D[(1 − e^(−a(r−r₀)))² − 1], D = 1, r₀ = 1; ħω = 0,2D
+// (P. M. Morse, Phys. Rev. 34, 57 (1929); sathlar formulasi — Landau–Lifshits «Kvant mexanikasi»). a va ħω o'lchamsiz, tushuntirish
+// uchun tanlangan (sxematik, panelda shunday yozilgan) — biror moddaning o'lchangan qiymati emas.
+const Um=r=>{const e=Math.exp(-MO.a*(r-1));return(1-e)*(1-e)-1;}, dUm=r=>{const e=Math.exp(-MO.a*(r-1));return 2*MO.a*(1-e)*e;};
+const Uh=r=>MO.a*MO.a*(r-1)*(r-1)-1, dUh=r=>2*MO.a*MO.a*(r-1);
+const Ef=(n,h)=>{const q=MO.w*(n+.5);return h?-1+q:-1+q-q*q/4;};
+function turn(E,h){const s=Math.sqrt(1+E);return h?[1-s/MO.a,1+s/MO.a]:[1-Math.log(1+s)/MO.a,1-Math.log(1-s)/MO.a];}
+// klassik tebranish davri bo'yicha o'rtacha masofa ⟨r⟩ (Verlet integrallash)
+function avgR(E,h){const F=h?dUh:dUm,[,r2]=turn(E,h);let r=r2-1e-7,v=0,a=-F(r),sr=0,t=0,cr=0,ps=-1;const dt=.002;
+  for(let i=0;i<400000;i++){r+=v*dt+.5*a*dt*dt;const a2=-F(r);v+=.5*(a+a2)*dt;a=a2;sr+=r*dt;t+=dt;const sg=v>=0?1:-1;if(sg!==ps){cr++;ps=sg;if(cr>=2)break;}}return sr/t;}
+const AV=[0,1].map(h=>[0,1,2,3,4].map(n=>{const E=Ef(n,h),[r1,r2]=turn(E,h);return{E,r1,r2,av:avgR(E,h)};}));
+const SB={W:1.44,H:.72,cy:1.02,px0:70,px1:1000,py0:56,py1:452,u0:.75,u1:-1.15,ya:.55,yc:.26,ra:.06};
+const sbX=r=>-SB.W/2+(SB.px0+r/3*(SB.px1-SB.px0))/1024*SB.W, sbY=U=>SB.cy+SB.H/2-(SB.py0+(SB.u0-U)/(SB.u0-SB.u1)*(SB.py1-SB.py0))/512*SB.H;
+function drawBoard(){const x=SB.x,w=1024,h=512,hm=S.harm,U=hm?Uh:Um,A=AV[hm?1:0],X=r=>SB.px0+r/3*(SB.px1-SB.px0),Y=u=>SB.py0+(SB.u0-u)/(SB.u0-SB.u1)*(SB.py1-SB.py0);
+  x.fillStyle='#0d1830';x.fillRect(0,0,w,h);x.strokeStyle='rgba(140,170,220,.45)';x.lineWidth=2;x.beginPath();x.moveTo(X(0),Y(SB.u0));x.lineTo(X(0),Y(SB.u1));x.moveTo(X(0),Y(0));x.lineTo(X(3),Y(0));x.stroke();
+  x.setLineDash([6,6]);x.beginPath();x.moveTo(X(1),Y(SB.u1));x.lineTo(X(1),Y(.55));x.stroke();x.setLineDash([]);
+  x.save();x.beginPath();x.rect(X(0),Y(SB.u0),X(3)-X(0),Y(SB.u1)-Y(SB.u0));x.clip();x.strokeStyle='#f5c45e';x.lineWidth=5;x.beginPath();for(let i=0;i<=600;i++){const r=.3+i/600*2.7;i?x.lineTo(X(r),Y(U(r))):x.moveTo(X(r),Y(U(r)));}x.stroke();x.restore();
+  A.forEach((l,n)=>{x.strokeStyle=n===S.n?'#ffffff':'rgba(95,180,255,.85)';x.lineWidth=n===S.n?4:2.5;x.beginPath();x.moveTo(X(l.r1),Y(l.E));x.lineTo(X(l.r2),Y(l.E));x.stroke();
+    x.fillStyle='#cfe0ff';x.font='22px Inter,Arial';x.textAlign='left';x.fillText('n = '+n,X(Math.min(l.r2,2.62))+10,Y(l.E)+7);});
+  x.strokeStyle='#ff5d5d';x.lineWidth=2.5;x.setLineDash([8,6]);x.beginPath();A.forEach((l,n)=>n?x.lineTo(X(l.av),Y(l.E)):x.moveTo(X(l.av),Y(l.E)));x.stroke();x.setLineDash([]);
+  A.forEach((l,n)=>{x.fillStyle='#ff5d5d';x.beginPath();x.arc(X(l.av),Y(l.E),n===S.n?9:6,0,7);x.fill();});
+  x.fillStyle='#e8eefc';x.font='bold 26px Inter,Arial';x.textAlign='left';x.fillText(hm?'Garmonik potensial (taqqoslash uchun) — sxematik':'Atomlararo potensial U(r) — sxematik (angarmonik)',X(0)+8,34);
+  x.font='bold 24px Inter,Arial';x.fillText('U',X(0)-36,Y(SB.u0)+18);x.fillText('r',X(3)-18,Y(0)-12);x.fillText('0',X(0)-30,Y(0)+8);x.fillText('r₀',X(1)+8,Y(SB.u1)-8);
+  x.fillStyle='#ff9a9a';x.font='22px Inter,Arial';x.fillText('● ⟨r⟩ — o‘rtacha masofa',X(1.95),Y(SB.u1)-12);SB.tex.needsUpdate=true;}
+function buildSab(){
+  const g=G.sab;floor(g);const c=document.createElement('canvas');c.width=1024;c.height=512;SB.x=c.getContext('2d');SB.tex=new THREE.CanvasTexture(c);SB.tex.anisotropy=4;
+  const bd=new THREE.Mesh(new THREE.PlaneGeometry(SB.W,SB.H),basic(SB.tex));bd.position.set(0,SB.cy,-.02);g.add(bd);
+  const fr=new THREE.Mesh(new THREE.BoxGeometry(SB.W+.04,SB.H+.04,.02),std(0x2b313d,{metalness:.4,roughness:.5}));fr.position.set(0,SB.cy,-.032);g.add(fr);
+  [-1,1].forEach(s=>{const l=cast(new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,SB.cy-SB.H/2,12),std(0x56637f,{metalness:.6})));l.position.set(s*.6,(SB.cy-SB.H/2)/2,-.04);g.add(l);});
+  const am=std(0xd08a55,{metalness:.5,roughness:.35});SB.a0=cast(new THREE.Mesh(new THREE.SphereGeometry(SB.ra,28,20),am));SB.a0.position.set(sbX(0),SB.ya,0);g.add(SB.a0);
+  SB.a1=cast(new THREE.Mesh(new THREE.SphereGeometry(SB.ra,28,20),am));SB.a1.position.set(sbX(1),SB.ya,0);g.add(SB.a1);
+  const pts=[];for(let i=0;i<=240;i++){const u=i/240,a=u*16*Math.PI;pts.push(V3(u,.024*Math.sin(a),.024*Math.cos(a)));}
+  SB.sp=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),240,.0045,6,false),std(0xb9c5da,{metalness:.8,roughness:.3}));SB.sp.position.y=SB.ya;g.add(SB.sp);
+  SB.mk=new THREE.Mesh(new THREE.SphereGeometry(.02,16,12),new THREE.MeshBasicMaterial({color:0xffe08a}));g.add(SB.mk);
+  SB.vl=dashed(0xffe08a,.8,.02,.014);g.add(SB.vl);
+  SB.ch=new THREE.InstancedMesh(new THREE.SphereGeometry(.042,20,14),am,6);SB.ch.castShadow=true;SB.ch.frustumCulled=false;g.add(SB.ch);SB.M=new THREE.Matrix4();
+  SB.dl=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0x8fc8ff}));SB.dl.frustumCulled=false;g.add(SB.dl);
+  drawBoard();setLevelS(S.n);}
+function setLevelS(n){S.n=clamp(Math.round(n),0,4);const l=AV[S.harm?1:0][S.n];S.r=l.r2-1e-6;S.v=0;drawBoard();}
+
+// ---------------- kamera ----------------
+let camAnim=null;
+function flyTo(target,pos,dur=1.4){if(REDUCED)dur=.01;camAnim={t0:performance.now()/1000,dur,ft:controls.target.clone(),fp:camera.position.clone(),tt:target,tp:pos};}
+// panel egallamagan ko'rinadigan qism tor bo'lsa (telefon, laboratoriya sahifasidagi kichik oyna) kamera uzoqroqqa chiqadi
+const FAR=(need=1.2,hn=.8)=>{const W=innerWidth,H=innerHeight,r=$('#side').getBoundingClientRect(),right=r.left>W*.4&&r.top<H*.3;
+  return right?clamp(need*H/(r.left-10),1,2.4):clamp(Math.max(need*H/W,hn*H/Math.max(120,r.top-HB)),1,3.6);};   // telefonda panel pastda: bo'sh balandlik ham kichik
+const lim=(a,b)=>{controls.minDistance=a;controls.maxDistance=b;};
+function camView(c){
+  if(c==='indikator'){const k=FAR(.8,.5);flyTo(V3(0,AP.yd-.01,AP.zf),V3(.03,AP.yd+.03,AP.zf+.2*k));lim(.05,2);}
+  else if(c==='termometr'){const Tg=QUEUE.length?QUEUE[QUEUE.length-1].L:CUR?CUR.L:EX.L,y=thY(clamp(Tg,24,95)),k=FAR(.5,.5);flyTo(V3(TH.x,y,AP.z),V3(TH.x+.025,y+.015,AP.z+.14*k));lim(.04,2);}
+  else if(c==='tasma'){const k=FAR(.75,.5);flyTo(V3(-.006,AP.yt+.03,AP.z),V3(.035,AP.yt+.06,AP.z+.3*k));lim(.05,2);}
+  else if(c==='qisqich'){const k=FAR(.8,.5);flyTo(V3(-.02,AP.yc+.005,AP.z),V3(.07,AP.yc+.07,AP.z+.3*k));lim(.05,2);}
+  else{const gh=SCENE==='isitish'&&I.ghost,k=FAR(gh?1:1.1);flyTo(V3(-.03,BY+(gh?.64:.46),0),V3(.22,BY+(gh?.84:.62),(gh?1.95:1.48)*k));lim(.12,6);}}
+function frame(s){
+  if(s==='qurilma')camView(Q.cam);else if(s==='isitish')camView(I.cam);
+  else if(s==='natija'){const k=FAR(.95);flyTo(V3(.03,BY+.66,0),V3(.3,BY+.86,2.3*k));lim(.3,9);}
+  else{const k=FAR(1.15,.95);flyTo(V3(0,.72,0),V3(0,.92,2.15*k));lim(.4,9);}}
+
+// ---------------- kadr ----------------
+const lbs={};
+function label(id,txt,col,pos,lft){let e=lbs[id];if(!e){e=lbs[id]=document.createElement('div');e.className='lb';$('#labels').appendChild(e);}
+  if(!pos||!txt){e.style.display='none';return;}const v=pos.clone().project(camera);if(v.z>1){e.style.display='none';return;}
+  e.style.display='block';e.style.color=col;const t=AL(txt);if(e._t!==t){e._t=t;if(t.includes('_'))e.innerHTML=t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/_([A-Za-z]+)/g,'<sub>$1</sub>');else e.textContent=t;}e.style.transform=lft?`translate(${(v.x+1)/2*innerWidth-8}px,${(1-v.y)/2*innerHeight-8}px) translateX(-100%)`:`translate(${(v.x+1)/2*innerWidth+8}px,${(1-v.y)/2*innerHeight-8}px)`;}
+const lbOff=(...ids)=>ids.forEach(k=>label(k,''));
+function hideLabels(keep){for(const k in lbs)if(!k.startsWith(keep))lbs[k].style.display='none';}
+function hud(h){const e=$('#hud');if(e._h!==h){e._h=h;e.innerHTML=h;}}
+const readTxt=v=>{const N0=Math.floor(v+1e-9),n=Math.round((v-N0)*100);return`${N0} aylanish + ${n} bo‘lim = ${f(v,2)} mm`;};
+function drawApp(dt){
+  const X=EX,qs=SCENE==='qurilma',cam=qs?Q.cam:I.cam,ov=cam==='umumiy',stm=X.L>=98;
+  if(!qs&&!paused)advance(X,RDT*P.x);
+  const pt=qs?Q.push:0;Q.pv+=(pt-Q.pv)*Math.min(1,RDT*6);if(Math.abs(Q.pv-pt)<2e-5)Q.pv=pt;
+  const bt=X.zero?PRE%1:0;Q.bz+=(bt-Q.bz)*Math.min(1,RDT*3.2);if(Math.abs(Q.bz-bt)<2e-5||!qs)Q.bz=bt;
+  const raw=PRE+Q.pv+needle(X);IND.big.rotation.z=-2*Math.PI*raw;IND.sm.rotation.z=-2*Math.PI*raw/10;IND.ring.rotation.z=-2*Math.PI*Q.bz;
+  const yT=thY(X.Tw),yb=AP.yt-.003;THM.col.scale.y=yT-yb;THM.col.position.y=(yT+yb)/2;
+  lcd(f(X.TB,1));VAL.h.rotation.y+=((stm?-Math.PI/2:Math.PI/2)-VAL.h.rotation.y)*Math.min(1,dt*5);
+  SGN.glow.material.emissiveIntensity+=((stm?1.5:0)-SGN.glow.material.emissiveIntensity)*Math.min(1,dt*3);TST.led.material.color.setHex(stm?0x39404c:0x4ef2b0);
+  SGN.puff.forEach(q=>{q.p=(q.p+dt*.45)%1;const s=q.s;s.material.opacity=stm?.55*(1-q.p)*Math.min(1,q.p*6):0;s.scale.setScalar(.03+q.p*.09);s.position.set(SGx+q.p*.05*Math.sin(q.p*7+q.s.id),BY+.26+q.p*.22,SGz);});
+  // oqim zarralari: suv — termostat → kran → naycha → qaytish; bug' — generator → kran → naycha
+  FLW.u+=dt*(stm?.6:.25);FLW.m.color.copy(stm?_c1.setHex(0xf4f8ff):tCol(X.Tw));const M=FLW.M;let k=0;
+  for(let c=0;c<4;c++){const on=c===2||c===3||(c===0)===stm;for(let i=0;i<FLW.n;i++,k++){if(on){const u=((i+FLW.u*FLW.len[c]/.1)/FLW.n)%1,p=FLW.c[c].getPointAt(u);M.makeTranslation(p.x,p.y,p.z);}else M.makeScale(0,0,0);FLW.w.setMatrixAt(k,M);}}
+  FLW.w.instanceMatrix.needsUpdate=true;
+  TP.o.visible=qs&&Q.tape;
+  GH.o.visible=!qs&&I.ghost;if(GH.o.visible){const hh=Math.max(.0005,.5*dlTrue(X));GH.ext.scale.y=hh;GH.ext.position.y=AP.yt+hh/2;setLine(GH.l1,[V3(-.17,AP.yt+hh,AP.z),V3(-.12,AP.yt+hh,AP.z)]);}
+  const t=rdT(X),dl=rdL(X),Mn=MET[X.met];
+  if(qs){
+    label('q_cl',ov?'qisqich — mahkamlash nuqtasi':'','#cfe0ff',V3(.03,AP.yc+.01,AP.z));
+    label('q_tb',ov?`${Mn.n} naycha`:'','#ffd2a6',V3(-.03,AP.yc+.33,AP.z),1);
+    label('q_in',ov?'indikator (0,01 mm)':'','#ffe7b0',V3(-.04,AP.yd+.01,AP.z),1);
+    label('q_th',ov?'termometr':'','#cfe0ff',V3(TH.x+.012,AP.yt+.2,AP.z));
+    label('q_ts',ov?'termostat':'','#cfe0ff',V3(TSx-.06,BY+.33,TSz));
+    label('q_sg',ov?'bug‘ generatori':'','#cfe0ff',V3(SGx-.1,BY+.33,SGz));
+    label('q_v',ov?'uch yo‘lli kran':'','#cfe0ff',V3(VX-.03,VY-.012,VZ+.03),1);
+    label('q_l0',Q.tape&&(ov||cam==='tasma')?`l₀ = ${fi(Math.round(X.l0))} mm`:'','#ff9a9a',V3(-.028,ov?AP.yc+.42:AP.yt,AP.z+.014),1);
+    hud(`<div class="k">Qurilma · ${Mn.k} naycha</div>l₀ = <b>${Q.tape?fi(Math.round(X.l0))+' mm':'o‘lchanmagan'}</b>${Q.tape?' (±1 mm)':''} · t₀ = <b>${X.zero?f(X.t0,1)+' °C':'—'}</b> · indikator: <b>${X.zero?(Q.push>0?readTxt(Q.push):'nolga sozlangan'):'nolga sozlanmagan'}</b>`);
+  }else{
+    label('i_th',ov?`termometr: ${f(t,1)} °C`:'','#8fc8ff',V3(TH.x+.012,AP.yt+.22,AP.z));
+    label('i_in',ov?`indikator: ${f(dl,2)} mm`:'','#ffe7b0',V3(-.04,AP.yd+.01,AP.z),1);
+    label('i_ts',ov?`termostat ${f(X.TB,1)} °C`:'','#cfe0ff',V3(TSx-.08,BY+.33,TSz));
+    label('i_sg',ov&&stm?'bug‘ ≈ 98 °C':'','#ffb27a',V3(SGx-.08,BY+.36,SGz));
+    label('i_gh',ov&&I.ghost?'Δl × 500 (sxematik)':'','#ffb27a',V3(-.16,AP.yt+.5*dlTrue(X)+.02,AP.z),1);
+    label('i_tt',ov&&I.truth?`naycha (haqiqiy): ${f(X.Tt,1)} °C`:'','#ff9a9a',V3(.012,AP.yc+.3,AP.z));
+    hud(`<div class="k">${X.ev?(X.dir==='up'?'Isitish':'Sovitish')+' → '+(stm?'bug‘ ≈ 98 °C':X.L+' °C'):'Xona temperaturasi'} · ${Mn.k} naycha · ${P.x}× tezlashtirilgan</div>termometr t = <b>${f(t,1)} °C</b> · Δt = <b>${f(t-X.t0,1)} K</b> · indikator Δl = <b>${f(dl,2)} mm</b> · <b class="${X.st?'ok':'wait'}">${X.st?'barqaror':'o‘zgarmoqda…'}</b>`);
+  }
+  if(tick%3===0)liveApp();
+}
+function drawRack(dt){
+  if(N.g<1&&!paused)N.g=Math.min(1,N.g+RDT/1.4);const R=metRuns(),u=N.g<1?N.g*N.g*(3-2*N.g):1;
+  R.forEach((r,i)=>{const t=RK.t[i],dl=(r.st?r.st.dl:0)*u,h=Math.max(.0005,.5*dl);t.ext.scale.y=h;t.ext.position.y=RK.yt+h/2;
+    label('n_v'+i,`${f(dl,2)} mm`,MET[r.m].g,V3(t.x+(i>2?-.01:.01),RK.yt+h+.035,0),i>2);label('n_m'+i,MET[r.m].k,'#cfe0ff',V3(t.x-.035,BY+.07,.09));});
+  label('n_t',`Δt = ${f(78*u,0)} K · Δl × 500 (sxematik)`,'#ffd2a6',V3(.51,RK.yt+.69,0),true);   // shkala ustida, o'ngga tekislangan
+  const F=fit(fitPts(EX));
+  hud(`<div class="k">Natija · ${MET[EX.met].k} naycha · ${F?F.n+' nuqta':'ma’lumot yetarli emas'}</div>`+(F?`qiyalik k = <b>${f(F.k,5)} mm/K</b> · α = k/l₀ = <b>${aRes(F)}</b>, P = 0,95`:'Avval 2-sahnada o‘lchang yoki «Namunaviy o‘lchov» tugmasini bosing.'));}
+function drawSab(dt){
+  const A=AV[S.harm?1:0],l=A[S.n],F=S.harm?dUh:dUm;
+  if(!paused){let h=dt/.32;const n=Math.ceil(h/.004),d=h/n;for(let i=0;i<n;i++){const a=-F(S.r);S.r+=S.v*d+.5*a*d*d;S.v+=.5*(a-F(S.r))*d;}S.ph+=dt;}
+  const xr=sbX(S.r),U=(S.harm?Uh:Um)(S.r);SB.a1.position.x=xr;const x0=sbX(0)+SB.ra,x1=xr-SB.ra;SB.sp.position.x=x0;SB.sp.scale.x=Math.max(.01,x1-x0);
+  SB.mk.position.set(xr,sbY(U),-.004);setLine(SB.vl,[V3(xr,SB.ya+SB.ra,0),V3(xr,sbY(U),-.004)]);
+  const sp=.2*l.av,amp=.12*(l.r2-l.r1)*.2,M=SB.M,x00=-2.5*sp;
+  for(let i=0;i<6;i++){M.makeTranslation(x00+i*sp+amp*Math.sin(S.ph*(5.3+i*.71)+i*1.9),SB.yc+.25*amp*Math.sin(S.ph*4.1+i),0);SB.ch.setMatrixAt(i,M);}SB.ch.instanceMatrix.needsUpdate=true;
+  const yd=SB.yc-.075;setLine(SB.dl,[V3(x00,yd+.02,0),V3(x00,yd,0),V3(-x00,yd,0),V3(-x00,yd+.02,0)]);
+  label('s_d',`L = 5⟨r⟩ = ${f(5*l.av,2)} r₀`,'#8fc8ff',V3(-.18,yd-.035,0));
+  label('s_c','qo‘shni atomlar zanjiri (kristall, sxematik)','#cfe0ff',V3(x00-.05,SB.yc+.11,0));
+  label('s_a','atom juftligi: r(t) tebranadi','#cfe0ff',V3(sbX(0)-.08,SB.ya-.1,0));
+  hud(`<div class="k">Nima uchun kengayadi · ${S.harm?'garmonik':'angarmonik'} potensial (sxematik)</div>tebranish sathi n = <b>${S.n}</b> · E = <b>${f(l.E,3)} D</b> · ⟨r⟩ = <b>${f(l.av,3)} r₀</b> (n = 0 da ${f(A[0].av,3)} r₀)`);}
+
+// ---------------- panel ----------------
+function plotBase(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);return{x,w:r.width,h:r.height};}
+// grafik: chiziqlar [nuqtalar, rang, qalinlik, shtrix] va markerlar [x, y, rang, shakl]
+function plotG(id,o){const cv=$('#'+id);if(!cv)return;const b=plotBase(cv);if(!b)return;const{x,w,h}=b,pl=38,pb=17,dg=v=>Math.abs(v)>=10||v===0?0:Math.abs(v)>=1?1:2;
+  const X=v=>pl+(v-o.x0)/(o.x1-o.x0)*(w-pl-8),Y=v=>h-pb-(v-o.y0)/(o.y1-o.y0)*(h-pb-8);
+  x.strokeStyle='rgba(140,170,220,.25)';x.lineWidth=1;x.beginPath();x.moveTo(pl,6);x.lineTo(pl,h-pb);x.lineTo(w-4,h-pb);x.stroke();
+  x.font='10px Inter,Arial';x.fillStyle='#90a0c2';x.fillText(f(o.y1,o.yd??dg(o.y1)),2,13);x.fillText(f(o.y0,o.yd??dg(o.y0)),2,h-pb);x.fillText(f(o.x0,dg(o.x0)),pl-4,h-4);const xs=f(o.x1,dg(o.x1));x.fillText(xs,w-6-x.measureText(xs).width,h-4);
+  x.fillText(AL(o.yl),pl+5,14);x.fillText(AL(o.xl),(w+pl)/2-14,h-4);
+  x.save();x.beginPath();x.rect(pl,4,w-pl-4,h-pb-4);x.clip();
+  (o.lines||[]).forEach(([p,c,lw,ds])=>{x.strokeStyle=c;x.lineWidth=lw||2;x.setLineDash(ds?[5,4]:[]);x.beginPath();p.forEach(([a,v],i)=>i?x.lineTo(X(a),Y(v)):x.moveTo(X(a),Y(v)));x.stroke();});x.setLineDash([]);
+  (o.pts||[]).forEach(([a,v,c,s])=>{const px=X(a),py=Y(v);x.fillStyle=c;x.beginPath();if(s==='up'){x.moveTo(px,py-5);x.lineTo(px+4.5,py+3.5);x.lineTo(px-4.5,py+3.5);}else if(s==='dn'){x.moveTo(px,py+5);x.lineTo(px+4.5,py-3.5);x.lineTo(px-4.5,py-3.5);}else x.arc(px,py,3.5,0,7);x.closePath();x.fill();});x.restore();}
+function ndl(x,cx,cy,L,a,w,c,tail){x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle=c;x.beginPath();x.moveTo(-w*.7,tail);x.lineTo(w*.7,tail);x.lineTo(w,0);x.lineTo(w*.2,-L);x.lineTo(-w*.2,-L);x.lineTo(-w,0);x.closePath();x.fill();x.restore();}
+// lupa: indikator siferblati (3D dagi teksturalarning o'zi) va termometr yoki tasma shkalasining kattalashtirilgan bo'lagi
+function drawLupa(){const cv=$('#lupa');if(!cv||!EX)return;const b=plotBase(cv);if(!b)return;const{x,w,h}=b,R=Math.min(h/2-9,w*.27),cx=R+14,cy=h/2;
+  const raw=PRE+Q.pv+needle(EX);
+  const gg=x.createLinearGradient(cx-R,cy-R,cx+R,cy+R);gg.addColorStop(0,'#f1f4f8');gg.addColorStop(.5,'#8d96a6');gg.addColorStop(1,'#e3e7ee');x.fillStyle=gg;x.beginPath();x.arc(cx,cy,R+6,0,7);x.fill();
+  x.save();x.translate(cx,cy);x.rotate(2*Math.PI*Q.bz);x.drawImage(IND.ringCv,-R,-R,2*R,2*R);x.restore();
+  x.save();x.beginPath();x.arc(cx,cy,R*.562,0,7);x.clip();x.drawImage(IND.innerCv,cx-R*.562,cy-R*.562,R*1.124,R*1.124);x.restore();
+  ndl(x,cx,cy-R*.3,R*.17,2*Math.PI*raw/10,R*.022,'#14161c',R*.04);ndl(x,cx,cy,R*.9,2*Math.PI*raw,R*.032,'#14161c',R*.2);
+  x.fillStyle='#b9c0cc';x.beginPath();x.arc(cx,cy,R*.07,0,7);x.fill();
+  const x0=cx+R+22,sw=Math.min(52,w-x0-46),qs=SCENE==='qurilma',tape=qs&&(Q.tape&&Q.cam!=='termometr');
+  x.font='10px Inter,Arial';x.fillStyle='#90a0c2';x.fillText(AL(tape?'tasma (yuqori uchi)':'termometr'),x0-4,11);
+  if(tape){const c=Math.round(EX.l0),pmm=(h-26)/24,Yv=v=>cy-(v-c)*pmm;x.fillStyle='#f2c81e';x.fillRect(x0,16,sw,h-24);x.fillStyle='#16130a';
+    for(let v=c-12;v<=c+12;v++){const y=Yv(v),c10=v%10===0,c5=v%5===0;x.fillRect(x0,y-(c10?1:.6),c10?sw*.55:c5?sw*.38:sw*.24,c10?2:1.2);if(c10){x.font='bold 12px Inter,Arial';x.fillText(String(v/10),x0+sw*.6,y+4);}}
+    x.strokeStyle='#ff3b3b';x.lineWidth=2;x.beginPath();x.moveTo(x0-6,cy);x.lineTo(x0+sw+6,cy);x.stroke();x.fillStyle='#ffb3b3';x.font='bold 11px Inter,Arial';x.fillText('l₀',x0+sw+8,cy+4);}
+  else{const Tw=EX.Tw,tc=clamp(rdT(EX),6,104),pd=(h-26)/14,Yv=v=>cy-(v-tc)*pd;x.fillStyle='#f4f4ee';x.fillRect(x0,16,sw,h-24);
+    x.save();x.beginPath();x.rect(x0,16,sw,h-24);x.clip();x.fillStyle='#14161c';
+    for(let v=Math.floor(tc-8);v<=tc+8;v++){const y=Yv(v),m10=v%10===0,m5=v%5===0;x.fillRect(x0+2,y-(m10?1:.6),m10?sw*.5:m5?sw*.38:sw*.26,m10?2:1.2);if(m5){x.font=(m10?'bold ':'')+'11px Inter,Arial';x.fillText(String(v),x0+sw*.56,y+4);}}
+    x.fillStyle='#9aa3b2';x.fillRect(x0+sw*.12,Yv(Tw),3,h);x.restore();}
+}
+function bars(id,rows,sc){const el=$('#'+id);if(!el)return;if(el.children.length!==rows.length)el.innerHTML=rows.map(r=>`<div class="r"><span>${r[0]}</span><div class="t"><i style="background:${r[2]}"></i></div><b></b></div>`).join('');
+  rows.forEach((r,i)=>{const d=el.children[i];d.querySelector('i').style.width=clamp(r[1]/sc*100,0,100)+'%';d.querySelector('b').textContent=AL(pc(r[1]));});}
+let lastRd='';
+function liveApp(){const e=$('#rd');drawLupa();if(!e)return;const X=EX,t=rdT(X),dl=rdL(X),qs=SCENE==='qurilma';let s;
+  if(qs)s=`<span>Ko‘rsatish</span><b>${X.zero?readTxt(Q.push):'nolga sozlanmagan'}</b><span>Kichik strelka (mm)</span><b>${f(PRE+Q.push+needle(X),2)}</b><span>Termometr</span><b>${f(t,1)} °C</b>`;
+  else s=`<span>Termometr t</span><b>${f(t,1)} °C</b><span>Δt = t − t₀ (t₀ = ${f(X.t0,1)} °C)</span><b>${f(t-X.t0,1)} K</b><span>Indikator Δl</span><b>${f(dl,2)} mm</b><span>Holat</span><b class="${X.st?'ok':'wait'}">${X.st?'barqaror':CUR&&CUR.rec?'yozish uchun barqarorlik kutilmoqda…':'o‘zgarmoqda…'}</b>`+
+    (I.truth?`<span>Naycha (haqiqiy)</span><b>${f(X.Tt,2)} °C</b><span>Δl (haqiqiy)</span><b>${f(dlTrue(X),4)} mm</b><span>α, l₀ (haqiqiy)</span><b>${f(MET[X.met].a*1e6,1)}·10⁻⁶ K⁻¹; ${f(X.l0,2)} mm</b>`:'');
+  if(s!==lastRd){lastRd=s;e.innerHTML=s;}if(!qs&&tick%12===0)plotT();}
+function liveTab(){const tb=$('#tI');if(!tb)return;const R=EX.recs;
+  tb.innerHTML=`<tr><th>№</th><th>t, °C</th><th>Δt, K</th><th>Δl, mm</th><th></th></tr>`+(R.length?R.map(r=>`<tr${r.dir==='down'?' class="cl"':''}><td>${r.n}</td><td>${f(r.t,1)}</td><td>${f(r.dt,1)}</td><td>${f(r.dl,2)}</td><td>${r.n===1?'t₀':r.dir==='up'?'↑ isitish':'↓ sovitish'}</td></tr>`).join(''):`<tr><td colspan="5">Hali yozilmagan</td></tr>`);}
+function plotT(){const H=EX.hist;if(H.length<2){plotG('plT',{x0:0,x1:10,y0:10,y1:100,xl:'vaqt, min',yl:'t, °C'});return;}const t1=H[H.length-1][0],t0=Math.max(H[0][0],t1-900);
+  const w=H.filter(p=>p[0]>=t0);plotG('plT',{x0:t0/60,x1:Math.max(t1,t0+60)/60,y0:10,y1:100,xl:'model vaqti, min',yl:'t, °C',lines:[[w.map(p=>[p[0]/60,p[1]]),'#5fb4ff',2],[w.map(p=>[p[0]/60,p[2]]),'#ff9f43',2]]});}
+// 3-sahna: boshqa metallar — virtual tajribalar (joriy urug'dan hosil qilingan urug'lar bilan)
+function metRuns(){const key=EX.seed+'|'+EX.met+'|'+VER+'|'+N.all;if(N.key===key)return N.rows;N.key=key;
+  N.rows=MK.map((m,i)=>{const own=m===EX.met&&EX.recs.filter(r=>r.dir==='up').length>=3,X=own?EX:m===EX.met?runProto(EX.seed,m):runProto((Math.imul(EX.seed+1,2654435761)+i*40503)>>>0,m);
+    return{m,own:own&&!EX.auto,X,F:fit(fitPts(X)),st:X.recs.find(r=>r.L>=98)};});return N.rows;}
+function liveN(){const X=EX,R=X.recs,F=fit(fitPts(X));if(!$('#plN'))return;
+  const up=R.filter(r=>r.dir==='up'),dn=R.filter(r=>r.dir==='down'),xm=Math.max(80,...R.map(r=>r.dt))+2,ym=Math.max(.9,...R.map(r=>r.dl*1.1)),at=MET[X.met].a*L0N;
+  plotG('plN',{x0:0,x1:xm,y0:0,y1:ym,yd:1,xl:'Δt, K',yl:'Δl, mm',lines:[[[[0,0],[xm,at*xm]],'rgba(200,210,230,.55)',1.3,1]].concat(F?[[[[0,F.b],[xm,F.b+F.k*xm]],'#f5c45e',2.2]]:[]),
+    pts:up.map(r=>[r.dt,r.dl,'#ff9f43','up']).concat(dn.map(r=>[r.dt,r.dl,'#5fb4ff','dn']))});
+  const MR=metRuns();plotG('plM',{x0:0,x1:80,y0:0,y1:1.2,yd:1,xl:'Δt, K',yl:'Δl, mm',lines:MR.filter(r=>r.F).map(r=>[[[0,r.F.b],[80,r.F.b+r.F.k*80]],MET[r.m].g,1.6]),
+    pts:[].concat(...MR.map(r=>fitPts(r.X).map(p=>[p.dt,p.dl,MET[r.m].g,'o'])))});
+  if(F)bars('xbars',[['Indikator: 0,01 mm / Δl<sub>max</sub>',F.ei,'#f5c45e'],['Termometr: 0,5 °C / Δt<sub>max</sub>',F.et,'#5fb4ff'],['Tasma: 1 mm / l₀',F.el,'#a98bff'],['Tasodifiy: tS<sub>k</sub>/k',F.er,'#4ef2b0'],['Jami ε',F.ea,'#ff9f43']],Math.max(.03,F.ea*1.15));}
+const segB=(a,list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button type="button" class="btn${String(cur)===String(k)?' on':''}" data-${a}="${k}">${t}</button>`).join('')}</div>`;
+const dec=st=>st<1?(st<.01?3:st<.1?2:1):0;
+function slider(id,lab,min,max,step,o,key,unit){const val=OBJ[o][key];return`<label class="lbl" for="${id}">${lab}<b id="${id}V">${f(val,dec(step))}${unit?' '+unit:''}</b></label><input type="range" id="${id}" data-o="${o}" data-k="${key}" data-u="${unit}" min="${min}" max="${max}" step="${step}" value="${val}">`;}
+function setSl(id,v){const e=$('#'+id);if(e){e.value=v;$('#'+id+'V').textContent=AL(f(v,dec(+e.step))+(e.dataset.u?' '+e.dataset.u:''));}}
+function bindSliders(el,fn){$$('input[type=range]',el).forEach(e=>e.oninput=()=>{const v=+e.value,k=e.dataset.k;OBJ[e.dataset.o][k]=v;$('#'+e.id+'V').textContent=AL(f(v,dec(+e.step))+(e.dataset.u?' '+e.dataset.u:''));fn&&fn(k,v);});}
+const metSeg=()=>segB('met',MK.map(k=>[k,MET[k].n]),EX.met);
+const aTab=m=>f(MET[m].a*1e5,1)+'·10⁻⁵';
+function renderPanel(){
+  const el=$('#sideInner'),X=EX,M=MET[X.met];lastRd='';
+  if(SCENE==='qurilma'){
+    el.innerHTML=`<div class="kicker">1-sahna · qurilma</div><h2>Dilatometr va indikator</h2>
+    <p>Metall naychaning pastki uchi qisqich bilan qo‘zg‘almas mahkamlangan, yuqori uchi esa soat tipidagi indikator shtokiga tiralgan. Naychadan termostatdagi issiq suv yoki bug‘ generatoridan bug‘ o‘tkaziladi, chiqish joyidagi termometr uning temperaturasini ko‘rsatadi. Isiganda naycha Δl = αl₀Δt ga uzayadi va shtokni indikator ichiga suradi.</p>
+    <div class="card" id="cLupa"><h4>Indikator — yaqin ko‘rinish (lupa)</h4><canvas class="lupa" id="lupa"></canvas><div class="rd" id="rd"></div>
+    <div class="row" style="margin-top:9px"><button type="button" class="btn gold" id="btape">${Q.tape?'✓ ':''}l₀ ni tasma bilan o‘lchash</button><button type="button" class="btn gold" id="bzero">${X.zero?'✓ ':''}Nolga sozlash</button></div>
+    ${slider('qpush','Mashq: shtokni qo‘lda surish',0,2,.01,'Q','push','mm')}
+    <p class="note">Bir bo‘lim — 0,01 mm; katta strelkaning bir to‘liq aylanishi — 100 bo‘lim = 1 mm. Kichik strelka to‘liq aylanishlarni (millimetrlarni) sanaydi: ko‘rsatish = aylanishlar × 1 mm + bo‘limlar × 0,01 mm. Nolga sozlashda gardish buriladi va shkala noli katta strelka ro‘parasiga keltiriladi; kichik strelka shtokning oldindan siqilishini (≈ 1 mm) ko‘rsatadi.</p></div>
+    <div class="card"><h4>Naycha</h4>${metSeg()}<table class="sci facts"><tbody>
+    <tr><td>Material; α (jadval)</td><td>${M.k}; ${aTab(X.met)} K⁻¹</td></tr><tr><td>Ishchi uzunlik l₀ (qisqichdan shtokkacha)</td><td>${Q.tape?`<b>${fi(Math.round(X.l0))} mm</b> (±1 mm)`:'tasma bilan o‘lchang'}</td></tr>
+    <tr><td>Boshlang‘ich temperatura t₀</td><td>${X.zero?f(X.t0,1)+' °C':'—'}</td></tr><tr><td>Indikator</td><td>${X.zero?'nolga sozlangan':'nolga sozlanmagan'}</td></tr>
+    <tr><td>Kutilayotgan uzayish (Δt = 78 K)</td><td>≈ ${f(M.a*L0N*78,2)} mm</td></tr></tbody></table></div>
+    <div class="card"><h4>Ko‘rinish</h4>${segB('cam',[['umumiy','Umumiy'],['indikator','Indikator'],['termometr','Termometr'],['tasma','Tasma'],['qisqich','Qisqich']],Q.cam)}<div class="row" style="margin-top:6px"><button type="button" class="btn" id="brs">↺ Qaytadan <small>(R)</small></button></div></div>
+    <div class="card"><h4>Asboblar</h4><table class="sci facts"><tbody>
+    <tr><td>Soat tipidagi indikator</td><td>bo‘lim 0,01 mm; 1 aylanish = 1 mm; 0–10 mm; ±0,01 mm</td></tr>
+    <tr><td>Termometr (simobli, chiqishda)</td><td>0–110 °C; bo‘lim 1 °C; 0,5 °C gacha o‘qiladi; ±0,5 °C</td></tr>
+    <tr><td>O‘lchov tasmasi</td><td>bo‘lim 1 mm; l₀ uchun ±1 mm</td></tr>
+    <tr><td>Isitish</td><td>termostat 20–80 °C (suv); bug‘ generatori ≈ 98 °C</td></tr>
+    <tr><td>Uch yo‘lli kran</td><td>naychaga termostatdagi suvni yoki bug‘ni yo‘naltiradi</td></tr></tbody></table></div>`;
+    bindSliders(el,k=>{if(k==='push'&&!EX.zero){Q.push=0;setSl('qpush',0);toast('Avval indikatorni nolga sozlang.');}});
+    $('#btape').onclick=()=>{measureL0();renderPanel();};$('#bzero').onclick=()=>{doZero();renderPanel();};
+    $$('[data-cam]',el).forEach(b=>b.onclick=()=>{Q.cam=b.dataset.cam;camView(Q.cam);renderPanel();});
+  }else if(SCENE==='isitish'){
+    el.innerHTML=`<div class="kicker">2-sahna · isitish va sovitish</div><h2>Δl ni temperatura bo‘yicha o‘lchash</h2>
+    <p>Termostatni bosqichma-bosqich 40, 60 va 80 °C ga qo‘ying, so‘ng bug‘ bilan isiting (≈ 98 °C) va xuddi shu bosqichlarda soviting. Termometr suv temperaturasini darhol ko‘rsatadi, naycha esa kechikib isiydi: Δl faqat ko‘rsatishlar barqaror bo‘lganda yoziladi.</p>
+    <div class="card" id="cLupa"><h4>Asboblar — lupa <span class="tag">${P.x}× tezlashtirilgan</span></h4><canvas class="lupa" id="lupa"></canvas><div class="rd" id="rd"></div>
+    <canvas class="plot" id="plT" style="margin-top:8px"></canvas><div class="legend"><span><i style="background:#5fb4ff"></i>suv (termometr)</span><span><i style="background:#ff9f43"></i>naycha</span><span>o‘tish jarayoni (model)</span></div></div>
+    <div class="card"><h4>Issiqlik manbai</h4>${segB('lev',[[20,'20 °C'],[40,'40 °C'],[60,'60 °C'],[80,'80 °C'],[98,'Bug‘ ≈ 98 °C']],CUR?CUR.L:X.L)}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn gold" id="bgo">▶ Keyingi bosqich <small>(probel)</small></button><button type="button" class="btn" id="brec">Yozib olish</button></div>
+    <label class="lbl">Vaqt (model vaqti ekranda tezlashtirilgan)</label>${segB('x',[[20,'20×'],[100,'100×'],[200,'200×'],[1000,'1000×']],P.x)}
+    <label class="chk"><input type="checkbox" id="cgh"${I.ghost?' checked':''}><i style="background:#ff9f43"></i>Kattalashtirilgan ko‘rinish: Δl × 500 (sxematik)</label>
+    <label class="chk"><input type="checkbox" id="ctr"${I.truth?' checked':''}><i style="background:#ff5d5d"></i>Modeldagi haqiqiy qiymat</label>
+    <label class="lbl">Naycha (almashtirilsa, tajriba qaytadan boshlanadi)</label>${metSeg()}
+    <label class="lbl">Ko‘rinish</label>${segB('icam',[['umumiy','Umumiy'],['indikator','Indikator'],['termometr','Termometr']],I.cam)}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn" id="brs">↺ Qaytadan <small>(R)</small></button><button type="button" class="btn" id="bnew">Yangi tajriba (boshqa namuna)</button></div></div>
+    <div class="card" id="cTab"><h4>O‘lchovlar jadvali — virtual o‘lchash (model)</h4><table class="sci" id="tI"></table><div class="row" style="margin-top:8px"><button type="button" class="btn" id="brecc">Tozalash</button></div>
+    <p class="note">t₀ — boshlang‘ich temperatura, Δt = t − t₀; ↑ — isitish, ↓ — sovitish. Temperatura o‘zgartirilgach naycha suvdan kechikib isiydi yoki soviydi (lupa ostidagi grafik): ko‘rsatish taxminan 4 daqiqada barqarorlashadi (bug‘da tezroq). Modeldagi o‘lchovlar virtual: hisobotga faqat o‘zingiz o‘lchagan qiymatlarni yozing.</p></div>`;
+    plotT();
+    $$('[data-lev]',el).forEach(b=>b.onclick=()=>{QUEUE=[];CUR={L:+b.dataset.lev,rec:false};setLevel(EX,CUR.L);if(EX.st)CUR=null;renderPanel();});
+    $$('[data-x]',el).forEach(b=>b.onclick=()=>{P.x=+b.dataset.x;renderPanel();});
+    $('#cgh').onchange=e=>{I.ghost=e.target.checked;if(I.cam==='umumiy')camView('umumiy');};$('#ctr').onchange=e=>{I.truth=e.target.checked;};
+    $('#brec').onclick=()=>recUser();$('#brecc').onclick=()=>{EX=newExp(EX.seed,EX.met);zeroExp(EX);QUEUE=[];CUR=null;VER++;renderPanel();};
+    $('#bnew').onclick=()=>{newSeed();renderPanel();};
+    $$('[data-icam]',el).forEach(b=>b.onclick=()=>{I.cam=b.dataset.icam;camView(I.cam);renderPanel();});
+    liveTab();
+  }else if(SCENE==='natija'){
+    const F=fit(fitPts(X)),MR=metRuns(),R=X.recs;
+    let body;
+    if(!F)body=`<div class="card"><h4>Ma’lumot yetarli emas</h4><p class="note">Grafik uchun kamida uchta isitish nuqtasi kerak. 2-sahnada o‘lchang yoki namunaviy virtual o‘lchovni bajaring.</p><div class="row"><button type="button" class="btn gold" id="bauto">Namunaviy o‘lchov (avtomatik)</button></div></div>`;
+    else{const[a5,d5]=pm(F.a*1e5,F.da*1e5),at=MET[X.met].a,dd=(F.a-at)/at,ok=Math.abs(F.a-at)<=F.da;
+      body=`<div class="card" id="cGraf"><h4><span class="fm">Δl(Δt)</span> grafigi</h4><canvas class="plot" id="plN" style="height:150px"></canvas><div class="legend"><span><i style="background:#ff9f43"></i>▲ isitish</span><span><i style="background:#5fb4ff"></i>▼ sovitish</span><span><i style="background:#f5c45e"></i>EKKU to‘g‘ri chizig‘i</span><span><i style="background:rgba(200,210,230,.6)"></i>jadval α</span></div>
+      <label class="chk"><input type="checkbox" id="call"${N.all?' checked':''}>Sovitish nuqtalarini ham hisobga olish</label>
+      <p class="note">Sovitish nuqtalari isitish nuqtalari bilan bir chiziqda yotadi: gisterezis yo‘q, deformatsiya elastik.</p></div>
+      <div class="card" id="cHisob"><h4>Eng kichik kvadratlar usuli (EKKU)</h4><table class="sci facts"><tbody>
+      <tr><td>Nuqtalar soni n (${N.all?'isitish va sovitish':'isitish'})</td><td>${F.n}</td></tr>
+      <tr><td>O‘rtacha qiymatlar Δt̄; Δl̄</td><td>${f(F.xm,1)} K; ${f(F.ym,3)} mm</td></tr>
+      <tr><td>Qiyalik k = Σ(Δt − Δt̄)(Δl − Δl̄)/Σ(Δt − Δt̄)²</td><td><b>${f(F.k,5)} mm/K</b> (${f(F.k*1000,2)} mkm/K)</td></tr>
+      <tr><td>Ozod had b</td><td>${f(F.b,3)} mm</td></tr>
+      <tr><td>Qiyalikning standart chetlanishi S<sub>k</sub></td><td>${f(F.Sk*1000,3)}·10⁻³ mm/K</td></tr>
+      <tr><td>Styudent koeffitsiyenti t (P = 0,95; n − 2 = ${F.n-2})</td><td>${f(F.t,2)}</td></tr>
+      <tr><td>Tasodifiy xatolik Δk<sub>t</sub> = tS<sub>k</sub></td><td>${f(F.t*F.Sk*1000,3)}·10⁻³ mm/K</td></tr>
+      <tr><td>Asbob xatoligi Δk<sub>a</sub> = k√((0,01/Δl<sub>max</sub>)² + (0,5/Δt<sub>max</sub>)²)</td><td>${f(F.k*Math.hypot(F.ei,F.et)*1000,3)}·10⁻³ mm/K</td></tr>
+      <tr><td>Absolyut xatolik Δk = √(Δk<sub>t</sub>² + Δk<sub>a</sub>²)</td><td>${f(F.k*F.ek*1000,3)}·10⁻³ mm/K</td></tr>
+      <tr><td>α = k/l₀ (l₀ = 600 mm)</td><td>${f(F.a*1e5,3)}·10⁻⁵ K⁻¹</td></tr>
+      <tr><td>Nisbiy xatolik ε = √((Δk/k)² + (Δl₀/l₀)²)</td><td>${pc(F.ea,2)}</td></tr>
+      <tr><td>Absolyut xatolik Δα = εα</td><td>${f(F.da*1e5,3)}·10⁻⁵ K⁻¹</td></tr></tbody></table>
+      <div class="res">α = (${a5} ± ${d5})·10⁻⁵ K⁻¹, P = 0,95</div></div>
+      <div class="card" id="cJad"><h4>Jadval qiymati bilan solishtirish</h4><table class="sci facts"><tbody><tr><td>${M.n} uchun jadval qiymati</td><td>${aTab(X.met)} K⁻¹</td></tr><tr><td>Farq (α − α<sub>jadval</sub>)/α<sub>jadval</sub></td><td>${pc(dd,1)}</td></tr>
+      <tr><td>Xulosa</td><td>${ok?'jadval qiymati xatolik oralig‘ida — natijalar mos':'farq xatolikdan katta — sistematik xatolikni tekshiring'}</td></tr></tbody></table></div>
+      <div class="card" id="cXato"><h4>Xatoliklar ulushi</h4><div class="bars" id="xbars"></div><p class="note">Asbob xatoliklari eng katta o‘lchangan qiymatlarga nisbatan olinadi (Δl<sub>max</sub> = ${f(F.ymax,2)} mm, Δt<sub>max</sub> = ${f(F.xmax,1)} K): ular qiyalikni aniqlovchi butun oraliqni ifodalaydi. Termometrning doimiy (sistematik) siljishi Δt = t − t₀ ayirmasida qisqaradi. Tasodifiy qism — nuqtalarning to‘g‘ri chiziqdan tarqoqligi (indikator mexanizmi, o‘qish). Asosiy xatolik manbalari: indikator va termometrni o‘qish, naychaning suvdan kechikib isishi (shuning uchun faqat barqaror ko‘rsatish yoziladi).</p></div>`;}
+    const mt=MR.map(r=>{const[a,d]=r.F?pm(r.F.a*1e5,r.F.da*1e5):['—',''];return`<tr${r.m===X.met?' class="sel"':''}><td>${MET[r.m].n}${r.own?' *':''}</td><td>${r.st?f(r.st.dt,1):'—'}</td><td>${r.st?f(r.st.dl,2):'—'}</td><td>${r.F?a+' ± '+d:'—'}</td><td>${f(MET[r.m].a*1e5,1)}</td></tr>`;}).join('');
+    el.innerHTML=`<div class="kicker">3-sahna · natija</div><h2>Grafik va kengayish koeffitsiyenti</h2>
+    <p>Δl(Δt) nuqtalariga eng kichik kvadratlar usuli bilan to‘g‘ri chiziq o‘tkaziladi; uning qiyaligi k = αl₀, demak α = k/l₀. Hisob laboratoriya matnidagidek isitish nuqtalari bo‘yicha bajariladi.</p>${body}
+    <div class="card" id="cMet"><h4>Boshqa metallar — virtual o‘lchash (model)</h4><table class="sci"><tr><th>Naycha</th><th>Δt (bug‘), K</th><th>Δl (bug‘), mm</th><th>α, 10⁻⁵ K⁻¹</th><th>jadval α</th></tr>${mt}</table>
+    <canvas class="plot" id="plM" style="margin-top:8px"></canvas><div class="legend">${MK.map(m=>`<span><i style="background:${MET[m].g}"></i>${MET[m].k}</span>`).join('')}</div>
+    <p class="note">Xuddi shu tartib (20 → 98 → 20 °C) boshqa naychalar bilan modelda bajarilgan${MR.some(r=>r.own)?'; * — 2-sahnadagi sizning o‘lchovingiz':''}. Alyuminiy eng ko‘p, po‘lat eng kam uzayadi. 3D ko‘rinishda uzayishlar 500 marta kattalashtirilgan (sxematik).</p>
+    <div class="row" style="margin-top:6px"><button type="button" class="btn gold" id="bgo">▶ Isitishni ko‘rsatish <small>(probel)</small></button><button type="button" class="btn" id="bnew">Yangi tajriba (boshqa namuna)</button></div></div>
+    ${F?`<div class="card"><h4>Nuqtalar va qoldiqlar</h4><table class="sci"><tr><th>№</th><th>Δt, K</th><th>Δl, mm</th><th>kΔt + b</th><th>qoldiq, mm</th></tr>${R.map(r=>{const y=F.k*r.dt+F.b;return`<tr${r.dir==='down'?' class="cl"':''}><td>${r.n}${r.dir==='down'?' ↓':''}</td><td>${f(r.dt,1)}</td><td>${f(r.dl,2)}</td><td>${f(y,3)}</td><td>${f(r.dl-y,3)}</td></tr>`;}).join('')}</table><p class="note">Qoldiqlar o‘lchov tarqoqligi darajasida (≈ ±0,005 mm) va ishorasi tartibsiz — chiziqli bog‘lanish to‘g‘ri tanlangan.</p></div>`:''}`;
+    const ba=$('#bauto');if(ba)ba.onclick=()=>{setExp(runProto(EX.seed,EX.met));renderPanel();};
+    const ca=$('#call');if(ca)ca.onchange=e=>{N.all=e.target.checked;renderPanel();};
+    $('#bnew').onclick=()=>{newSeed(true);renderPanel();};
+    liveN();
+  }else{
+    const A=AV[S.harm?1:0];
+    // β jadvali: oddiy shisha 9, eritilgan kvars 0,5 ·10⁻⁶ K⁻¹ — Halliday–Resnick–Walker, chiziqli kengayish koeffitsiyentlari jadvali; β ≈ 3α (izotrop jism)
+    el.innerHTML=`<div class="kicker">4-sahna · nima uchun kengayadi</div><h2>Angarmonizm (sxematik)</h2>
+    <p>Qattiq jismda atomlar muvozanat holati atrofida tebranadi. Atomlararo potensial nosimmetrik (angarmonik): atomlar yaqinlashganda itarish keskin ortadi, uzoqlashganda tortishish sekin kamayadi. Temperatura ortsa, tebranish energiyasi va amplitudasi ortadi, atom uzoqqa ko‘proq chiqadi — o‘rtacha masofa ⟨r⟩ ortadi va jism kengayadi. Garmonik (parabolik) potensialda ⟨r⟩ o‘zgarmas bo‘lardi.</p>
+    <div class="card" id="cSath"><h4>Tebranish energiyasi (temperatura)</h4>${segB('n',[0,1,2,3,4].map(n=>[n,'n = '+n]),S.n)}
+    <label class="chk"><input type="checkbox" id="chm"${S.harm?' checked':''}><i style="background:#5fb4ff"></i>Garmonik potensial (taqqoslash uchun)</label>
+    <div class="row" style="margin-top:8px"><button type="button" class="btn gold" id="bgo">▶ Energiyani oshirish <small>(probel)</small></button><button type="button" class="btn" id="brs">↺ <small>(R)</small></button></div>
+    <table class="sci" style="margin-top:8px"><tr><th>n</th><th>E/D</th><th>r₁/r₀</th><th>r₂/r₀</th><th>⟨r⟩/r₀</th></tr>${A.map((l,n)=>`<tr${n===S.n?' class="sel"':''}><td>${n}</td><td>${f(l.E,3)}</td><td>${f(l.r1,3)}</td><td>${f(l.r2,3)}</td><td>${f(l.av,3)}</td></tr>`).join('')}</table>
+    <p class="note">Sxematik model: Morze potensiali U = D[(1 − e<sup>−a(r−r₀)</sup>)² − 1], a = 1,6/r₀; sathlar E<sub>n</sub> = −D + ħω(n + ½) − [ħω(n + ½)]²/4D, ħω = 0,2D. r₁, r₂ — burilish nuqtalari, ⟨r⟩ — klassik tebranish davri bo‘yicha o‘rtacha masofa. Masshtab shartli: mis uchun 100 K isishda atomlar orasidagi masofa atigi ${pc(MET.mis.a*100,2)} ga ortadi.</p></div>
+    <div class="card"><h4>Hajmiy kengayish: <span class="fm">β ≈ 3α</span></h4><table class="sci"><tr><th>Material</th><th>α, 10⁻⁶ K⁻¹</th><th>β ≈ 3α, 10⁻⁶ K⁻¹</th></tr>${MK.map(m=>`<tr><td>${MET[m].n}</td><td>${fi(MET[m].a*1e6)}</td><td>${fi(3*MET[m].a*1e6)}</td></tr>`).join('')}<tr><td>Oddiy shisha</td><td>9</td><td>27</td></tr><tr><td>Kvars</td><td>0,5</td><td>1,5</td></tr></table></div>
+    <div class="card" id="cAmal"><h4>Amaliy oqibatlar: <span class="fm">Δl = αlΔt</span></h4><table class="sci facts"><tbody>
+    <tr><td>Po‘lat rels, 25 m, Δt = 50 K</td><td><b>${fi(12e-6*25000*50)} mm</b> — relslar orasida tirqish qoldiriladi</td></tr>
+    <tr><td>Po‘lat ko‘prik, 200 m, Δt = 60 K</td><td><b>${fi(12e-6*200000*60)} mm</b> — deformatsiya choklari (kompensatorlar)</td></tr>
+    <tr><td>Alyuminiy sim, 100 m oraliq, Δt = 40 K</td><td><b>${fi(23e-6*100000*40)} mm</b> — yozda simlar osilib qoladi</td></tr>
+    <tr><td>Bimetall plastinka (latun + po‘lat)</td><td>α farqi 7·10⁻⁶ K⁻¹: isiganda latun tomoni qavariq bo‘lib egiladi — termorele, termostat</td></tr>
+    <tr><td>Kvars va borosilikat shisha</td><td>α kichik: keskin isitilganda kam kuchlanish hosil bo‘ladi va idish yorilmaydi</td></tr></tbody></table></div>`;
+    $$('[data-n]',el).forEach(b=>b.onclick=()=>{setLevelS(+b.dataset.n);renderPanel();});$('#chm').onchange=e=>{S.harm=e.target.checked;setLevelS(S.n);renderPanel();};
+  }
+  const g=$('#bgo');if(g)g.onclick=go;const r=$('#brs');if(r)r.onclick=()=>resetScene(SCENE);
+  $$('[data-met]',el).forEach(b=>b.onclick=()=>{setMet(b.dataset.met);renderPanel();});
+  liveApp();
+}
+function focus(id,end){const e=$('#'+id),box=$('#sideInner');if(!e||!box)return;const a=e.getBoundingClientRect(),b=box.getBoundingClientRect();
+  box.scrollTo({top:Math.max(0,box.scrollTop+(end?a.bottom-b.bottom+12:a.top-b.top-8)),behavior:REDUCED?'auto':'smooth'});}
+
+// ---------------- boshqaruv ----------------
+let toastT,QUIET=false;function toast(s){if(QUIET)return;const t=$('#toast');t.textContent=AL(s);t.style.top=Math.round($('#scenes').getBoundingClientRect().bottom+8)+'px';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),4200);}
+function setExp(X,sc=SCENE){EX=X;QUEUE=[];CUR=null;VER++;setTube();if(sc!=='qurilma')zeroExp(EX);}
+function setMet(m,sc){if(!MET[m]||m===EX.met)return;setExp(newExp(EX.seed,m),sc);Q.push=0;}
+function newSeed(auto,sc){const s=(Math.random()*2147483647)>>>0;const X=newExp(s,EX.met);setExp(auto?runProto(s,EX.met):X,sc);toast('Yangi tajriba: boshqa namuna (urug‘ '+s+').');}
+function measureL0(){Q.tape=true;Q.cam='tasma';camView('tasma');toast(`Ishchi uzunlik l₀ = ${fi(Math.round(EX.l0))} mm (±1 mm): tasma noli qisqich nuqtasida, 600 mm belgisi shtok tiralgan joyda.`);}
+function doZero(){if(EX.zero){toast('Indikator allaqachon nolga sozlangan.');return;}if(EX.L!==20||!EX.st){toast('Indikator tajriba boshida, xona temperaturasida nolga sozlanadi.');return;}
+  zeroExp(EX);VER++;toast(`Gardish burildi: shkala noli strelka ro‘parasida. Boshlang‘ich temperatura t₀ = ${f(EX.t0,1)} °C.`);}
+function recUser(){const X=EX;if(X.st&&!CUR){if(!recOnce(X))toast('Bu holat allaqachon yozilgan: temperaturani o‘zgartiring.');else liveTab();return;}
+  if(CUR)CUR.rec=true;else CUR={L:X.L,rec:true};toast('Ko‘rsatishlar hali o‘zgarmoqda: barqarorlashgach avtomatik yoziladi.');}
+function go(){paused=false;
+  if(SCENE==='qurilma'){if(!Q.tape)measureL0();else if(!EX.zero)doZero();else toast('Qurilma tayyor: 2-sahnada naychani isiting.');renderPanel();}
+  else if(SCENE==='isitish'){if(!EX.st||CUR||QUEUE.length){toast('Ko‘rsatishlar barqarorlashishini kuting.');return;}const L=nextL(EX);if(L==null){toast('Tajriba tugadi: natijalar 3-sahnada.');return;}QUEUE.push({L,rec:true});renderPanel();}
+  else if(SCENE==='natija')N.g=0;
+  else{setLevelS((S.n+1)%5);renderPanel();}}
+function resetScene(s){
+  if(s==='qurilma'){setExp(newExp(EX.seed,EX.met));Q.tape=false;Q.push=0;Q.cam='umumiy';if(SCENE==='qurilma')camView('umumiy');}
+  else if(s==='isitish'){setExp(newExp(EX.seed,EX.met));zeroExp(EX);}
+  else if(s==='natija')N.g=1;
+  else{S.harm=false;setLevelS(0);}
+  paused=false;if(s===SCENE)renderPanel();}
+function setScene(s){
+  if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');}if(s!==SCENE)$('#toast').classList.remove('show');
+  SCENE=s;for(const k in G)G[k].visible=VIS[s]===k;hideLabels({qurilma:'q_',isitish:'i_',natija:'n_',sabab:'s_'}[s]);
+  $$('#scenes .btn').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-pressed',b.dataset.s===s);});
+  if(s==='isitish'&&EX.auto)setExp(newExp(EX.seed,EX.met),s);   // namunaviy (avtomatik) ma'lumot davom ettirilmaydi
+  if(s!=='qurilma'&&!EX.zero){zeroExp(EX);VER++;}
+  if(s==='natija'&&!fit(fitPts(EX))&&!EX.recs.some(r=>r.L>20)){setExp(runProto(EX.seed,EX.met));toast('Jadval bo‘sh edi: namunaviy virtual o‘lchov (model) avtomatik bajarildi.');}
+  frame(s);paused=false;renderPanel();$('#sideInner').scrollTop=0;}
+function toggleFull(){const d=document;if(d.fullscreenElement)d.exitFullscreen&&d.exitFullscreen();else (d.documentElement.requestFullscreen||d.documentElement.webkitRequestFullscreen||(()=>{})).call(d.documentElement);}
+function bindUI(){
+  $$('#scenes .btn').forEach(b=>b.onclick=()=>setScene(b.dataset.s));
+  $('#soloFull').onclick=toggleFull;
+  document.addEventListener('fullscreenchange',()=>$('#soloFull').classList.toggle('on',!!document.fullscreenElement));
+  addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.nodeName)&&e.target.type!=='checkbox'&&e.target.type!=='range')return;
+    const k=e.key;
+    if(k>='1'&&k<='4')setScene(SCN[+k-1]);else if(k==='f'||k==='F')toggleFull();else if(k==='r'||k==='R')resetScene(SCENE);
+    else if(k===' '&&e.target.nodeName!=='BUTTON'){e.preventDefault();go();}});
+}
+// ota sahifadagi «Ovozli namoyish»: {k3d:1, s, seed, met, new, reset, cam, tape, measure, zero, push, x, T, rec, upto, cool, inst, auto,
+//   ghost, truth, all, grow, n, harm, view, go}
+//   s — sahna; seed — urug' (tajriba qaytadan); met — polat|mis|latun|alyuminiy; cam — umumiy|indikator|termometr|tasma|qisqich;
+//   tape/measure — l₀ ni tasma bilan o'lchash; zero — indikatorni nolga sozlash; push — mashq uchun shtok surilishi, mm (0…2);
+//   x — vaqt tezlashtirilishi (20|100|200|1000); T — termostat 20…80 °C yoki 98 (bug'); rec — barqarorlashganda yozish;
+//   upto — shu temperaturagacha bosqichlab (har birini yozib); cool — 20 °C gacha sovitish; inst — darhol barqarorlashtirish;
+//   auto — to'liq bayonnomani darhol bajarish; ghost — Δl × 500 ko'rinishi; truth — haqiqiy qiymatlar; all — EKKU ga sovitish nuqtalari ham;
+//   grow — 3-sahnada isitish animatsiyasi; n — tebranish sathi 0…4; harm — garmonik potensial;
+//   view — panel kartasi (lupa|jadval|graf|hisob|natija|jadv|xato|metall|sath|amal). Buyruq bajarilayotganda toast ko'rsatilmaydi (izohni ovoz beradi).
+const CAMS=['umumiy','indikator','termometr','tasma','qisqich'],XS=[20,100,200,1000],
+  VIEW={lupa:['cLupa'],jadval:['cTab'],graf:['cGraf'],hisob:['cHisob'],natija:['cJad',1],jadv:['cJad'],xato:['cXato'],metall:['cMet'],sath:['cSath'],amal:['cAmal']};
+const num=v=>typeof v==='number'&&isFinite(v);
+function tellParent(){if(INFRAME)try{window.parent.postMessage({k3d:'ready'},location.origin==='null'?'*':location.origin);}catch(e){}}
+function command(d){
+  let fresh=false;if(introT){clearTimeout(introT);introT=null;document.body.classList.remove('intro');fresh=true;}
+  QUIET=true;try{
+  const s=SCN.includes(d.s)?d.s:SCENE;
+  flush(EX);                                                  // oldingi buyruqdagi jarayon darhol yakunlanadi — natija vaqtga bog'liq emas
+  if(num(d.seed)){const sd=Math.floor(Math.abs(d.seed))%2147483647;setExp(newExp(sd,MET[d.met]?d.met:EX.met),s);Q.push=0;Q.pv=0;Q.bz=0;if(s==='qurilma'&&!d.tape&&!d.measure)Q.tape=false;}
+  else if(MET[d.met])setMet(d.met,s);
+  if(d.new)newSeed(s==='natija',s);
+  if(d.auto)setExp(runProto(EX.seed,EX.met),s);
+  if(fresh||s!==SCENE)setScene(s);
+  if(d.reset)resetScene(SCENE);
+  if(XS.includes(d.x))P.x=d.x;else if(num(d.x))P.x=XS.reduce((a,b)=>Math.abs(b-d.x)<Math.abs(a-d.x)?b:a);
+  if(typeof d.ghost==='boolean'&&d.ghost!==I.ghost){I.ghost=d.ghost;if(SCENE==='isitish'&&I.cam==='umumiy'&&!CAMS.includes(d.cam))camView('umumiy');}
+  if(typeof d.truth==='boolean')I.truth=d.truth;
+  if(typeof d.all==='boolean')N.all=d.all;
+  if(d.tape===true||d.measure)measureL0();else if(d.tape===false)Q.tape=false;
+  if(d.zero===true)doZero();
+  if(num(d.push)){Q.push=EX.zero?clamp(Math.round(d.push*100)/100,0,2):0;}
+  if(SCENE!=='qurilma'){
+    if(num(d.T)){const L=LEV.reduce((a,b)=>Math.abs(b-d.T)<Math.abs(a-d.T)?b:a);QUEUE.push({L,rec:!!d.rec});}
+    else if(d.rec===true){if(EX.st)recOnce(EX);else if(CUR)CUR.rec=true;}
+    if(num(d.upto))runTo(EX,LEV.reduce((a,b)=>Math.abs(b-d.upto)<Math.abs(a-d.upto)?b:a));
+    if(d.cool)runTo(EX,20);
+    if(d.inst)flush(EX);
+  }
+  if(CAMS.includes(d.cam)){if(SCENE==='qurilma'){Q.cam=d.cam;camView(d.cam);}else if(SCENE==='isitish'&&['umumiy','indikator','termometr'].includes(d.cam)){I.cam=d.cam;camView(d.cam);}}
+  if(d.grow&&SCENE==='natija')N.g=0;
+  if(typeof d.harm==='boolean'&&d.harm!==S.harm){S.harm=d.harm;setLevelS(S.n);}
+  if(num(d.n))setLevelS(d.n);
+  if(d.go)go();
+  }finally{QUIET=false;}
+  paused=false;renderPanel();
+  if(VIEW[d.view])setTimeout(()=>focus(...VIEW[d.view]),60);
+}
+addEventListener('message',e=>{
+  if(e.source!==window.parent||(location.origin!=='null'&&e.origin!==location.origin))return;
+  const d=e.data;if(!d||typeof d!=='object')return;
+  if(d.k3d==='ping'){if(READY)tellParent();return;}
+  if(d.k3d!==1||!READY)return;
+  try{command(d);}catch(err){console.error(err);}
+});
+let last=0,RDT=0;
+const DRAW={qurilma:drawApp,isitish:drawApp,natija:drawRack,sabab:drawSab};
+function animate(){requestAnimationFrame(animate);const now=performance.now()/1000,dt=Math.min(.05,now-last);RDT=Math.min(.5,now-last);last=now;tick++;
+  if(camAnim){const u=clamp((now-camAnim.t0)/camAnim.dur,0,1),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;controls.target.lerpVectors(camAnim.ft,camAnim.tt,e);camera.position.lerpVectors(camAnim.fp,camAnim.tp,e);if(u>=1)camAnim=null;}
+  DRAW[SCENE](dt);
+  controls.update();STARS.position.copy(camera.position);
+  renderer.render(scene,camera);}
+let calm=true;
+function init(){
+  try{
+    if(!window.THREE)throw new Error('three.js yuklanmadi');
+    EX=newExp(SEED0,'mis');initThree();setTube();bindUI();
+    const want=SCN.find(s=>s===decodeURIComponent((location.hash||'').slice(1)));
+    calm=want||REDUCED;
+    SCENE=want||'qurilma';
+    if(calm){document.body.classList.remove('intro');setScene(SCENE);}
+    else{ // qisqa kirish: kamera yuqoridan dilatometr tomonga tushadi
+      for(const k in G)G[k].visible=k==='app';camera.position.set(-1.3,2.3,3);controls.target.set(0,1.2,0);}
+  }catch(err){console.error(err);const L=$('#loader');L.innerHTML='<div class="err">'+AL('3D modelni ishga tushirib bo‘lmadi. Brauzeringiz WebGL’ni qo‘llab-quvvatlashini tekshiring.')+'<br><small></small></div>';L.querySelector('small').textContent=String(err&&err.message||err);return;}
+  last=performance.now()/1000;animate();   // birinchi kadr (shaderlar kompilyatsiyasi) taymerlardan oldin chiziladi
+  if(!calm){flyTo(V3(0,1.1,0),V3(-.55,1.45,2.3),2.6);introT=setTimeout(()=>{introT=null;document.body.classList.remove('intro');setScene(SCENE);},2600);}
+  $('#loader').style.opacity=0;setTimeout(()=>{const l=$('#loader');if(l)l.remove();},1000);
+  READY=true;tellParent();
+}
+init();
+</script>
+<script>
+// Yangi o'zbek alifbosi: DOM matnlari
+(function(){const AL=window.YAF_ALIF;if(!AL)return;const bad=/^(SCRIPT|STYLE|TEXTAREA)$/;
+ const fix=n=>{if(n.nodeType===3){const p=n.parentNode;if(!p||bad.test(p.nodeName))return;const v=n.nodeValue,w=AL.A(v);if(w!==v)n.nodeValue=w;}
+  else if(n.nodeType===1&&!bad.test(n.nodeName)){if(n.title){const t=AL.A(n.title);if(t!==n.title)n.title=t;}const al=n.getAttribute('aria-label');if(al){const t=AL.A(al);if(t!==al)n.setAttribute('aria-label',t);}n.childNodes.forEach(fix);}};
+ document.title=AL.A(document.title);fix(document.body);
+ new MutationObserver(ms=>ms.forEach(m=>{if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix);})).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</body></html>
