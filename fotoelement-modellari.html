@@ -215,8 +215,8 @@ function lsq(P){const n=P.length;if(n<2)return null;const X=P.map(q=>q.nu),Y=P.m
   let Sxx=0,Sxy=0;for(let i=0;i<n;i++){Sxx+=(X[i]-mx)**2;Sxy+=(X[i]-mx)*(Y[i]-my);}const k=Sxy/Sxx,b=my-k*mx,res=Y.map((y,i)=>y-(k*X[i]+b)),df=n-2;
   const s=df>0?Math.sqrt(res.reduce((a,r)=>a+r*r,0)/df):NaN,Sk=s/Math.sqrt(Sxx),Sb=s*Math.sqrt(1/n+mx*mx/Sxx),t=df>0?TT[df+1]:NaN;
   return{n,k,b,res,s,Sk,Sb,t,dk:t*Sk,db:t*Sb,h:qe*k,dh:qe*t*Sk,A:-b,nu0:-b/k,l0:c0/(-b/k)*1e9};}
-// natija: Δ — 1–2 qiymatli raqam (birinchi raqam 1–3 bo'lsa ikkita), x̄ — o'sha xonagacha
-function rres(x,dx){if(!(dx>0))return[f(x,2),'—'];const e=Math.floor(Math.log10(dx)),fd=Math.floor(dx/10**e+1e-9),dec=Math.max(0,(fd<=3?2:1)-1-e);return[f(x,dec),f(Math.round(dx*10**dec)/10**dec,dec)];}
+// natija: Δ — 1–2 qiymatli raqam (birinchi raqam 1 yoki 2 bo'lsa ikkita), x̄ — o'sha xonagacha
+function rres(x,dx){if(!(dx>0))return[f(x,2),'—'];const e=Math.floor(Math.log10(dx)),fd=dx/10**e,dec=Math.max(0,(fd<2.95?2:1)-1-e);return[f(x,dec),f(Math.round(dx*10**dec)/10**dec,dec)];}
 
 // ---------------- three.js ----------------
 const stage=$('#stage');
@@ -580,8 +580,8 @@ function renderPanel(){
     $('#ball').onclick=()=>{allFilt();renderPanel();};$('#bclr').onclick=()=>{REC2=[];CH.dirty=true;renderPanel();};
   }else{
     el.innerHTML=`<div class="kicker">3-sahna · natijalar</div><h2>Plank doimiysi va chiqish ishi</h2>
-    <p>Eynshteyn tenglamasidan U<sub>z</sub> = (h/e)ν − A/e: U<sub>z</sub>(ν) grafigi to‘g‘ri chiziq, uning qiyaligi h/e, U<sub>z</sub> = 0 dagi chastota esa qizil chegara ν₀ = A/h. Kontakt potensiallar farqi faqat ozod hadni siljitadi, shuning uchun h qiyalikdan aniq topiladi.</p>
-    <div class="card" id="c_fitg"><h4>U<sub>z</sub>(ν) grafigi</h4><canvas class="plot tall" id="pk"></canvas><div class="legend"><span><i style="background:#f5c45e"></i>U<sub>z</sub> = kν + b (eng kichik kvadratlar)</span><span><i style="background:#ff5d5d"></i>qizil chegara ν₀</span></div>
+    <p>Eynshteyn tenglamasidan U<sub>z</sub> = (h/e)ν − A/e: U<sub>z</sub>(ν) grafigi to‘g‘ri chiziq, uning qiyaligi h/e, U<sub>z</sub> = 0 dagi chastota esa qizil chegara ν₀ = A/h. Amalda U<sub>z</sub> ga kontakt potensiallar farqi qo‘shiladi: u qiyalikni o‘zgartirmaydi, shuning uchun h aniq topiladi, ammo ozod hadni siljitadi — grafikdan topilgan A va ν₀ samarali qiymatlar (kontakt potensiallar farqi bilan).</p>
+    <div class="card" id="c_fitg"><h4>U<sub>z</sub>(ν) grafigi</h4><canvas class="plot tall" id="pk"></canvas><div class="legend"><span><i style="background:#f5c45e"></i>U<sub>z</sub> = kν + b (eng kichik kvadratlar)</span><span><i style="background:#ff5d5d"></i>samarali qizil chegara ν₀</span></div>
     ${goRow('Barcha filtrlarni o‘lchash')}<p class="note">Har bir filtr uchun oxirgi o‘lchov olinadi (2-sahnadagi jadval). Yangi namuna uchun 2-sahnadagi «Yangi tajriba» tugmasi.</p></div>
     <div class="card" id="c_fit"><h4>Eng kichik kvadratlar usuli</h4><table class="sci" id="tk"></table><table class="sci facts" style="margin-top:6px"><tbody id="tkf"></tbody></table></div>
     <div class="card" id="c_res"><h4>Natija</h4><table class="sci facts"><tbody id="tkr"></tbody></table></div>
@@ -645,7 +645,7 @@ function liveK(){const tk=$('#tk');if(!tk)return;if(CH.dirty)rebuildChart();cons
     kf.innerHTML=`<tr><td>Qiyalik k = Σ(νᵢ − ν̄)(Uᵢ − Ū)/Σ(νᵢ − ν̄)²</td><td>${f(F.k*1e15,3)}·10⁻¹⁵ V·s</td></tr><tr><td>Ozod had b = Ū − kν̄</td><td>${f(F.b,3)} V</td></tr><tr><td>Qoldiq tarqoqlik s = √(Σδᵢ²/(n − 2))</td><td>${f(F.s*1000,1)} mV</td></tr>`+
       `<tr><td>S<sub>k</sub> = s/√Σ(νᵢ − ν̄)²</td><td>${f(F.Sk*1e15,3)}·10⁻¹⁵ V·s</td></tr><tr><td>Styudent koeffitsiyenti t (n − 2 = ${F.n-2}, P = 0,95)</td><td>${f(F.t,2)}</td></tr><tr><td>Δk = tS<sub>k</sub></td><td>${f(F.dk*1e15,3)}·10⁻¹⁵ V·s</td></tr><tr><td>h/e = k</td><td><b>(${ka} ± ${kb})·10⁻¹⁵ V·s</b></td></tr>`;
     kr.innerHTML=`<tr><td>Plank doimiysi h = e·k</td><td><b>(${ha} ± ${hb})·10⁻³⁴ J·s, P = 0,95</b></td></tr><tr><td>Nisbiy xatolik ε = Δk/k</td><td>${f(F.dk/F.k*100,1)} %</td></tr><tr><td>CODATA qiymati</td><td>6,626·10⁻³⁴ J·s (farq ${dd>=0?'+':'−'}${f(Math.abs(dd),1)} %)</td></tr>`+
-      `<tr><td>Chiqish ishi A = −eb (kontakt potensiallar farqi bilan)</td><td><b>${aa} ± ${ab} eV</b></td></tr><tr><td>Qizil chegara ν₀ = −b/k</td><td>${f(F.nu0/1e14,2)}·10¹⁴ Hz</td></tr><tr><td>λ₀ = c/ν₀</td><td><b>${fi(F.l0)} nm</b></td></tr><tr><td>Elektron zaryadi e</td><td>1,602·10⁻¹⁹ C</td></tr>`;}
+      `<tr><td>Chiqish ishi A = −eb (kontakt potensiallar farqi bilan)</td><td><b>${aa} ± ${ab} eV</b></td></tr><tr><td>Samarali qizil chegara ν₀ = −b/k</td><td>${f(F.nu0/1e14,2)}·10¹⁴ Hz</td></tr><tr><td>λ₀ = c/ν₀</td><td><b>${fi(F.l0)} nm</b></td></tr><tr><td>Elektron zaryadi e</td><td>1,602·10⁻¹⁹ C</td></tr>`;}
   else{kf.innerHTML=`<tr><td colspan="2">${F?'Ikki nuqta orqali chiziq o‘tadi, ammo xatolikni baholash uchun kamida uch filtr kerak.':'Kamida uch filtr uchun U<sub>z</sub> kerak.'}</td></tr>`;kr.innerHTML=F?`<tr><td>h = e·k (taxminiy)</td><td>${f(F.h*1e34,2)}·10⁻³⁴ J·s</td></tr>`:'';}
   const ds=P.map(q=>[q.nu/1e14,q.Uz,cssRGB(wlRGB(q.l)),4.5]),ser=F?[[[[4.4,F.k*4.4e14+F.b],[7.8,F.k*7.8e14+F.b]],'#f5c45e',1.8]]:[];if(F)ds.push([F.nu0/1e14,0,'#ff5d5d',4]);
   plotXY('pk',4.4,7.8,-.3,1.3,'ν, 10¹⁴ Hz','Uz, V',ser,ds,{vl:F?[[F.nu0/1e14,'rgba(255,93,93,.7)','ν₀']]:[]});

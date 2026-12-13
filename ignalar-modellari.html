@@ -217,7 +217,7 @@ function calc(){const R=ST.rec.filter(Boolean),N=R.length;if(!N)return null;
   const da=DA*DEG,Dai=R.map(r=>r.n*Math.hypot(da/Math.tan(r.am*DEG),da/Math.tan(r.bm*DEG))),Da=Dai.reduce((s,v)=>s+v,0)/N;
   const D=Math.hypot(Dt,Da);return{R,N,ns,m,S,t,Dt,Dai,Da,D,eps:D/m};}
 // Δ ni 1–2 qiymatli raqamgacha (birinchi raqam 1 yoki 2 bo'lsa — ikkita), o'rtachani o'sha xonagacha yaxlitlash
-function rnd(m,D){const e=Math.floor(Math.log10(D)),lead=Math.floor(D/Math.pow(10,e)+1e-9),dec=Math.max(0,-e+(lead<=2?1:0));return{dec,m:f(m,dec),D:f(D,dec)};}
+function rnd(m,D){const e=Math.floor(Math.log10(D)),lead=D/Math.pow(10,e),dec=Math.max(0,-e+(lead<2.95?1:0));return{dec,m:f(m,dec),D:f(D,dec)};}
 function verdict(m,D){const k=m-D<=1.52&&m+D>=1.50,fl=m-D<=1.70&&m+D>=1.60;
   return k&&!fl?'kron shisha (1,50–1,52) oralig‘ida':fl&&!k?'flint shisha (1,6–1,7) oralig‘ida':k&&fl?'xatolik katta: kron va flintni ajratib bo‘lmaydi':'na kron, na flint oralig‘iga tushmaydi';}
 

@@ -144,7 +144,7 @@ const fs=(v,n=2)=>v?f(v,Math.max(0,n-1-Math.floor(Math.log10(Math.abs(v))+1e-9))
 const fe=e=>f(e,e>=.095?1:2); // nisbiy xatolik, %
 const fsg=(v,d)=>{const s=f(v,d);return /^[0,]+$/.test(s)||s[0]==='−'?s:'+'+s;};
 // natija: Δ birinchi qiymatli raqami 1 bo'lsa 2 ta, aks holda 1 ta qiymatli raqamgacha; x̄ shu xonagacha (lab: 0,12; 0,18)
-const rdec=D=>{const e=Math.floor(Math.log10(D)+1e-9),l=Math.floor(D/Math.pow(10,e)+1e-9);return Math.max(0,(l<2?1:0)-e);};
+const rdec=D=>{const e=Math.floor(Math.log10(D)+1e-9),l=D/Math.pow(10,e);return Math.max(0,(l<2.95?1:0)-e);};
 const lerp=(a,b,t)=>a+(b-a)*t, ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
 const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z), V2=(x,y)=>new THREE.Vector2(x,y);
 const SCN=['asbob','olchash','natija'];

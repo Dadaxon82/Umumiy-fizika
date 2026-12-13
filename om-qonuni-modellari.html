@@ -200,7 +200,7 @@ function rhoRes(){const V=vaxRes('a'),Dd=dRes(5),d=Dd.m*1e-3,rho=Math.PI*d*d*V.R
 function rlRes(Ls){const P=(Ls||LPTS).slice().sort((a,b)=>a-b).map(lRead);if(P.length<3)return{P};const F=fit(P.map(p=>p.l),P.map(p=>p.U/IL)),Dd=dRes(5),S=Math.PI*Math.pow(Dd.m*1e-3,2)/4,ek=F.t*F.sk/F.k,e=Math.hypot(ek,2*Dd.e);
   return{P,F,S,rho:F.k*S,ek,e,drho:F.k*S*e};}
 // natija yozuvi: Δ — bitta qiymatli raqam (birinchi raqami 1 bo'lsa ikkita), o'rtacha qiymat shu xonagacha
-function rres(x,dx){const e=Math.floor(Math.log10(dx)+1e-9),dc=Math.max(0,(dx/Math.pow(10,e)<2?1:0)-e);return[f(x,dc),f(dx,dc)];}
+function rres(x,dx){const e=Math.floor(Math.log10(dx)+1e-9),dc=Math.max(0,(dx/Math.pow(10,e)<2.95?1:0)-e);return[f(x,dc),f(dx,dc)];}
 const SEED0=1076;   // tur uchun namuna: virtual ko'rsatishlar lab jadvalidagi I(a), I(b) va d = 0,40 mm bilan bir xil chiqadi
 ST.seed=SEED0;
 

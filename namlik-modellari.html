@@ -193,7 +193,7 @@ function elRead(){const tr=T0();return{phi:Math.round(clamp(tr.phi+clamp(1.2*gau
 function stat(xs,da){const n=xs.length,m=xs.reduce((a,b)=>a+b,0)/n,S=n>1?Math.sqrt(xs.reduce((a,x)=>a+(x-m)*(x-m),0)/(n*(n-1))):0,tt=n>1?TST[Math.min(n,10)]:0,dt=tt*S,D=Math.hypot(dt,da);
   return{n,m,S,tt,dt,da,D,eps:D/Math.abs(m||1)};}
 // yakuniy natija: Δ — 1–2 qiymatli raqam (birinchi raqami 1 bo'lsa ikkita), x̄ — Δ ning oxirgi xonasigacha
-function dig(D){if(!(D>0))return 1;const e=Math.floor(Math.log10(D)+1e-12),lead=D/Math.pow(10,e);return Math.max(0,-e+(lead<2?1:0));}
+function dig(D){if(!(D>0))return 1;const e=Math.floor(Math.log10(D)+1e-12),lead=D/Math.pow(10,e);return Math.max(0,-e+(lead<2.95?1:0));}
 const res=(m,D,u)=>{const d=dig(D);return`(${f(m,d)} ± ${f(D,d)})${u?' '+u:''}`;};
 function airT(){return PS.rec.length?stat(PS.rec.map(r=>r.t),.2):stat([q02(T0().t+.07*gauss(1,1))],.2);}  // havo temperaturasi: quruq termometr
 function resPsy(){if(!PS.rec.length)return null;const P=PSY[PS.type],A=P.A,pa=RM.pa,st=stat(PS.rec.map(r=>r.t),.2),sh=stat(PS.rec.map(r=>r.th),.2),t=st.m,th=sh.m;

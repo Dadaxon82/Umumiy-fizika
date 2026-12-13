@@ -191,7 +191,7 @@ const rd=idx=>F.mr[idx]!=null?F.mr[idx]:focusRec(idx).R;
 const kShown=()=>F.an?F.k-1:F.k;
 function hList(){const r=[],k=kShown();for(let i=0;i<k>>1;i++){const a=rd(2*i),b=rd(2*i+1);r.push({i,a,b,h:Math.round((b-a)*1000)/1000});}return r;}
 // absolyut xatolikni 1–2 qiymatli raqamgacha yaxlitlash (birinchi raqam 1 yoki 2 bo'lsa — ikkita)
-function rndD(D){const e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e),p=Math.max(0,(m<3?1:0)-e);return{v:+D.toFixed(p),p};}
+function rndD(D){const e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e),p=Math.max(0,(m<2.95?1:0)-e);return{v:+D.toFixed(p),p};}
 function stats(xs,da){const n=xs.length;if(n<2)return null;const m=xs.reduce((a,b)=>a+b,0)/n,ss=xs.reduce((a,x)=>a+(x-m)*(x-m),0);
   const Sx=Math.sqrt(ss/(n*(n-1))),t=TST[n],dt=t*Sx,D=Math.hypot(dt,da),r=rndD(D),mr=+m.toFixed(r.p);return{n,m,S:Sx,t,dt,da,D,Dr:r.v,p:r.p,mr,e:r.v/mr};}
 const dStats=()=>stats(dList().map(r=>r.d),DA_D);

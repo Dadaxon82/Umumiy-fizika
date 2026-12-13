@@ -168,8 +168,8 @@ let SCENE='razryad', READY=false, introT=null, tick=0;
 const OBJ={D,AC};
 
 // ---------------- o'lchash va hisob ----------------
-// natija yozuvi: Δ 1–2 qiymatli raqamgacha (birinchi raqami 1 bo'lsa — ikkita), x shu xonagacha yaxlitlanadi
-function pm(x,dx){if(!(dx>0))return[f(x,1),'0',1];let e=Math.floor(Math.log10(dx)),m=dx/Math.pow(10,e);if(m>=9.5){e++;m/=10;}const d=Math.max(0,(m<1.95?1:0)-e);return[f(x,d),f(dx,d),d];}
+// natija yozuvi: Δ 1–2 qiymatli raqamgacha (birinchi raqami 1 yoki 2 bo'lsa — ikkita), x shu xonagacha yaxlitlanadi
+function pm(x,dx){if(!(dx>0))return[f(x,1),'0',1];let e=Math.floor(Math.log10(dx)),m=dx/Math.pow(10,e);if(m>=9.5){e++;m/=10;}const d=Math.max(0,(m<2.95?1:0)-e);return[f(x,d),f(dx,d),d];}
 const pmS=(x,dx)=>{const[a,b]=pm(x,dx);return`(${a} ± ${b})`;};
 // bitta razryad: 7 ta virtual o'qish (t = kΔt); k = 0 — kalit uzilishidan oldingi barqaror U₀
 function measure(cfg){const tau=REF*CT[cfg],E=D.E,st=SIGT[D.mode],pts=[];

@@ -205,10 +205,9 @@ function autoAll(s){measH(s,5);measB(s,5);measL(s);if(!cycDone(s)){if(s.ph)cycRe
 // ---------------- qayta ishlash (lab matnidagi «Hisoblash va xatolik» bo'yicha) ----------------
 function stat(a,da){const n=a.length;if(!n)return null;const m=a.reduce((p,c)=>p+c,0)/n;let ss=0;a.forEach(x=>ss+=(x-m)**2);
   const S=n>1?Math.sqrt(ss/(n*(n-1))):0,t=T95[n]||0,dt=t*S,D=Math.hypot(dt,da);return{n,m,S,t,dt,da,D,e:D/m};}
-// natija: Δ — 1–2 qiymatli raqamgacha (birinchi raqami 1 bo'lsa ikkita), x̄ — o'sha xonagacha
-function rres(m,D){if(!(D>0))return{m:f(m,3),D:'0'};const a=+D.toPrecision(2),e=Math.floor(Math.log10(a)+1e-9),u=Math.round(a/10**(e-1));
-  let q,Dr;if(u>=11&&u<=19){q=e-1;Dr=a;}else{Dr=+D.toPrecision(1);q=Math.floor(Math.log10(Dr)+1e-9);}
-  const d=Math.max(0,-q);return{m:f(Math.round(m/10**q)*10**q,d),D:f(Dr,d)};}
+// natija: Δ — 1–2 qiymatli raqamgacha (birinchi raqami 1 yoki 2 bo'lsa ikkita), x̄ — o'sha xonagacha
+function rres(m,D){if(!(D>0))return{m:f(m,3),D:'0'};const e=Math.floor(Math.log10(D)+1e-9),q=e-(D/10**e<2.95?1:0),d=Math.max(0,-q);
+  return{m:f(Math.round(m/10**q)*10**q,d),D:f(Math.round(D/10**q)*10**q,d)};}
 // eng kichik kvadratlar usuli: f = a + kF; S_k = √(Σ(fᵢ − a − kFᵢ)²/((n − 2)Σ(Fᵢ − F̄)²)), Δk = t·S_k (erkinlik darajasi n − 2)
 function fitL(xs,ys){const n=xs.length,mx=xs.reduce((p,c)=>p+c,0)/n,my=ys.reduce((p,c)=>p+c,0)/n;let sxx=0,sxy=0,sx2=0,rr=0;
   xs.forEach((x,i)=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(ys[i]-my);sx2+=x*x;});const k=sxy/sxx,a=my-k*mx;xs.forEach((x,i)=>rr+=(ys[i]-a-k*x)**2);

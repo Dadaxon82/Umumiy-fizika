@@ -222,7 +222,7 @@ function mu0Inc(){if(!Q.amax.length)return null;const m=avg(Q.amax.map(a=>a.read
 function combine(r1,r2){if(!(r1&&r1.dk>0&&r2&&r2.dmu>0))return null;const w1=1/r1.dk**2,w2=1/r2.dmu**2,mu=(w1*r1.k+w2*r2.mu)/(w1+w2),dmu=1/Math.sqrt(w1+w2),diff=Math.abs(r1.k-r2.mu),lim=Math.hypot(r1.dk,r2.dmu);
   return{mu,dmu,diff,lim,ok:diff<=lim,c2:rd(mu,.01),d2:Math.max(.01,rd(dmu,.01))};}
 // natija yozuvi: Δ 1–2 qiymatli raqamgacha (birinchi raqam 1 yoki 2 bo'lsa — ikkita), x̄ o'sha xonagacha
-function rnd(x,dx){if(!(dx>0))return{v:f(x,3),d:'0',dec:3};const e=Math.floor(Math.log10(dx)+1e-12),dec=Math.max(0,dx/10**e<3?1-e:-e);return{v:f(x,dec),d:f(dx,dec),dec};}
+function rnd(x,dx){if(!(dx>0))return{v:f(x,3),d:'0',dec:3};const e=Math.floor(Math.log10(dx)+1e-12),dec=Math.max(0,dx/10**e<2.95?1-e:-e);return{v:f(x,dec),d:f(dx,dec),dec};}
 
 // ---------------- three.js ----------------
 const stage=$('#stage');

@@ -495,7 +495,7 @@ function stat(rows){const v=rows.map(r=>r.R),n=v.length;if(!n)return null;const 
   if(n<2)return{n,m,S:NaN,t:NaN,dt:0,dl,d0,D:Math.hypot(dl,d0),e:Math.hypot(dl,d0)/m};
   const S=Math.sqrt(v.reduce((a,x)=>a+(x-m)*(x-m),0)/(n*(n-1))),t=TST[Math.min(n,20)],dt=t*S,D=Math.sqrt(dt*dt+dl*dl+d0*d0);return{n,m,S,t,dt,dl,d0,D,e:D/m};}
 // Δ ni 1–2 qiymatli raqamgacha (birinchi raqam 1 yoki 2 bo'lsa — ikki), o'rtachani shu xonagacha yaxlitlash
-function rnd(D){const e=Math.floor(Math.log10(D)),sig=D/Math.pow(10,e)<3?2:1;return Math.max(0,sig-1-e);}
+function rnd(D){const e=Math.floor(Math.log10(D)),sig=D/Math.pow(10,e)<2.95?2:1;return Math.max(0,sig-1-e);}
 const resStr=s=>{const d=rnd(s.D);return`(${f(s.m,d)} ± ${f(s.D,d)}) Ω`;};
 function checks(){const s1=stat(grp('R1')),s2=stat(grp('R2')),se=stat(grp('ser')),pa=stat(grp('par'));if(!s1||!s2)return null;
   const S=s1.m+s2.m,dS=Math.hypot(s1.D,s2.D),P=s1.m*s2.m/S,k1=Math.pow(s2.m/S,2),k2=Math.pow(s1.m/S,2),dP=Math.hypot(k1*s1.D,k2*s2.D);

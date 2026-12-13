@@ -574,8 +574,8 @@ function fitData(R){const n=R.length;if(n<3)return null;const t0=R[0].t,h0=R[0].
   const df=n-2,Sk=Math.sqrt(ss/df/sxx),ts=tSt(df),dkt=ts*Sk,rh=(Math.max(...Y)-Math.min(...Y))/SC,rt=Math.max(...X)-Math.min(...X);
   const dka=Math.abs(k)*Math.hypot(DH_A/Math.max(rh,.01),DT_A/Math.max(rt,.1)),dk=Math.hypot(dkt,dka),ek=dk/Math.abs(k),bk=k/V0,bt=bk+BG,eb=Math.hypot(EPS_S,EPS_V,ek);
   return{n,t0,h0,X,Y,k,b,Sk,df,ts,dkt,dka,dk,ek,bk,bt,eb,db:eb*Math.abs(bt),rt,rh,s:Math.sqrt(ss/df)};}
-// natijani yaxlitlash: Δ — 1 qiymatli raqam (birinchisi 1 bo'lsa — 2), x — shu xonagacha
-function rres(v,dv){if(!(dv>0))return[f(v,3),'0'];const e=ex(dv),p=dv/Math.pow(10,e)<2?e-1:e,d=Math.max(0,-p);return[f(v,d),f(Math.round(dv/Math.pow(10,p))*Math.pow(10,p),d)];}
+// natijani yaxlitlash: Δ — 1 qiymatli raqam (birinchisi 1 yoki 2 bo'lsa — 2), x — shu xonagacha
+function rres(v,dv){if(!(dv>0))return[f(v,3),'0'];const e=ex(dv),p=dv/Math.pow(10,e)<2.95?e-1:e,d=Math.max(0,-p);return[f(v,d),f(Math.round(dv/Math.pow(10,p))*Math.pow(10,p),d)];}
 // suv: har 10 °C oraliq uchun β_i = SΔh/(V₀Δt) + β_sh va ma'lumotnoma (Kell) bo'yicha shu oraliqdagi qiymat
 function intervals(R){const o=[];for(let i=1;i<R.length;i++){const a=R[i-1],b=R[i];if(b.set>a.set&&b.t-a.t>2){const tm=(a.t+b.t)/2,bi=SC*(b.h-a.h)/(V0*(b.t-a.t))+BG;
   o.push({a:a.t,b:b.t,tm,bi,bw:(vrel('suv',b.t)-vrel('suv',a.t))/(b.t-a.t)});}}return o;}

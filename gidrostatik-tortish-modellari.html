@@ -210,7 +210,7 @@ const RS=k=>Array.from({length:S['n'+k]},(_,i)=>rd(k,i));
 function stats(xs){const n=xs.length;if(!n)return null;const m=xs.reduce((a,b)=>a+b,0)/n,ss=xs.reduce((a,x)=>a+(x-m)*(x-m),0);
   const Sx=n>1?Math.sqrt(ss/(n*(n-1))):0,t=TST[n]||0,Dt=t*Sx;return{n,m,S:Sx,t,Dt,D:Math.sqrt(Dt*Dt+DA*DA)};}
 // Δ ni 1–2 qiymatli raqamgacha yaxlitlash (birinchi raqam 1 yoki 2 bo'lsa — ikki raqam), x̄ — o'sha xonagacha
-function r12(D){if(!(D>0))return{v:0,dp:2};const e=Math.floor(Math.log10(D)+1e-12),ld=Math.floor(D/Math.pow(10,e)+1e-9),dp=(ld<=2?1:0)-e,q=Math.pow(10,-dp);return{v:Math.round(D/q)*q,dp};}
+function r12(D){if(!(D>0))return{v:0,dp:2};const e=Math.floor(Math.log10(D)+1e-12),ld=D/Math.pow(10,e),dp=(ld<2.95?1:0)-e,q=Math.pow(10,-dp);return{v:Math.round(D/q)*q,dp};}
 function res(x,D,u){const r=r12(D),q=Math.pow(10,-r.dp),xr=Math.round(x/q)*q,fx=v=>r.dp>0?f(v,r.dp):fi(v);return`(${fx(xr)} ± ${fx(r.v)}) ${u}`;}
 // 2-sahna: ρ = ρ_suv·m₁/(m₁ − m₂); m₁ surat va maxrajda — xususiy hosilalar: ε² = (m₂Δm₁/(m₁(m₁ − m₂)))² + (Δm₂/(m₁ − m₂))²
 function calcJ(){const a=stats(RS(1)),b=stats(RS(2));if(!a||!b)return null;const rs=WAT[S.T][1],d=a.m-b.m;if(Math.abs(d)<1e-6)return null;

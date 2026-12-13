@@ -440,7 +440,7 @@ function drawNatija(dt){const Lmm=bench(dt),L=SCRX,q=geoXY(500,NT.k);updGeo(L,q.
     '<div class="k">Natija</div>Jadval bo‘sh: «Standart seriya» tugmasini bosing yoki lazer sahnasida o‘lchang.');}
 
 // ---------------- hisoblash ----------------
-function rnd(m,dl){const e=Math.floor(Math.log10(dl)),lead=dl/Math.pow(10,e),dec=Math.max(0,(lead<2?1:0)-e);return`(${f(m,dec)} ± ${f(dl,dec)})`;}
+function rnd(m,dl){const e=Math.floor(Math.log10(dl)),lead=dl/Math.pow(10,e),dec=Math.max(0,(lead<2.95?1:0)-e);return`(${f(m,dec)} ± ${f(dl,dec)})`;}
 function stats(){const v=[];LZ.rec.forEach(r=>r.o.forEach(q=>v.push({L:r.L,k:q.k,l:q.lam,ap:q.ap,phi:q.phi})));const n=v.length;if(n<2)return null;
   const m=v.reduce((a,b)=>a+b.l,0)/n,S=Math.sqrt(v.reduce((a,b)=>a+(b.l-m)**2,0)/(n*(n-1))),t=TST[n],dt=t*S,dd=.003*m,dl=Math.hypot(dt,dd);
   return{v,n,m,S,t,dt,dd,dl,eps:dl/m*100,res:rnd(m,dl)};}

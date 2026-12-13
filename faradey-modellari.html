@@ -405,8 +405,8 @@ function series(k){const C=k==='h'?[10,20,40,80].map(h=>[h,P.N,TS.mag]):k==='N'?
 // ---------------- statistik qayta ishlash ----------------
 const TT={2:12.71,3:4.30,4:3.18,5:2.78,6:2.57,7:2.45,8:2.36,9:2.31,10:2.26,11:2.23,12:2.20}; // Styudent koeffitsiyenti, P = 0,95; n — o'lchashlar soni
 const tS=n=>TT[clamp(n,2,12)];
-// xatolik 1–2 qiymatli raqamgacha (birinchi raqami 1 bo'lsa — ikkita), o'rtacha qiymat shu xonagacha yaxlitlanadi
-function rnd(D){if(!(D>0))return{D:0,d:0};const e=Math.floor(Math.log10(D)+1e-12);let d=-e;if(Math.floor(D/Math.pow(10,e)+1e-9)===1)d++;d=Math.max(d,0);return{D:+D.toFixed(d),d};}
+// xatolik 1–2 qiymatli raqamgacha (birinchi raqami 1 yoki 2 bo'lsa — ikkita), o'rtacha qiymat shu xonagacha yaxlitlanadi
+function rnd(D){if(!(D>0))return{D:0,d:0};const e=Math.floor(Math.log10(D)+1e-12);let d=-e;if(D/Math.pow(10,e)<2.95)d++;d=Math.max(d,0);return{D:+D.toFixed(d),d};}
 function stat(xs,dA){const n=xs.length,m=xs.reduce((a,b)=>a+b,0)/n,ss=xs.reduce((a,x)=>a+(x-m)**2,0),S=n>1?Math.sqrt(ss/(n*(n-1))):0,t=tS(n),Dt=t*S,D=Math.sqrt(Dt*Dt+dA*dA);return{n,m,S,t,Dt,dA,D,e:D/m};}
 function lsq(pts){const n=pts.length;let mx=0,my=0;pts.forEach(([x,y])=>{mx+=x/n;my+=y/n;});let sxx=0,sxy=0,sx2=0;pts.forEach(([x,y])=>{sxx+=(x-mx)**2;sxy+=(x-mx)*(y-my);sx2+=x*x;});
   const b=sxy/sxx,a=my-b*mx;let ss=0;pts.forEach(([x,y])=>{ss+=(y-a-b*x)**2;});const Sb=n>2?Math.sqrt(ss/((n-2)*sxx)):0;return{a,b,Sb,Sa:Sb*Math.sqrt(sx2/n),n};}

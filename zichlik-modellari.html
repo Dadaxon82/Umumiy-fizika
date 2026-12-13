@@ -189,7 +189,7 @@ function readL(b,q,i){const r=RNG(b.k,q,i),P=imp(b),u=r(),w=r()-.5;let L=b.D[q];
 function stat(a,da){const n=a.length;if(!n)return null;const m=a.reduce((s,v)=>s+v,0)/n,dv=a.map(v=>v-m),s2=dv.reduce((s,v)=>s+v*v,0),
   S=n>1?Math.sqrt(s2/(n*(n-1))):0,t=T95[n]||0,Dt=t*S,D=Math.hypot(Dt,da);return{n,m,dv,S,t,Dt,da,D,e:D/m};}
 // absolyut xatolik 1 ta (birinchi raqami 1 bo'lsa 2 ta) qiymatli raqamgacha, o'rtacha qiymat esa shu xonagacha yaxlitlanadi
-function rr(x,D){const dpo=v=>{const e=Math.floor(Math.log10(v)+1e-9);return -e+(v/10**e<2?1:0);};
+function rr(x,D){const dpo=v=>{const e=Math.floor(Math.log10(v)+1e-9);return -e+(v/10**e<2.95?1:0);};
   let dp=dpo(D),Dr=Math.round(D*10**dp)/10**dp;const d2=dpo(Dr);if(d2<dp){dp=d2;Dr=Math.round(Dr*10**dp)/10**dp;}dp=Math.max(dp,0);
   return{x:Math.round(x*10**dp)/10**dp,D:Dr,dp};}
 const rs=(R,u)=>`(${f(R.x,R.dp)} ± ${f(R.D,R.dp)})${u?' '+u:''}`;

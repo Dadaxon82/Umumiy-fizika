@@ -166,7 +166,7 @@ const ckOf=(a,t1,b,t2,th)=>cg*b*(t2-th)/(th-t1)-cg*a;       // C_k = cm₂(t₂ 
 const dckOf=(a,t1,b,t2,th,d=.1)=>{const cm=cg*b,q=th-t1;return Math.hypot(cm*(t2-t1)/(q*q)*d,cm*(t2-th)/(q*q)*d,cm/q*d);};
 const T95={2:12.71,3:4.30,4:3.18,5:2.78,6:2.57,7:2.45,8:2.36,9:2.31,10:2.26}; // Styudent koeffitsiyenti, P = 0,95
 // absolyut xatolikni 1 ta (birinchi raqami 1–2 bo'lsa 2 ta) qiymatli raqamgacha yaxlitlash
-function rres(x,d){if(!(d>0))return[f(x,1),'0',1];const e=Math.floor(Math.log10(d)),lead=Math.floor(d/Math.pow(10,e)+1e-9),sig=lead<=2?2:1,n=Math.max(0,sig-1-e);return[f(x,n),f(d,n),n];}
+function rres(x,d){if(!(d>0))return[f(x,1),'0',1];const e=Math.floor(Math.log10(d)),lead=d/Math.pow(10,e),sig=lead<2.95?2:1,n=Math.max(0,sig-1-e);return[f(x,n),f(d,n),n];}
 
 // ---------------- virtual o'lchash (determinlangan tasodif) ----------------
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -192,7 +192,7 @@ function recordExp(){if(EX.rec)return false;const s=SIM(),a=EX.m1m,b=EX.m2m;
   REC.push({k:EX.k,m1:a,t1:EX.t1m,m2:b,t2:EX.t2m,th:s.th,th0:th0Of(a,EX.t1m,b,EX.t2m),ck:ckOf(a,EX.t1m,b,EX.t2m,s.th),dck:dckOf(a,EX.t1m,b,EX.t2m,s.th),loss:EX.loss,th180:s.rd[s.rd.length-1],alt:ALT().th});
   if(REC.length>8)REC.shift();EX.rec=true;return true;}
 function stats(){const n=REC.length;if(!n)return null;const m=REC.reduce((s,r)=>s+r.ck,0)/n,da=Math.sqrt(REC.reduce((s,r)=>s+r.dck*r.dck,0))/n;
-  const S=n>1?Math.sqrt(REC.reduce((s,r)=>s+(r.ck-m)**2,0)/(n*(n-1))):0,t=T95[Math.min(n,10)]||0;return{n,m,da,S,t,dt:t*S,eps:da/m*100};}
+  const S=n>1?Math.sqrt(REC.reduce((s,r)=>s+(r.ck-m)**2,0)/(n*(n-1))):0,t=T95[Math.min(n,10)]||0,dt=t*S,D=Math.hypot(dt,da);return{n,m,da,S,t,dt,D,eps:D/m*100};}
 
 // ---------------- three.js ----------------
 const stage=$('#stage');
@@ -498,7 +498,7 @@ function renderPanel(){
     <label class="lbl">Keyingi tajriba: massalar nisbati</label>${seg('pre',[[1,'150 g + 100 g'],[2,'120 g + 130 g']],pc)}${sliders('n')}${lossSeg()}
     <div class="row" style="margin-top:10px"><button type="button" class="btn gold" id="bgo">＋ Tajriba qo‘shish <small>(probel)</small></button><button type="button" class="btn" id="bclr">Jadvalni tozalash</button></div></div>
     <div class="card" id="c_mean"><h4>O‘rtacha qiymat va xatolik</h4><table class="sci facts"><tbody id="tN4"></tbody></table><div class="res" id="rN"></div><canvas class="plot" id="pC"></canvas>
-    <p class="note">Yakuniy xatolik, lab matnidagidek, termometrlar xatoligidan olinadi: Δ = √(ΣΔC<sub>k,i</sub>²)/n. Lab matnida ΔC<sub>k</sub> ≈ 7 va ≈ 5 J/K, natija (43 ± 5) J/K: √(7² + 5²)/2 ≈ 4,3 J/K ni yuqoriga yaxlitlasak, ±5 J/K chiqadi. n = 2 da Styudent koeffitsiyenti juda katta, shuning uchun Δ<sub>t</sub> faqat tarqoqlikni tekshirish uchun: tajribalar soni ortsa, u tez kamayadi.</p></div>
+    <p class="note">Yakuniy xatolik kursning umumiy qoidasi bo‘yicha olinadi: Δ = √(Δ<sub>t</sub>² + Δ<sub>a</sub>²), bu yerda Δ<sub>a</sub> = √(ΣΔC<sub>k,i</sub>²)/n — termometrlar xatoligi, Δ<sub>t</sub> = t·S<sub>x̄</sub> — tasodifiy xatolik. Lab matnida ΔC<sub>k</sub> ≈ 7 va ≈ 5 J/K (Δ<sub>a</sub> ≈ 4,3 J/K), ikki tajriba (C<sub>k</sub> = 42,3 va 44,0 J/K) tarqoqligidan Δ<sub>t</sub> ≈ 10,9 J/K, natija (43 ± 12) J/K. n = 2 da Styudent koeffitsiyenti katta (t = 12,71), shuning uchun tajribani kamida 3 marta o‘tkazish tavsiya etiladi: tajribalar soni ortsa, Δ<sub>t</sub> tez kamayadi.</p></div>
     <div class="card" id="c_err"><h4>Xatolik manbalari</h4><table class="sci facts"><tbody id="tN5"></tbody></table>
     <p class="note">Xatolikni kamaytirish: issiq suvni tez quyish va qopqoqni darhol yopish; doimiy aralashtirish; t₂ ni quyishdan bevosita oldin o‘lchash; θ ni maksimumda o‘qish; issiq suv massasini va temperaturalar farqini kattaroq olish (θ − t₁ ortib, ΔC<sub>k</sub> kamayadi).</p></div>${commonCard()}`;}
   el.innerHTML=h;el.scrollTop=top;bindSliders(el);
@@ -529,9 +529,9 @@ function liveN(){const tb=$('#tN1');if(!tb)return;const r=REC[REC.length-1];
   $('#tN2').innerHTML=tr('Q₂ = cm₂(t₂ − θ)',`${fi(q.Q2)} J`)+tr('Q₁ = cm₁(θ − t₁)',`${fi(q.Q1)} J`)+tr('Q₂ − Q₁ — kalorimetrni isitgan',`<b>${fi(q.Qk)} J</b>`);
   $('#tN3').innerHTML=tr('cm₂; cm₁',`${f(cg*r.m2,1)} J/K; ${f(cg*r.m1,1)} J/K`)+tr('t₂ − θ; θ − t₁',`${f(r.t2-r.th,1)} °C; ${f(r.th-r.t1,1)} °C`)+
    tr('C<sub>k</sub> = cm₂(t₂ − θ)/(θ − t₁) − cm₁',`<b>${f(r.ck,0)} J/K</b>`)+tr('ΔC<sub>k</sub> (termometrlar ±0,1 °C)',`${f(r.dck,0)} J/K`);
-  const s=stats(),[mR,dR]=rres(s.m,s.da);
-  $('#tN4').innerHTML=tr('Tajribalar soni n',s.n)+tr('O‘rtacha qiymat C̄<sub>k</sub>',`<b>${f(s.m,1)} J/K</b>`)+tr('Asbob xatoligi Δ = √(ΣΔC<sub>k,i</sub>²)/n',`${f(s.da,1)} J/K`)+tr('Nisbiy xatolik ε = Δ/C̄<sub>k</sub>',`${f(s.eps,0)} %`)+
-   (s.n>1?tr('Tarqoqlik S<sub>x̄</sub> = √(Σ(C<sub>k,i</sub> − C̄<sub>k</sub>)²/(n(n − 1)))',`${f(s.S,2)} J/K`)+tr(`Styudent koeffitsiyenti (P = 0,95; n = ${s.n})`,f(s.t,2))+tr('Tasodifiy xatolik Δ<sub>t</sub> = t·S<sub>x̄</sub>',`${f(s.dt,1)} J/K`):tr('Tarqoqlik','kamida 2 ta tajriba kerak'));
+  const s=stats(),[mR,dR]=rres(s.m,s.D);
+  $('#tN4').innerHTML=tr('Tajribalar soni n',s.n)+tr('O‘rtacha qiymat C̄<sub>k</sub>',`<b>${f(s.m,1)} J/K</b>`)+tr('Asbob xatoligi Δ<sub>a</sub> = √(ΣΔC<sub>k,i</sub>²)/n',`${f(s.da,1)} J/K`)+
+   (s.n>1?tr('Tarqoqlik S<sub>x̄</sub> = √(Σ(C<sub>k,i</sub> − C̄<sub>k</sub>)²/(n(n − 1)))',`${f(s.S,2)} J/K`)+tr(`Styudent koeffitsiyenti (P = 0,95; n = ${s.n})`,f(s.t,2))+tr('Tasodifiy xatolik Δ<sub>t</sub> = t·S<sub>x̄</sub>',`${f(s.dt,1)} J/K`):tr('Tarqoqlik','kamida 2 ta tajriba kerak'))+tr('To‘liq xatolik Δ = √(Δ<sub>t</sub>² + Δ<sub>a</sub>²)',`${f(s.D,1)} J/K`)+tr('Nisbiy xatolik ε = Δ/C̄<sub>k</sub>',`${f(s.eps,0)} %`);
   $('#rN').innerHTML=`C<sub>k</sub> = (${mR} ± ${dR}) J/K`;plotC();
   const dm=Math.hypot(cg*.1,cg*.1*(r.t2-r.th)/(r.th-r.t1));
   $('#tN5').innerHTML=tr('θ ni 0,1 °C kam o‘qisak',`C<sub>k</sub> = ${f(ckOf(r.m1,r.t1,r.m2,r.t2,r.th-.1),0)} J/K`)+tr(`Maksimum o‘rniga 180 s dagi ko‘rsatish (${f(r.th180,1)} °C) olinsa`,`C<sub>k</sub> = ${f(ckOf(r.m1,r.t1,r.m2,r.t2,r.th180),0)} J/K`)+

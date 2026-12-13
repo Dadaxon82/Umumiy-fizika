@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Piknometr yordamida suyuqlik zichligini aniqlash — 3D model</title>
-<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi, 3-laboratoriya ishi ilovasi: Gey-Lyussak piknometri, analitik tarozi va termometr yordamida etil spirti, glitserin yoki osh tuzi eritmasining zichligini distillangan suv bilan taqqoslash usulida aniqlash va natija xatoligini baholash bo‘yicha interaktiv 3D model.">
+<meta name="description" content="Umumiy fizika (UMF11210) elektron darsligi, 3-laboratoriya ishi ilovasi: Gey-Lyussak piknometri, elektron tarozi va termometr yordamida etil spirti, glitserin yoki osh tuzi eritmasining zichligini distillangan suv bilan taqqoslash usulida aniqlash va natija xatoligini baholash bo‘yicha interaktiv 3D model.">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <script>(function(d,q){var c=d.classList;c.add('solo');if(/[?&]embed=1/.test(q))c.add('embed');})(document.documentElement,location.search);</script>
 <script src="js/alifbo.js?v=23"></script>
@@ -117,7 +117,7 @@ body.intro #introTitle{opacity:1}
 'use strict';
 // =====================================================================
 //  PIKNOMETR — suyuqlik zichligini aniqlash, 3D model (3-laboratoriya ishi, 11-ma'ruza). Dunyo birligi = 1 m.
-//  Sahna 1 «tortish»: Gey-Lyussak piknometri (25 yoki 50 ml, kapillyarli shlifli tiqin) va analitik tarozi (d = 0,001 g,
+//  Sahna 1 «tortish»: Gey-Lyussak piknometri (25 yoki 50 ml, kapillyarli shlifli tiqin) va elektron tarozi (d = 0,001 g,
 //     shamoldan himoya kamerasi) — bo'sh piknometr massasi m₀ ni n marta tortish.
 //  Sahna 2 «toldirish»: distillangan suv bilan to'ldirish → tiqin (ortiqchasi kapillyardan chiqadi) → filtr qog'oz bilan artish → m₁;
 //     termometr va suv zichligi jadvali; suyuqlik bilan chayqash va to'ldirish → m₂; tizimli xatolik manbalari (kalitlar).
@@ -139,7 +139,7 @@ const sd=v=>v?Math.max(0,1-Math.floor(Math.log10(Math.abs(v))+1e-9)):0;         
 const f2=v=>f(v,sd(v));
 const r3=m=>Math.round(m*1000)/1000;                                                      // tarozi bo'linmasi 0,001 g
 // absolyut xatolik 1–2 qiymatli raqamgacha (birinchi raqami 1 bo'lsa ikkita), o'rtacha qiymat shu xonagacha
-function rnd(D){const e=Math.floor(Math.log10(D)+1e-9),n=D/Math.pow(10,e)<1.95?2:1,d=Math.max(0,n-1-e);return{D:+D.toFixed(d),d};}
+function rnd(D){const e=Math.floor(Math.log10(D)+1e-9),n=D/Math.pow(10,e)<2.95?2:1,d=Math.max(0,n-1-e);return{D:+D.toFixed(d),d};}
 const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
 const HEX=c=>'#'+c.toString(16).padStart(6,'0');
 // seedli tasodifiy sonlar: mulberry32 + Box–Muller (normal taqsimot)
@@ -300,7 +300,7 @@ function buildBench(){
   const lg=new THREE.BoxGeometry(.05,Y0-.04,.05);[[-.78,-.33],[.66,-.33],[-.78,.33],[.66,.33]].forEach(([x,z])=>{const l=cast(new THREE.Mesh(lg,MT.wood));l.position.set(x,(Y0-.04)/2,z);GC.add(l);});
   const tr=cast(new THREE.Mesh(new THREE.BoxGeometry(.42,.012,.25),MT.tray));tr.position.set(-.1,Y0+.006,.05);GC.add(tr);
 }
-// ---- analitik tarozi (d = 0,001 g): korpus, qiya displey paneli, shamoldan himoya kamerasi (surma eshiklar), pallacha ----
+// ---- elektron tarozi (d = 0,001 g): korpus, qiya displey paneli, shamoldan himoya kamerasi (surma eshiklar), pallacha ----
 let FACE,DOOR;
 function buildBalance(){
   const g=GC,W=MT.white,cx=(CH.x0+CH.x1)/2,cz=(CH.z0+CH.z1)/2,cw=CH.x1-CH.x0,chh=CH.y1-CH.y0,cd=CH.z1-CH.z0;
@@ -492,7 +492,7 @@ function draw(){const T=tru(),L=LQ[S.liq],sV=PKS[S.vol].s;
   if(SCENE==='tortish'){
     const cl=S.vw.tortish==='pikn';label('a_pk',`piknometr, ${S.vol} ml`,'#cfe0ff',lp(pk,-.022*sV,.05*sV),1);
     label('a_tq',cl?'shlifli tiqin':'','#ffd98a',lp(pk,.009*sV,.059*sV));label('a_kp',cl?'kapillyar':'','#9fd0ff',lp(pk,-.001*sV,.065*sV),1);
-    label('a_tz','analitik tarozi · d = 0,001 g','#cfe0ff',V3(CH.x0+.02,CH.y1+.03,CH.z1));
+    label('a_tz','elektron tarozi · d = 0,001 g','#cfe0ff',V3(CH.x0+.02,CH.y1+.03,CH.z1));
     const m=ms(0);hud(`<div class="k">Bo‘sh piknometr · ${S.vol} ml · virtual o‘lchash (model)</div>m₀: ${m.length?m.map(v=>`<b>${f(v,3)}</b>`).join('; ')+' g':'hali tortilmagan'}${m.length>1?` · o‘rtacha m̄₀ = <b>${f(avg(m),3)} g</b>`:''}<br>tarozi: bo‘linma 0,001 g, Δm = 0,002 g · tortishlar ${S.n0}/${S.n}`);
   }else if(SCENE==='toldirish'){const m1=ms(1),m2=ms(2),w=S.stage==='suv';
     label('b_lq',L.n.replace(' (10 %)',''),HEX(L.c),V3(-.175,TRY+.09,-.04));const tv=S.vw.toldirish==='term';label('b_th',tv?`${S.t} °C`:`termometr, ${S.t} °C`,'#ff9a9a',tv?V3(TH.x-.007,TH.y0+TH.k*S.t,TH.z):V3(TH.x+.008,1.1,TH.z),tv?1:0);

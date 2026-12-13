@@ -130,7 +130,7 @@ const SCN=['isitish','aralashtirish','natija'];
 
 // ---------------- doimiylar (manbalar izohda) ----------------
 const CS=4186;        // suvning solishtirma issiqlik sig'imi, J/(kg·K) — laboratoriya matni (13-ish hisobi)
-const CK=43, DCK=5;   // kalorimetr issiqlik sig'imi C_k = (43 ± 5) J/K — 12-laboratoriya ishi natijasi; modelda haqiqiy C_k ham 43 J/K
+const CK=43, DCK=12;  // kalorimetr issiqlik sig'imi C_k = (43 ± 12) J/K — 12-laboratoriya ishi natijasi (n = 2, t = 12,71); modelda haqiqiy C_k ham 43 J/K
 const RG=8.314;       // universal gaz doimiysi, J/(mol·K) — CODATA 2018 (8,314 462 618)
 const R3=3*RG;        // Dyulong–Pti qiymati 3R = 24,94 J/(mol·K)
 const T2=99.5;        // bug' harorati: xona bosimi 99,6 kPa da suvning qaynash harorati — IAPWS-IF97 (to'yingan bug' jadvali)
@@ -226,8 +226,8 @@ function stats(mk){const L=REC[mk],n=L.length;if(!n)return null;const cs=L.map(r
   const dT=L.reduce((s,r)=>s+(P.corr?r.thc:r.th)-r.t1,0)/n,A=L.reduce((s,r)=>s+r.A,0)/n;
   const e1=Math.SQRT2*.1/dT,e2=DCK/A,ea=Math.hypot(e1,e2),Da=ea*mean,D=Math.hypot(Dt,Da),M=MET[mk].M/1000;
   return{n,cs,mean,S,t,Dt,e1,e2,ea,Da,D,eps:D/mean,R:rnd(mean,D),Cm:mean*M,RC:rnd(mean*M,D*M)};}
-// natijani yaxlitlash: Δ — 1 ta qiymatli raqam (birinchi raqam 1 bo'lsa — 2 ta), x̄ — shu xonagacha
-function rnd(x,D){if(!(D>0))return null;const e=Math.floor(Math.log10(D)),lead=Math.floor(D/Math.pow(10,e)+1e-9),p=e-(lead===1?1:0),q=Math.pow(10,p);
+// natijani yaxlitlash: Δ — 1 ta qiymatli raqam (birinchi raqam 1 yoki 2 bo'lsa — 2 ta), x̄ — shu xonagacha
+function rnd(x,D){if(!(D>0))return null;const e=Math.floor(Math.log10(D)),lead=D/Math.pow(10,e),p=e-(lead<2.95?1:0),q=Math.pow(10,p);
   return{x:Math.round(x/q)*q,D:Math.round(D/q)*q,d:Math.max(0,-p)};}
 const fres=(R,u)=>R?`(${f(R.x,R.d)} ± ${f(R.D,R.d)}) ${u}`:'—';
 const fmean=v=>Math.abs(v-Math.round(v))<1e-9?fi(v):f(v,1);

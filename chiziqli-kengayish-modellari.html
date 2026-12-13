@@ -211,8 +211,8 @@ function fit(pts){const n=pts.length;if(n<3)return null;let sx=0,sy=0;pts.forEac
   if(Sxx<1||xmax<=0||ymax<=0)return null;const k=Sxy/Sxx,b=ym-k*xm;let Se=0;pts.forEach(p=>{const e=p.dl-k*p.dt-b;Se+=e*e;});
   const Sk=Math.sqrt(Se/((n-2)*Sxx)),t=TS[Math.min(n-2,20)],er=t*Sk/k,ei=DIND/ymax,et=DTA/xmax,ek=Math.sqrt(er*er+ei*ei+et*et),el=DL0/L0N,ea=Math.sqrt(ek*ek+el*el),a=k/L0N;
   return{n,xm,ym,Sxx,k,b,Sk,t,er,ei,et,ek,el,ea,a,da:a*ea,xmax,ymax};}
-// x ± Δ: Δ — bitta qiymatli raqam (birinchi raqami 1 bo'lsa ikkita), x — o'sha xonagacha
-function pm(v,d){if(!(d>0))return[f(v,2),'0'];const e=Math.floor(Math.log10(d)),m=d/Math.pow(10,e),k=Math.max(0,-e+(m<2?1:0));return[f(v,k),f(d,k)];}
+// x ± Δ: Δ — bitta qiymatli raqam (birinchi raqami 1 yoki 2 bo'lsa ikkita), x — o'sha xonagacha
+function pm(v,d){if(!(d>0))return[f(v,2),'0'];const e=Math.floor(Math.log10(d)),m=d/Math.pow(10,e),k=Math.max(0,-e+(m<2.95?1:0));return[f(v,k),f(d,k)];}
 const aRes=F=>{const[a,d]=pm(F.a*1e5,F.da*1e5);return`(${a} ± ${d})·10⁻⁵ K⁻¹`;};
 
 // ---------------- holat ----------------

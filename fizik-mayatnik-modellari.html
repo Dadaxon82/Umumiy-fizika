@@ -521,7 +521,7 @@ function stats(){
     Da=Math.sqrt(rows.reduce((s,r)=>s+r.dgi*r.dgi,0))/n,Dg=Dt!=null?Math.hypot(Dt,Da):null;
   return{rows,n,gm,S,tt,Dt,Da,Dg,eps:Dg!=null?Dg/gm:null};}
 // natija: Δ 1–2 qiymatli raqamgacha (birinchi raqam 1 yoki 2 bo'lsa — ikkita), o'rtacha qiymat shu xonagacha
-function rres(x,D){const e=Math.floor(Math.log10(D)),dp=Math.max(0,-e+(D/Math.pow(10,e)<3?1:0));return[f(x,dp),f(D,dp)];}
+function rres(x,D){const e=Math.floor(Math.log10(D)),dp=Math.max(0,-e+(D/Math.pow(10,e)<2.95?1:0));return[f(x,dp),f(D,dp)];}
 function conj(st){const a1=R.conj/100,a2=LR*LR/(12*a1),r=st.rows.find(q=>q.h===R.conj),T=r?r.T:(st.n?TAU*Math.sqrt(lk(a1)/st.gm):null);return{a1,a2,T,meas:!!r};}
 // ag'darma mayatnik: fotodatchikli taymer 20 ta tebranish vaqtini 0,001 s gacha qayd etadi
 function kmeas(side){const k=kat(K.x/100),c=runTimes(k.w2[side-1],K.th*DEG);return{side,t1:c.t1,read:Math.round((c.t20+SIG_PG*gauss())*1000)/1000};}
@@ -622,7 +622,7 @@ function renderPanel(){
     let res='';if(st.Dg!=null){const[x,dx]=rres(st.gm,st.Dg);res=`Natija: <b>g = (${x} ± ${dx}) m/s²</b>, P = 0,95; ε = ${f(st.eps*100,1)} %`;}
     const th=R.th*DEG,dT=(ampF(th)-1)*100,dgA=G0*(1-1/Math.pow(ampF(th),2)),mx=st.rows.reduce((m,r)=>r.dgi>m.dgi?r:m,{dgi:0,a:0});
     let cmp='';if(st.Dg!=null){const[x,dx]=rres(st.gm,st.Dg),dd=Math.abs(st.gm-LAB8[0]),lim=Math.hypot(st.Dg,LAB8[1]);
-      cmp=`<tr><td>8-laboratoriya ishi (matematik mayatnik)</td><td>g = (9,81 ± 0,03) m/s²</td></tr><tr><td>Ushbu ish (fizik mayatnik)</td><td>g = (${x} ± ${dx}) m/s², P = 0,95</td></tr>
+      cmp=`<tr><td>8-laboratoriya ishi (matematik mayatnik, namunaviy natija)</td><td>g = (9,81 ± 0,03) m/s²</td></tr><tr><td>Ushbu ish (fizik mayatnik)</td><td>g = (${x} ± ${dx}) m/s², P = 0,95</td></tr>
       <tr><td>Farq; xatoliklar chegarasi √(Δ₁² + Δ₂²)</td><td>${f(dd,2)}; ${f(lim,2)} m/s² — ${dd<=lim?'natijalar mos keladi':'farq chegaradan katta'}</td></tr>`+(R.reveal?`<tr><td>Modeldagi haqiqiy qiymat</td><td><b>g = ${f(G0,2)} m/s²</b></td></tr>`:'');}
     el.innerHTML=`<div class="kicker">3-sahna · T(a) grafigi va natija</div><h2>Davrning a ga bog‘liqligi</h2>
     <p>T = 2π√((L²/12 + a²)/(ga)): a kamaysa, qaytaruvchi moment kamayadi; a ortsa, inersiya momenti ortadi. Shu sababli T(a) minimumga ega: dl<sub>kel</sub>/da = 0 dan a = L/√12 = ${f(am,3)} m, l<sub>kel</sub> = 2a.</p>

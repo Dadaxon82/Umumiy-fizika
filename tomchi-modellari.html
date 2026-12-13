@@ -122,11 +122,13 @@ body.mic #vignette{background:radial-gradient(circle at var(--ox,50%) var(--oy,5
 //  Sahna 1 «tomizish»: byuretka uchida tomchining o'sishi va uzilishi; tomchi shakli — Young–Laplas tenglamasining yechimi;
 //     bo'yin aylanasi πd, sirt taranglik kuchi F = πdσ va tomchi og'irligi mg; uchda qolgan qism; o'lchov mikroskopida d.
 //  Sahna 2 «tortish»: byuks elektron tarozida (0,001 g): W₀ → N = 50 tomchi (sanagich) → W₁; M = W₁ − W₀, m = M/N.
-//  Sahna 3 «natija»: absolyut baho σ = mg/(πd), nisbiy usul σₓ = σ₀mₓ/m₀, xatolik, sirt-faol modda, suv uchun σ(t).
+//  Sahna 3 «natija»: absolyut baho σ = mg/(πd) va Xarkins–Braun tuzatmasi; nisbiy usul σₓ = σ₀(mₓ/m₀)(f₀/fₓ), xatolik,
+//     sirt-faol modda, suv uchun σ(t).
 //  ?embed=1 — lab sahifasi ichida; #tomizish, #tortish, #natija — introsiz shu sahnadan.
 //  Ota sahifa postMessage orqali boshqaradi («Ovozli namoyish»): command() pastda.
-//  Manbalar: lab matni — d = 2,10 mm, N = 50, g = 9,81 m/s², σ(spirt) = 22,3, σ(sovunli suv) = 30,7 mN/m, f ≈ 0,6, xatolik byudjeti;
-//  suvning σ(T) — IAPWS R1-76(2014) (20 °C: 72,74; 40 °C: 69,60 mN/m); zichliklar (faqat tomchi shakli uchun) — CRC Handbook.
+//  Manbalar: lab matni — d = 2,10 mm, N = 50, g = 9,81 m/s², σ(spirt) = 22,3, σ(sovunli suv) = 30,7 mN/m;
+//  uzilgan tomchi — Xarkins–Braun (1919) koeffitsiyenti f(r/V^(1/3)), Lando–Oakley (1967) approksimatsiyasi;
+//  suvning σ(T) — IAPWS R1-76(2014) (20 °C: 72,74; 40 °C: 69,60 mN/m); zichliklar — CRC Handbook (20 °C), suv ρ(t) — Kell (1975).
 // =====================================================================
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const INFRAME=window.parent!==window;
@@ -140,11 +142,21 @@ const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z);
 
 // ---------------- fizika va ma'lumotlar ----------------
 const G9=9.81, DN=2.10e-3, RT=DN/2, RIN=.00045, NDR=50; // g (lab matni), bo'yin diametri d = 2,10 mm (lab), N = 50 tomchi
-// f₀ = mg/(πdσ) — lab ma'lumotidan: suv, 20 °C: m₀ = 29,39 mg ↔ σ₀ = 72,74 mN/m → f₀ = 0,601 (Xarkins–Braun jadvali kiritilmagan)
-const F0=.601, EF=.02; // EF — f ning suyuqlikka bog'liqligi ≈ 2 % (lab matnidagi xatolik byudjeti)
+// Uzilgan tomchi (Xarkins–Braun, 1919): mg = f·πdσ, f = f(x), x = r/V^(1/3) — uch radiusi r = d/2 ning tomchi hajmi V = m/ρ
+// ning kub ildiziga nisbati. Lando–Oakley (1967) approksimatsiyasi (0,3 ≤ x ≤ 1,2): F(x) = 0,14782 + 0,27896x − 0,16626x², f = 1/(2πF).
+// m va x bir-biriga bog'liq: m = f(x)·πdσ/g, x = r/(m/ρ)^(1/3) — oddiy iteratsiya (8 qadamda 10⁻⁹ aniqlik).
+// Natija: suv (20 °C) x = 0,320, f = 0,723, m = 35,39 mg; etil spirti x = 0,451, f = 0,664, m = 9,95 mg; sovunli suv x = 0,437,
+// f = 0,669, m = 13,80 mg. f suyuqlikka bog'liq: f₀/fₓ = 1,090 (spirt), 1,082 (sovunli suv) — oddiy nisbat σ₀mₓ/m₀ σ ni ≈ 8 % kam beradi.
+// EF — f₀/fₓ nisbatining nisbiy xatoligi: approksimatsiya Xarkins–Braun jadvalidan ≈ 1 % gacha farq qiladi, ikki f uchun √2·1 % ≈ 1,4 %.
+const HBF=x=>.14782+.27896*x-.16626*x*x, fHB=x=>1/(2*Math.PI*HBF(x)), xHB=(m,rho)=>RT/Math.cbrt(m/rho); // m — kg, rho — kg/m³
+function hb(sg,rho,k1=1){const m1=Math.PI*DN*sg*1e-3/G9;let m=.7*m1; // sg — mN/m; natija: m — kg; k1 — qo'shimcha og'ish ko'paytuvchisi
+  for(let i=0;i<40;i++){const m2=fHB(xHB(m,rho))*k1*m1,dm=Math.abs(m2-m);m=m2;if(dm<1e-12*m)break;}const x=xHB(m,rho);return{m,x,f:fHB(x)*k1};}
+const EF=Math.SQRT2*.01;
 // IAPWS R1-76(2014): suvning sirt tarangligi σ = 235,8·τ^1,256·(1 − 0,625τ) mN/m, τ = 1 − T/647,096 K
 const SIG=t=>{const u=1-(t+273.15)/647.096;return 235.8*Math.pow(u,1.256)*(1-.625*u);};
 const S20=SIG(20);
+// suv zichligi ρ(t), kg/m³ — Kell formulasi (G. S. Kell, J. Chem. Eng. Data 20 (1975) 97; 101,325 kPa): 20 °C 998,2; 40 °C 992,2
+const RHOW=t=>(999.83952+16.945176*t-7.9870401e-3*t*t-46.170461e-6*t**3+105.56302e-9*t**4-280.54253e-12*t**5)/(1+16.87985e-3*t);
 // zichliklar 20 °C da (CRC Handbook): suv 998,2; etil spirti 789,3 kg/m³; sovunli suv — suyultirilgan eritma, suvnikidek olinadi
 const LQ={suv:{n:'Suv',sg:S20,sgS:f(S20,2),src:'IAPWS, 20 °C',rho:998.2,c:0x9ccfff,o:.52},
   spirt:{n:'Etil spirti',sg:22.3,sgS:'22,3',src:'jadval, 20 °C',rho:789.3,c:0xe4eeff,o:.4},
@@ -156,8 +168,12 @@ const BAL={d:.001,sd:.0006};
 const SDR=.014;
 const TST={2:12.71,3:4.30,4:3.18,5:2.78,6:2.57,7:2.45,8:2.36,9:2.31,10:2.26}; // Styudent koeffitsiyenti, P = 0,95
 const TG=2.2, TN=.3, GV=G9/50; // o'sish 2,2 s + uzilish 0,3 s = 2,5 s davr; uzilish va tushish sekinlashtirilgan (g/50)
-const fOf=k=>k==='suv'?F0:F0*(1+P.df/100);
-const mTrue=(k,sg)=>fOf(k)*Math.PI*DN*(sg===undefined?LQ[k].sg:sg)*1e-3/G9*1e3; // bitta tomchi (model), g
+// modeldagi haqiqiy f va bitta tomchi massasi: Xarkins–Braun; spirt va sovunli suv uchun P.df — qo'shimcha og'ish, % (standart 0)
+const HBC={};
+function hbK(k){const d=k==='suv'?0:P.df,key=k+d;return HBC[key]||(HBC[key]=hb(LQ[k].sg,LQ[k].rho,1+d/100));}
+const fOf=k=>hbK(k).f;
+const mTrue=k=>hbK(k).m*1e3; // bitta tomchi (model), g
+const hbW=t=>t===20?hbK('suv'):hb(SIG(t),RHOW(t)); // suv t °C da (natija sahnasidagi bashorat)
 // tasodifiy sonlar: mulberry32 + Box–Muller; har bir tajriba uchun alohida oqim (seed, suyuqlik, tajriba raqami)
 function mulberry32(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function gauss(r){let u=0;while(u<1e-12)u=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*r());}
@@ -209,7 +225,7 @@ function family(sg,rho){ // sg — mN/m; natija metrlarda
   for(let q=0;q<=8;q++)add(Bc*.9995+(Bm-Bc*.9995)*q/8,'k2');
   list.sort((u,v)=>u.V-v.V);const L=list.filter((e,i)=>i===0||e.V>list[i-1].V*1.0005);
   const lim=L[L.length-1];return{a,Vt,list:L,Vmax:lim.V,Hmax:lim.H,lim,dk:-1};}
-// uzilgan tomchi hajmi Vd = f·Vt (lab: f ≈ 0,60), uchda qoladi Vr = Vmax − Vd; uzilish balandligi zp
+// uzilgan tomchi hajmi Vd = f·Vt (f — Xarkins–Braun koeffitsiyenti), uchda qoladi Vr = Vmax − Vd; uzilish balandligi zp
 function famD(F,k){const Vd=Math.min(fOf(k)*F.Vt,.97*F.Vmax);if(F.dk===Vd)return F;F.dk=Vd;F.Vd=Vd;F.Vr=F.Vmax-Vd;F.rd=Math.cbrt(3*Vd/(4*Math.PI));
   const L=F.lim;let V=0;F.zp=L.z[PP-1];F.zc=L.z[PP-1]/3;let mz=0;
   for(let j=1;j<PP;j++){const x0=L.x[j-1],x1=L.x[j],dz=L.z[j]-L.z[j-1],dV=Math.PI*(x0*x0+x0*x1+x1*x1)/3*dz;
@@ -218,7 +234,7 @@ function famD(F,k){const Vd=Math.min(fOf(k)*F.Vt,.97*F.Vmax);if(F.dk===Vd)return
 function profAt(F,V,ox,oz){const L=F.list;let i=0;while(i<L.length-2&&L[i+1].V<V)i++;const A=L[i],B=L[i+1]||A,t=clamp((V-A.V)/((B.V-A.V)||1),0,1);
   for(let j=0;j<PP;j++){ox[j]=A.x[j]+(B.x[j]-A.x[j])*t;oz[j]=A.z[j]+(B.z[j]-A.z[j])*t;}}
 const FAM={};let FAMT=null,FAMTk=-1;
-function famT(){const t=Math.round(P.T);if(FAMTk!==t){FAMTk=t;FAMT=t===20?FAM.suv:family(SIG(t),998.2);}return FAMT;} // ρ(t) o'zgarishi (≤ 3 %) shakl uchun hisobga olinmagan
+function famT(){const t=Math.round(P.T);if(FAMTk!==t){FAMTk=t;FAMT=t===20?FAM.suv:family(SIG(t),RHOW(t));}return FAMT;} // suv t °C da: σ(t) — IAPWS, ρ(t) — Kell
 
 // ---------------- three.js ----------------
 const stage=$('#stage');
@@ -429,8 +445,13 @@ function stats(k){const a=D.rec[k].map(r=>r.M),n=a.length;if(!n)return null;cons
   return Object.assign(o,{S,t,Dt,Da,D:Dl,eps:Dl/mean,et:Dt/mean,ea:Da/mean,dm:Dl/NDR*1e3});}
 // natijani yaxlitlash: Δ — 1–2 qiymatli raqam (birinchi raqam 1 yoki 2 bo'lsa — ikkita), x̄ — Δ bilan bir xil xonagacha
 function rr(x,Dl){if(!(Dl>0))return[f(x,2),'—'];const e=Math.floor(Math.log10(Dl)),sig=Dl/Math.pow(10,e)<2.95?2:1,dp=Math.max(0,sig-1-e);return[f(x,dp),f(Dl,dp)];}
-function absW(){const s=stats('suv');if(!s)return null;const sg=s.mean/NDR*1e-3*G9/(Math.PI*DN)*1e3,ed=.01/2.10,eps=s.n>1?Math.hypot(s.eps,ed):0;return{s,sg,eps,D:eps*sg,fr:sg/S20};}
-function rel(k){const s0=stats('suv'),sx=stats(k);if(!s0||!sx||s0.n<2||sx.n<2)return null;const q=sx.mean/s0.mean,sg=S20*q,eps=Math.sqrt(sx.eps*sx.eps+s0.eps*s0.eps+EF*EF);return{s0,sx,q,sg,eps,D:eps*sg};}
+// absolyut baho σ = mg/(πd); Xarkins–Braun tuzatmasi: x₀ = r/(m₀/ρ₀)^(1/3), σ = m₀g/(πd·f(x₀)); xatolik: m, d (0,01/2,10) va f (≈ 1 %)
+function absW(){const s=stats('suv');if(!s)return null;const m=s.mean/NDR*1e-3,sg=m*G9/(Math.PI*DN)*1e3,ed=.01/2.10,eps=s.n>1?Math.hypot(s.eps,ed):0,
+  x=xHB(m,LQ.suv.rho),fh=fHB(x),sgc=sg/fh,epc=s.n>1?Math.hypot(s.eps,ed,.01):0;return{s,sg,eps,D:eps*sg,fr:sg/S20,x,fh,sgc,epc,Dc:epc*sgc};}
+// nisbiy usul: oddiy nisbat σ₀mₓ/m₀ va Xarkins–Braun tuzatmasi σₓ = σ₀(mₓ/m₀)(f₀/fₓ); f — o'lchangan m dan: x = r/(m/ρ)^(1/3)
+function rel(k){const s0=stats('suv'),sx=stats(k);if(!s0||!sx||s0.n<2||sx.n<2)return null;const q=sx.mean/s0.mean,sgS=S20*q,
+  x0=xHB(s0.mean/NDR*1e-3,LQ.suv.rho),xx=xHB(sx.mean/NDR*1e-3,LQ[k].rho),f0=fHB(x0),fx=fHB(xx),fr=f0/fx,sg=sgS*fr,
+  eps=Math.sqrt(sx.eps*sx.eps+s0.eps*s0.eps+EF*EF);return{s0,sx,q,sgS,x0,xx,f0,fx,fr,sg,eps,D:eps*sg};}
 
 // ---------------- tomchi animatsiyasi ----------------
 const isDrip=()=>SCENE==='tomizish'?P.drip&&!P.mic:SCENE==='tortish'&&!!D.cur&&D.cur.st==='drip'&&D.cur.nd<NDR;
@@ -522,11 +543,11 @@ function draw2(dt){
 function draw3(dt){
   GT.visible=false;GM.visible=false;document.body.classList.remove('mic');updNatija();const hm=Math.max(famT().Hmax,FAM.spirt.Hmax,FAM.sovun.Hmax);
   LK.forEach((k,i)=>{const F=k==='suv'?famT():FAM[k],s=stats(k),rl=k==='suv'?null:rel(k);
-    const t1=k==='suv'?`Suv, ${fi(P.T)} °C`:LQ[k].n,t2=k==='suv'?(P.T===20&&s?`m = ${f(s.m,2)} mg`:`m = ${f(mTrue('suv',SIG(P.T))*1e3,2)} mg (model)`):s?`m = ${f(s.m,2)} mg`:'',
+    const t1=k==='suv'?`Suv, ${fi(P.T)} °C`:LQ[k].n,t2=k==='suv'?(P.T===20&&s?`m = ${f(s.m,2)} mg`:`m = ${f(hbW(P.T).m*1e6,2)} mg (model)`):s?`m = ${f(s.m,2)} mg`:'',
       t3=k==='suv'?`σ = ${f(SIG(P.T),2)} mN/m`:rl?`σ = ${rr(rl.sg,rl.D)[0]} mN/m`:'';
     label('n_'+i,[t1,t2,t3].filter(Boolean).join('\n'),i===0?'#9fd4ff':i===1?'#ffd98a':'#7dffc4',V3(NX+NDX[i],YN-hm-.001,NZ),2);});
   const a=rel('spirt'),b=rel('sovun');
-  hud(`<div class="k">Natija · virtual o‘lchash (model)</div>nisbiy usul σₓ = σ₀mₓ/m₀: `+(a&&b?`σ<sub>spirt</sub> = <b>(${rr(a.sg,a.D).join(' ± ')}) mN/m</b> · σ<sub>sovunli suv</sub> = <b>(${rr(b.sg,b.D).join(' ± ')}) mN/m</b>`:'o‘lchovlar to‘liq emas — 2-sahnada o‘lchang')+
+  hud(`<div class="k">Natija · virtual o‘lchash (model)</div>nisbiy usul σₓ = σ₀(mₓ/m₀)(f₀/fₓ): `+(a&&b?`σ<sub>spirt</sub> = <b>(${rr(a.sg,a.D).join(' ± ')}) mN/m</b> · σ<sub>sovunli suv</sub> = <b>(${rr(b.sg,b.D).join(' ± ')}) mN/m</b>`:'o‘lchovlar to‘liq emas — 2-sahnada o‘lchang')+
     `<br>suv: σ₀ = <b>${f(S20,2)} mN/m</b> (20 °C, IAPWS)${P.T!==20?` · ${fi(P.T)} °C da σ = <b>${f(SIG(P.T),2)} mN/m</b>`:''} · uzilish oldidagi tomchilar`);
 }
 
@@ -537,7 +558,7 @@ function setSl(id,v){const e=$('#'+id);if(e){e.value=v;$('#'+id+'V').textContent
 function bindSliders(el,fn){$$('input[type=range]',el).forEach(e=>e.oninput=()=>{const v=+e.value,k=e.dataset.k;OBJ[e.dataset.o][k]=v;$('#'+e.id+'V').textContent=AL(f(v,dec(+e.step))+(e.dataset.u?' '+e.dataset.u:''));fn&&fn(k,v);});}
 const seg=(a,list,cur)=>`<div class="seg">${list.map(([k,t])=>`<button type="button" class="btn${String(cur)===String(k)?' on':''}" data-${a}="${k}">${t}</button>`).join('')}</div>`;
 const truthChk=()=>`<label class="chk"><input type="checkbox" id="cktr"${P.truth?' checked':''}><i style="background:#a98bff"></i>Modeldagi haqiqiy qiymat</label>`;
-function truthBox(){if(!P.truth)return'';return`<div class="card"><h4>Modeldagi haqiqiy qiymatlar</h4><table class="sci facts"><tbody>${LK.map(k=>`<tr><td>${LQ[k].n}: σ; f; bitta tomchi m</td><td>${k==='suv'?f(S20,2):f(LQ[k].sg,2)} mN/m; ${f(fOf(k),3)}; ${f(mTrue(k)*1e3,3)} mg</td></tr>`).join('')}
+function truthBox(){if(!P.truth)return'';return`<div class="card"><h4>Modeldagi haqiqiy qiymatlar</h4><table class="sci facts"><tbody>${LK.map(k=>`<tr><td>${LQ[k].n}: σ; x; f; bitta tomchi m</td><td>${k==='suv'?f(S20,2):f(LQ[k].sg,2)} mN/m; ${f(hbK(k).x,3)}; ${f(fOf(k),3)}; ${f(mTrue(k)*1e3,3)} mg</td></tr>`).join('')}
   <tr><td>Bo‘sh byuks massasi</td><td>${f(D.mb,4)} g</td></tr></tbody></table><p class="note">O‘lchovlar shu qiymatlar atrofida tasodifiy tarqaladi: bitta tomchi massasi ≈ 1,4 %, tarozi ko‘rsatishi ≈ 0,6 mg.</p></div>`;}
 function procRows(s){if(!s||s.n<2)return`<tr><td colspan="2">Ishlov uchun kamida 2 ta tajriba kerak.</td></tr>`;
   return`<tr><td>O‘rtacha qiymat M̄</td><td>${f(s.mean,4)} g</td></tr><tr><td>S<sub>M̄</sub> = √(Σ(Mᵢ − M̄)²/(n(n − 1)))</td><td>${f(s.S,4)} g</td></tr>`+
@@ -559,9 +580,10 @@ function renderPanel(){
     <tr><td>σ (${L.src})</td><td>${L.sgS} mN/m</td></tr><tr><td>Sirt taranglik kuchi F = πdσ</td><td>${f(Fs*1e3,3)} mN</td></tr>
     <tr><td>«Ideal» tomchi massasi πdσ/g</td><td>${f(Fs/G9*1e6,1)} mg</td></tr>
     <tr><td>Eng katta osilgan tomchi og‘irligi (Young–Laplas)</td><td>≈ ${f(F.Vmax/F.Vt,2)}·πdσ (${f(F.Vmax/F.Vt*100,0)} %)</td></tr>
-    <tr><td>Uzilgan tomchi og‘irligi (lab: f ≈ 0,60)</td><td>≈ ${f(fOf(k),2)}·πdσ (${f(fOf(k)*100,0)} %); m ≈ ${f(mTrue(k)*1e3,0)} mg</td></tr><tr><td>Uchda qoladigan qism</td><td>≈ ${f(F.Vr/F.Vmax*100,0)} % (osilgan tomchining)</td></tr></tbody></table>
+    <tr><td>Uzilgan tomchi: x = r/V<sup>1/3</sup>; f (Xarkins–Braun${k!=='suv'&&P.df?`, ${fs(P.df,1)} %`:''})</td><td>${f(hbK(k).x,3)}; ${f(fOf(k),3)}</td></tr>
+    <tr><td>Uzilgan tomchi og‘irligi mg = f·πdσ</td><td>≈ ${f(fOf(k),2)}·πdσ (${f(fOf(k)*100,0)} %); m ≈ ${f(mTrue(k)*1e3,0)} mg</td></tr><tr><td>Uchda qoladigan qism</td><td>≈ ${f(F.Vr/F.Vmax*100,0)} % (osilgan tomchining)</td></tr></tbody></table>
     <table class="sci facts" style="margin-top:6px"><tbody id="ttom"></tbody></table></div>
-    <div class="card" id="c_nega"><h4>Nega tushgan tomchi yengilroq?</h4><p class="note">1) Tomchi og‘irligi πdσ ga yetmasdan muvozanat buziladi: bo‘yindagi egilgan sirtning Laplas bosimi tomchini qo‘shimcha pastga itaradi. Young–Laplas tenglamasining yechimiga ko‘ra eng katta osilgan tomchi og‘irligi ≈ ${f(F.Vmax/F.Vt*100,0)} % πdσ. 2) Uzilishda bo‘yin uchdan pastroqda ingichkalashib uziladi va osilgan suyuqlikning ≈ ${f(F.Vr/F.Vmax*100,0)} % i uchda qoladi. Natijada tushgan tomchi og‘irligi ≈ 0,60·πdσ (60 %): laboratoriya matnidagi «≈ 40 %» — ideal tomchiga nisbatan jami kamomad.</p>
+    <div class="card" id="c_nega"><h4>Nega tushgan tomchi yengilroq?</h4><p class="note">1) Tomchi og‘irligi πdσ ga yetmasdan muvozanat buziladi: bo‘yindagi egilgan sirtning Laplas bosimi tomchini qo‘shimcha pastga itaradi. Young–Laplas tenglamasining yechimiga ko‘ra eng katta osilgan tomchi og‘irligi ≈ ${f(F.Vmax/F.Vt*100,0)} % πdσ. 2) Uzilishda bo‘yin uchdan pastroqda ingichkalashib uziladi va osilgan suyuqlikning ≈ ${f(F.Vr/F.Vmax*100,0)} % i uchda qoladi. Natijada tushgan tomchi og‘irligi ≈ ${f(fOf(k),2)}·πdσ (${f(fOf(k)*100,0)} %) — bu Xarkins–Braun koeffitsiyenti f. U x = r/V<sup>1/3</sup> ga bog‘liq (x = 0,3–0,5 da x ortishi bilan f kamayadi), shuning uchun bitta uchdan ham suyuqliklar uchun har xil: suv ${f(fOf('suv'),2)}, sovunli suv ${f(fOf('sovun'),2)}, etil spirti ${f(fOf('spirt'),2)}.</p>
     <p class="note">Tomchi 2–3 s da bir marta uzilsin: shunda u har lahzada muvozanatda bo‘ladi. Tez tomizilsa, uzilish paytida tomchiga qo‘shimcha suyuqlik oqib kiradi va tomchilar og‘irroq chiqadi.</p></div>`;
     $('#ckmic').onchange=e=>{P.mic=e.target.checked;frame('tomizish');renderPanel();};$('#ckarr').onchange=e=>{P.arrows=e.target.checked;};
     $$('[data-slow]',el).forEach(b=>b.onclick=()=>{P.slow=+b.dataset.slow;renderPanel();});
@@ -585,22 +607,24 @@ function renderPanel(){
     const ok=LK.every(q=>D.rec[q].length>=2),a=rel('spirt'),b=rel('sovun'),w=absW(),s0=stats('suv');
     const row=(q,nm)=>{const s=stats(q),r=q==='suv'?null:rel(q);return`<tr><td>${nm}</td><td>${s&&s.n>1?rr(s.m,s.dm).join(' ± '):s?f(s.m,2):'—'}</td><td>${q==='suv'?f(S20,2)+' (IAPWS)':r?rr(r.sg,r.D).join(' ± '):'—'}</td></tr>`;};
     el.innerHTML=`<div class="kicker">3-sahna · natija va xatolik</div><h2>Nisbiy usul</h2>
-    <p>Bir xil tomizgichdan tomizilgan suv (σ₀ ma’lum) va tekshiriladigan suyuqlik uchun bo‘yin diametri d va uzilish koeffitsiyenti f deyarli bir xil, shuning uchun ular nisbatda qisqaradi: σₓ = σ₀·mₓ/m₀.</p>
+    <p>Bir xil tomizgichdan suv (σ₀ ma’lum) va tekshiriladigan suyuqlik tomiziladi: bo‘yin diametri d nisbatda qisqaradi. Xarkins–Braun koeffitsiyenti f esa x = r/V<sup>1/3</sup> ga bog‘liq va suyuqliklar uchun har xil (suv ${f(fOf('suv'),2)}, etil spirti ${f(fOf('spirt'),2)}), shuning uchun nisbatga tuzatma kiritiladi: σₓ = σ₀·(mₓ/m₀)·(f₀/fₓ). Tuzatmasiz σ₀mₓ/m₀ spirt uchun σ ni ≈ ${f((1-fOf('spirt')/fOf('suv'))*100,0)} % kam beradi.</p>
     ${ok?'':`<div class="card warn"><h4>O‘lchovlar to‘liq emas</h4><p class="note">Har bir suyuqlik uchun kamida 2 ta (lab bo‘yicha 3 ta) tajriba kerak.</p><div class="row"><button type="button" class="btn gold" id="ball">Har bir suyuqlik uchun 3 tadan tajriba (darhol)</button></div></div>`}
     <div class="card" id="c_nat"><h4>Natijalar (P = 0,95)<span class="virt">virtual o‘lchash (model)</span></h4><table class="sci"><tr><th>Suyuqlik</th><th>m, mg</th><th>σ, mN/m</th></tr>${row('suv','Suv (20 °C)')}${row('spirt','Etil spirti')}${row('sovun','Sovunli suv')}</table>
     <div class="bars" id="nbars" style="margin-top:8px"></div></div>
-    ${w?`<div class="card" id="c_abs"><h4>Absolyut baho (suv)</h4><table class="sci facts"><tbody><tr><td>σ = m₀g/(πd)</td><td>${w.eps?rr(w.sg,w.D).join(' ± '):f(w.sg,1)} mN/m</td></tr><tr><td>Jadvaldagi σ₀ (20 °C)</td><td>${f(S20,2)} mN/m</td></tr><tr><td>Nisbat f = m₀g/(πdσ₀)</td><td>${f(w.fr,2)}</td></tr></tbody></table><p class="note">Farq tasodifiy xatolikdan ancha katta — bu sistematik xatolik: tushgan tomchi og‘irligi πdσ ning atigi ≈ 60 % i (1-sahna). Shuning uchun absolyut formula faqat baho beradi, σ esa nisbiy usulda topiladi.</p></div>`:''}
-    ${a?`<div class="card" id="c_spirt"><h4>Etil spirti: nisbiy usul</h4><table class="sci facts"><tbody><tr><td>m₀ (suv); mₓ (spirt)</td><td>${f(a.s0.m,2)} mg; ${f(a.sx.m,2)} mg</td></tr><tr><td>Massalar nisbati mₓ/m₀</td><td>${f(a.q,4)}</td></tr><tr><td>σₓ = ${f(S20,2)} · ${f(a.q,4)}</td><td>${f(a.sg,2)} mN/m</td></tr></tbody></table></div>
+    ${w?`<div class="card" id="c_abs"><h4>Absolyut baho (suv)</h4><table class="sci facts"><tbody><tr><td>σ = m₀g/(πd)</td><td>${w.eps?rr(w.sg,w.D).join(' ± '):f(w.sg,1)} mN/m</td></tr><tr><td>Jadvaldagi σ₀ (20 °C)</td><td>${f(S20,2)} mN/m</td></tr><tr><td>Nisbat f = m₀g/(πdσ₀)</td><td>${f(w.fr,3)}</td></tr><tr><td>Xarkins–Braun: x₀ = r/V₀<sup>1/3</sup>; f(x₀)</td><td>${f(w.x,3)}; ${f(w.fh,3)}</td></tr><tr><td>Tuzatilgan σ = m₀g/(πd·f(x₀))</td><td>${w.epc?rr(w.sgc,w.Dc).join(' ± '):f(w.sgc,1)} mN/m</td></tr></tbody></table><p class="note">Farq tasodifiy xatolikdan ancha katta — bu sistematik xatolik: tushgan tomchi og‘irligi πdσ ning ≈ ${f(w.fr*100,0)} % i (1-sahna). Xarkins–Braun koeffitsiyenti f(x₀) bilan tuzatilgan natija jadval qiymatiga mos keladi; uning xatoligiga m, d va f ning (≈ 1 %) aniqligi kiradi.</p></div>`:''}
+    ${a?`<div class="card" id="c_spirt"><h4>Etil spirti: nisbiy usul</h4><table class="sci facts"><tbody><tr><td>m₀ (suv); mₓ (spirt)</td><td>${f(a.s0.m,2)} mg; ${f(a.sx.m,2)} mg</td></tr><tr><td>Massalar nisbati mₓ/m₀</td><td>${f(a.q,4)}</td></tr><tr><td>Oddiy nisbat σ₀mₓ/m₀ = ${f(S20,2)} · ${f(a.q,4)}</td><td>${f(a.sgS,2)} mN/m</td></tr>
+    <tr><td>x₀; xₓ (x = r/V<sup>1/3</sup>, V = m/ρ)</td><td>${f(a.x0,3)}; ${f(a.xx,3)}</td></tr><tr><td>Xarkins–Braun f₀; fₓ</td><td>${f(a.f0,3)}; ${f(a.fx,3)}</td></tr><tr><td>Tuzatma f₀/fₓ</td><td>${f(a.fr,3)}</td></tr><tr><td><b>σₓ = σ₀(mₓ/m₀)(f₀/fₓ)</b></td><td><b>${f(a.sg,2)} mN/m</b></td></tr></tbody></table>
+    <p class="note">Tuzatmasiz nisbiy usul σ ni ${f((1-1/a.fr)*100,1)} % kam beradi: spirt tomchisi kichikroq, x kattaroq, shuning uchun fₓ &lt; f₀.</p></div>
     <div class="card" id="c_xato"><h4>Xatolik (etil spirti)</h4><table class="sci"><tr><th>Manba</th><th>spirt</th><th>suv</th></tr>
     <tr><td>Tortish (asbob) Δ<sub>a</sub>/M̄</td><td>${f(a.sx.ea*100,2)} %</td><td>${f(a.s0.ea*100,2)} %</td></tr><tr><td>Tomchilar tarqoqligi Δ<sub>t</sub>/M̄</td><td>${f(a.sx.et*100,2)} %</td><td>${f(a.s0.et*100,2)} %</td></tr>
-    <tr><td>Jami εₓ; ε₀</td><td>${f(a.sx.eps*100,2)} %</td><td>${f(a.s0.eps*100,2)} %</td></tr><tr><td>f ning suyuqlikka bog‘liqligi ε<sub>f</sub></td><td colspan="2">2 % (lab matni)</td></tr>
+    <tr><td>Jami εₓ; ε₀</td><td>${f(a.sx.eps*100,2)} %</td><td>${f(a.s0.eps*100,2)} %</td></tr><tr><td>Xarkins–Braun nisbati f₀/fₓ: ε<sub>f</sub></td><td colspan="2">${f(EF*100,1)} % (har bir f ≈ 1 %)</td></tr>
     <tr><td><b>ε = √(εₓ² + ε₀² + ε<sub>f</sub>²)</b></td><td colspan="2"><b>${f(a.eps*100,1)} %</b> → Δσ = ${f(a.D,2)} mN/m</td></tr></table>
-    <div class="res">σ<sub>spirt</sub> = (${rr(a.sg,a.D).join(' ± ')}) mN/m, P = 0,95</div><p class="note">Jadvalda 22,3 mN/m. Lab matnidagi baho: ε ≈ 2,5 %, (22,3 ± 0,6) mN/m.</p></div>`:''}
-    ${b?`<div class="card" id="c_sovun"><h4>Sovunli suv: sirt-faol modda</h4><table class="sci facts"><tbody><tr><td>mₓ (sovunli suv); mₓ/m₀</td><td>${f(b.sx.m,2)} mg; ${f(b.q,4)}</td></tr><tr><td>σ = σ₀mₓ/m₀</td><td>(${rr(b.sg,b.D).join(' ± ')}) mN/m</td></tr><tr><td>σ₀/σ</td><td>${f(S20/b.sg,2)} marta</td></tr></tbody></table>
+    <div class="res">σ<sub>spirt</sub> = (${rr(a.sg,a.D).join(' ± ')}) mN/m, P = 0,95</div><p class="note">Jadvalda 22,3 mN/m. ε<sub>f</sub>: Lando–Oakley approksimatsiyasi Xarkins–Braun jadvalidan ≈ 1 % gacha farq qiladi, ikki f nisbati uchun √2·1 % ≈ 1,4 %. Lab matnidagi namunaviy hisob: ε ≈ 1,6 %, (22,3 ± 0,4) mN/m.</p></div>`:''}
+    ${b?`<div class="card" id="c_sovun"><h4>Sovunli suv: sirt-faol modda</h4><table class="sci facts"><tbody><tr><td>mₓ (sovunli suv); mₓ/m₀</td><td>${f(b.sx.m,2)} mg; ${f(b.q,4)}</td></tr><tr><td>Oddiy nisbat σ₀mₓ/m₀</td><td>${f(b.sgS,2)} mN/m</td></tr><tr><td>xₓ; fₓ; f₀/fₓ</td><td>${f(b.xx,3)}; ${f(b.fx,3)}; ${f(b.fr,3)}</td></tr><tr><td>σ = σ₀(mₓ/m₀)(f₀/fₓ)</td><td>(${rr(b.sg,b.D).join(' ± ')}) mN/m</td></tr><tr><td>σ₀/σ</td><td>${f(S20/b.sg,2)} marta</td></tr></tbody></table>
     <p class="note">Sovun molekulalarining bir uchi suvni yoqtiradi, ikkinchisi (uglevodorod zanjiri) yoqtirmaydi, shuning uchun ular sirtga yig‘iladi va sirt qatlamidagi tortishishni susaytiradi: σ keskin kamayadi. Sirt tarangligi kichik eritma yog‘li sirtni yaxshi ho‘llaydi va kirni yuvadi.</p></div>`:''}
     <div class="card" id="c_temp"><h4>Temperatura ta’siri (suv)</h4>${slider('nT','Suv temperaturasi t',10,80,1,'P','T','°C')}
     <canvas class="plot" id="plT"></canvas><div class="legend"><span><i style="background:#5fb4ff"></i>σ(t), IAPWS R1-76(2014)</span><span><i style="background:#f5c45e"></i>lab matni: 20 va 40 °C</span></div>
-    <table class="sci facts" style="margin-top:6px"><tbody id="ttmp"></tbody></table><p class="note">Bashorat modeldan: m = f₀πdσ(t)/g, f₀ = 0,601. Spirt va sovunli suv faqat 20 °C da o‘lchanadi.</p></div>
+    <table class="sci facts" style="margin-top:6px"><tbody id="ttmp"></tbody></table><p class="note">Bashorat modeldan: m = f(x)·πdσ(t)/g, x = r/(m/ρ(t))<sup>1/3</sup> (Xarkins–Braun; ρ(t) — Kell formulasi). Issiq suv tomchisi kichikroq, x kattaroq va f kichikroq, shuning uchun m σ dan biroz ko‘proq kamayadi. Spirt va sovunli suv faqat 20 °C da o‘lchanadi.</p></div>
     <div class="card" id="c_manba"><h4>Xatolik manbalari va yaxshi amaliyot</h4><ul class="lst">
     <li>Tomchilarni sanashda adashish: bitta ortiqcha tomchi M ni 2 % ga o‘zgartiradi — sanagichdan foydalaning.</li>
     <li>Tomizish tezligi: tomchi 2–3 s da bir marta uzilsin; tez tomizilsa, tomchilar og‘irroq chiqadi.</li>
@@ -609,7 +633,7 @@ function renderPanel(){
     <li>Temperatura: suv uchun 1 °C ≈ 0,15 mN/m (IAPWS); σ₀ ni termometr ko‘rsatgan temperaturada oling.</li>
     <li>Tebranish va havo oqimi tomchini muddatidan oldin uzadi va tarozi ko‘rsatishini tebratadi.</li>
     <li>Har bir suyuqlik uchun tajribani kamida 3 marta takrorlang.</li></ul></div>
-    <div class="card"><h4>Uzilish koeffitsiyenti</h4>${slider('ndf','f ning suyuqlikka bog‘liqligi (spirt, sovunli suv uchun)',-3,3,.5,'P','df','%')}<p class="note">Standart: 0 % — f hamma suyuqlik uchun bir xil va nisbiy usul aniq. O‘zgartirsangiz, spirt va sovunli suv o‘lchovlari tozalanadi; yangi o‘lchovda nisbiy usul shuncha foizga sistematik xato beradi.</p></div>
+    <div class="card"><h4>Uzilish koeffitsiyenti</h4>${slider('ndf','Spirt va sovunli suv uchun f ning Xarkins–Braun qiymatidan qo‘shimcha og‘ishi',-3,3,.5,'P','df','%')}<p class="note">Standart: 0 % — modeldagi f Xarkins–Braun approksimatsiyasiga teng va suyuqlikka bog‘liq (suv ${f(fOf('suv'),3)}, etil spirti ${f(hb(LQ.spirt.sg,LQ.spirt.rho).f,3)}, sovunli suv ${f(hb(LQ.sovun.sg,LQ.sovun.rho).f,3)}); bu bog‘liqlik f₀/fₓ tuzatmasi bilan hisobga olinadi. Og‘ish approksimatsiya xatoligini (≈ 1 %) yoki uchning boshqacha ho‘llanishini ifodalaydi: o‘zgartirsangiz, spirt va sovunli suv o‘lchovlari tozalanadi, yangi o‘lchovda tuzatilgan natija ham taxminan shuncha foizga siljiydi.</p></div>
     <div class="row"><button type="button" class="btn" id="bnew">Yangi tajriba (boshqa namuna)</button></div>${truthChk()}${truthBox()}`;
     bindSliders(el,(kk,v)=>{if(kk==='T'){liveT();}else if(kk==='df')setDf(v,false);});
     const bdf=$('#ndf');if(bdf)bdf.onchange=()=>renderPanel();
@@ -621,15 +645,15 @@ function renderPanel(){
   const ct=$('#cktr');if(ct)ct.onchange=e=>{P.truth=e.target.checked;renderPanel();};
   if(P.card){const c=$('#c_'+P.card);if(c)el.scrollTop+=c.getBoundingClientRect().top-el.getBoundingClientRect().top-8;P.card='';} // bir martalik: faqat command() dan
 }
-function absCard(){const w=absW();if(!w)return'';return`<div class="card" id="c_abs"><h4>Absolyut baho</h4><table class="sci facts"><tbody><tr><td>Bitta tomchi massasi m = M̄/N</td><td>${f(w.s.m,2)} mg</td></tr><tr><td>σ = mg/(πd)</td><td>${f(w.sg,1)} mN/m</td></tr><tr><td>Jadvaldagi σ₀ (20 °C, IAPWS)</td><td>${f(S20,2)} mN/m</td></tr><tr><td>Nisbat f = mg/(πdσ₀)</td><td>${f(w.fr,2)}</td></tr></tbody></table><p class="note">Absolyut formula σ ni ≈ 40 % kam beradi: tushgan tomchi og‘irligi πdσ ning atigi ≈ 60 % ini tashkil etadi (sababi — 1-sahnada). Shuning uchun σ nisbiy usulda topiladi.</p></div>`;}
-function relCard(k){const r=rel(k);if(!r)return`<div class="card"><h4>Nisbiy usul</h4><p class="note">σₓ = σ₀mₓ/m₀ ni hisoblash uchun suv bilan ham, ${LQ[k].n.toLowerCase()} bilan ham kamida 2 tadan tajriba kerak.</p></div>`;
-  return`<div class="card" id="c_rel"><h4>Nisbiy usul · ${LQ[k].n}</h4><table class="sci facts"><tbody><tr><td>mₓ/m₀</td><td>${f(r.q,4)}</td></tr><tr><td>σₓ = σ₀mₓ/m₀</td><td>${f(r.sg,2)} mN/m</td></tr><tr><td>ε = √(εₓ² + ε₀² + ε<sub>f</sub>²), ε<sub>f</sub> = 2 %</td><td>${f(r.eps*100,1)} %</td></tr></tbody></table><div class="res">σ = (${rr(r.sg,r.D).join(' ± ')}) mN/m, P = 0,95</div></div>`;}
+function absCard(){const w=absW();if(!w)return'';return`<div class="card" id="c_abs"><h4>Absolyut baho</h4><table class="sci facts"><tbody><tr><td>Bitta tomchi massasi m = M̄/N</td><td>${f(w.s.m,2)} mg</td></tr><tr><td>σ = mg/(πd)</td><td>${f(w.sg,1)} mN/m</td></tr><tr><td>Jadvaldagi σ₀ (20 °C, IAPWS)</td><td>${f(S20,2)} mN/m</td></tr><tr><td>Nisbat f = mg/(πdσ₀)</td><td>${f(w.fr,3)}</td></tr><tr><td>Xarkins–Braun: x = r/V<sup>1/3</sup>; f(x)</td><td>${f(w.x,3)}; ${f(w.fh,3)}</td></tr><tr><td>Tuzatilgan σ = mg/(πd·f)</td><td>${f(w.sgc,1)} mN/m</td></tr></tbody></table><p class="note">Absolyut formula σ ni ≈ ${f((1-w.fr)*100,0)} % kam beradi: tushgan tomchi og‘irligi πdσ ning ≈ ${f(w.fr*100,0)} % i (sababi — 1-sahnada). Xarkins–Braun koeffitsiyenti bu kamomadni tuzatadi. Spirt va sovunli suv uchun σ nisbiy usulda topiladi: unda d qisqaradi.</p></div>`;}
+function relCard(k){const r=rel(k);if(!r)return`<div class="card"><h4>Nisbiy usul</h4><p class="note">σₓ = σ₀(mₓ/m₀)(f₀/fₓ) ni hisoblash uchun suv bilan ham, ${LQ[k].n.toLowerCase()} bilan ham kamida 2 tadan tajriba kerak.</p></div>`;
+  return`<div class="card" id="c_rel"><h4>Nisbiy usul · ${LQ[k].n}</h4><table class="sci facts"><tbody><tr><td>mₓ/m₀</td><td>${f(r.q,4)}</td></tr><tr><td>Oddiy nisbat σ₀mₓ/m₀</td><td>${f(r.sgS,2)} mN/m</td></tr><tr><td>Xarkins–Braun f₀/fₓ</td><td>${f(r.fr,3)}</td></tr><tr><td>σₓ = σ₀(mₓ/m₀)(f₀/fₓ)</td><td>${f(r.sg,2)} mN/m</td></tr><tr><td>ε = √(εₓ² + ε₀² + ε<sub>f</sub>²), ε<sub>f</sub> = ${f(EF*100,1)} %</td><td>${f(r.eps*100,1)} %</td></tr></tbody></table><div class="res">σ = (${rr(r.sg,r.D).join(' ± ')}) mN/m, P = 0,95</div></div>`;}
 function natBars(){const el=$('#nbars');if(!el)return;const a=rel('spirt'),b=rel('sovun'),rows=[['Suv (σ₀)',S20,f(S20,2),'#5fb4ff'],['Sovunli suv',b?b.sg:0,b?rr(b.sg,b.D)[0]:'—','#4ef2b0'],['Etil spirti',a?a.sg:0,a?rr(a.sg,a.D)[0]:'—','#f5c45e']];
   el.innerHTML=rows.map(r=>`<div class="r"><span>${r[0]}</span><div class="t"><i style="background:${r[3]};width:${clamp(r[1]/80*100,0,100)}%"></i></div><b>${r[1]?r[2]+' mN/m':'—'}</b></div>`).join('');}
 function liveTom(){const tb=$('#ttom');if(!tb)return;const k=P.liq,F=famD(FAM[k],k),V=DR.ph==='neck'?F.Vmax:DR.V;
   tb.innerHTML=`<tr><td>Hozir osilgan tomchi: hajm; massa</td><td>${f(V*1e9,1)} mm³; ${f(LQ[k].rho*V*1e6,1)} mg</td></tr>`;}
-function liveT(){const tb=$('#ttmp');if(!tb)return;const t=P.T,sg=SIG(t),m=mTrue('suv',sg)*1e3;
-  tb.innerHTML=`<tr><td>t</td><td>${fi(t)} °C</td></tr><tr><td>σ(t) (IAPWS)</td><td>${f(sg,2)} mN/m</td></tr><tr><td>Bitta tomchi m (model bashorati)</td><td>${f(m,2)} mg</td></tr><tr><td>50 tomchi M</td><td>${f(m*NDR/1000,3)} g</td></tr><tr><td>20 °C ga nisbatan</td><td>${fs((sg/S20-1)*100,1)} %</td></tr>`;
+function liveT(){const tb=$('#ttmp');if(!tb)return;const t=P.T,sg=SIG(t),H=hbW(t),m=H.m*1e6,m20=hbK('suv').m*1e6;
+  tb.innerHTML=`<tr><td>t</td><td>${fi(t)} °C</td></tr><tr><td>σ(t) (IAPWS)</td><td>${f(sg,2)} mN/m</td></tr><tr><td>x = r/V<sup>1/3</sup>; f (Xarkins–Braun)</td><td>${f(H.x,3)}; ${f(H.f,3)}</td></tr><tr><td>Bitta tomchi m (model bashorati)</td><td>${f(m,2)} mg</td></tr><tr><td>50 tomchi M</td><td>${f(m*NDR/1000,3)} g</td></tr><tr><td>20 °C ga nisbatan: σ; m</td><td>${fs((sg/S20-1)*100,1)} %; ${fs((m/m20-1)*100,1)} %</td></tr>`;
   const S=[];for(let i=0;i<=50;i++){const x=i*2;S.push([x,SIG(x)]);}
   plotXY('plT',0,100,56,78,'t, °C','σ, mN/m',[[S,'#5fb4ff']],[[20,72.8,'#f5c45e'],[40,69.6,'#f5c45e'],[t,sg,'#ffffff']]);}
 function plotBase(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(devicePixelRatio,2);if(!r.width)return null;cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d');x.scale(dpr,dpr);return{x,w:r.width,h:r.height};}
@@ -671,8 +695,8 @@ function bindUI(){
     else if(k===' '&&e.target.nodeName!=='BUTTON'){e.preventDefault();go();}});
 }
 // ota sahifadagi «Ovozli namoyish»: {k3d:1, s, seed, liq, df, T, mic, arrows, slow, drip, spd, truth, card, w0, go, fast, rep, all, clear, reset}
-//  s — sahna (tomizish|tortish|natija); seed — butun son: namuna, o'lchovlar tozalanadi; liq — suv|spirt|sovun; df — f ning suyuqlikka
-//  bog'liqligi, % (−3…3); T — suv temperaturasi natija sahnasida, °C (10…80); mic — o'lchov mikroskopi; arrows — kuch strelkalari;
+//  s — sahna (tomizish|tortish|natija); seed — butun son: namuna, o'lchovlar tozalanadi; liq — suv|spirt|sovun; df — spirt va sovunli suv
+//  uchun f ning Xarkins–Braun qiymatidan qo'shimcha og'ishi, % (−3…3); T — suv temperaturasi natija sahnasida, °C (10…80); mic — o'lchov mikroskopi; arrows — kuch strelkalari;
 //  slow — 1|0.25 (tomizish); drip — tomizish (1-sahna); spd — 1|10 (tortishda tomizish tezligi); truth — haqiqiy qiymatni ko'rsatish;
 //  card — panel kartochkasi (kuch, nega, jad, ish, abs, rel, nat, spirt, xato, sovun, temp, manba); w0 — bo'sh byuksni tortish;
 //  go — probel amali; fast — joriy tajribani darhol yakunlash (50 tomchi + W₁); rep — 1…10 ta to'liq tajriba darhol;

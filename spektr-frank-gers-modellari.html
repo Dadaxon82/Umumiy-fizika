@@ -168,8 +168,8 @@ function lsq(X,Y){const n=X.length,mx=X.reduce((a,b)=>a+b,0)/n,my=Y.reduce((a,b)
   for(let i=0;i<n;i++){sxx+=(X[i]-mx)*(X[i]-mx);sxy+=(X[i]-mx)*(Y[i]-my);}
   const k=sxy/sxx,a=my-k*mx,res=X.map((x,i)=>Y[i]-a-k*x),s2=n>2?res.reduce((s,r)=>s+r*r,0)/(n-2):0;
   return{n,k,a,mx,sxx,res,Sk:Math.sqrt(s2/sxx),Sa:Math.sqrt(s2*(1/n+mx*mx/sxx))};}
-// xatolikni bitta qiymatli raqamgacha yaxlitlash (lab matnidagidek): {r — qiymat, d — kasr xonalari}
-function rnd1(D){if(!(D>0))return{r:0,d:2};const e=Math.floor(Math.log10(D)+1e-12),r=Math.round(D/Math.pow(10,e))*Math.pow(10,e);return{r,d:Math.max(0,-Math.floor(Math.log10(r)+1e-9))};}
+// xatolikni 1–2 qiymatli raqamgacha yaxlitlash (birinchi raqami 1 yoki 2 bo'lsa — ikkita): {r — qiymat, d — kasr xonalari}
+function rnd1(D){if(!(D>0))return{r:0,d:2};const e=Math.floor(Math.log10(D)+1e-12),q=e-(D/Math.pow(10,e)<2.95?1:0),r=Math.round(D/Math.pow(10,q))*Math.pow(10,q);return{r,d:Math.max(0,-q)};}
 function hFit(L){const ns=NS.filter(n=>L[n]!=null);if(ns.length<3)return null;
   const X=ns.map(n=>1/(n*n)),Y=ns.map(n=>1e9/L[n]),F=lsq(X,Y),t=TST[F.n-2],Dt=t*F.Sk;
   // asbob xatoligi: har bir λ da Δλ = 0,1 nm → δ(1/λ) = Δλ/λ², qiyalikka (xᵢ − x̄)/Σ(x − x̄)² ulush bilan o'tadi (kvadratik qo'shiladi)
@@ -541,7 +541,7 @@ function draw3(dt){const c=fhCurve(P3.Ut,P3.T);
   label('f_uv',tb&&z?'UF fotonlar (253,7 nm — ko‘rinmas, rang shartli)':'','#c9b2ff',V3(FT.zn[0].position.x+.01,FT.Y+.075,FT.Z),true);
   const sc=curScan(),r=sc&&sc.res;let h=`<span class="k">Frank–Gers tajribasi · kompyuter modeli</span><br>U = <b>${f(P3.U,2)} V</b> · U<sub>t</sub> = ${f(P3.Ut,1)} V · T = ${P3.T} °C · I = <b>${f(curI(),2)} nA</b> <small>(virtual o‘lchash, model)</small>`;
   if(P3.sw)h+=`<br>I(U) avtomatik yozilmoqda: ${P3.live.length} nuqta (≈ 100× tezlashtirilgan)`;
-  else if(tb)h+=Ua<FH.E1?`<br>Elektronning to‘r oldidagi energiyasi ≈ <b>${f(Math.max(Ua,0),1)} eV</b> &lt; E₁: to‘qnashuvlar elastik, tok U bilan ortadi`:`<br>Elektron energiyasi E₁ ≈ <b>4,9 eV</b> ga yetgach simob atomini qo‘zg‘atadi (noelastik to‘qnashuv) · zonalar: ${FT.zn.filter(q=>q.visible).length}`;
+  else if(tb)h+=Ua<FH.E1?`<br>Eng tez elektronlarning to‘r oldidagi energiyasi ≈ <b>${f(Math.max(Ua,0),1)} eV</b> &lt; E₁: to‘qnashuvlar elastik, tok U bilan ortadi`:`<br>Elektron energiyasi E₁ ≈ <b>4,9 eV</b> ga yetgach simob atomini qo‘zg‘atadi (noelastik to‘qnashuv) · zonalar: ${FT.zn.filter(q=>q.visible).length}`;
   if(r)h+=`<br>ΔU = <b>(${f(r.dU,r.q.d)} ± ${f(r.q.r,r.q.d)}) V</b> → E₁ = <b>${f(r.dU,r.q.d)} eV</b>, λ = hc/E₁ = <b>${f(r.lam,0)} nm</b> <small>(simob chizig‘i 253,7 nm)</small>`;hud(h);}
 
 // ---------------- grafiklar va jadvallar ----------------

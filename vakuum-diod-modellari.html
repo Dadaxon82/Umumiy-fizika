@@ -459,7 +459,7 @@ function plotLg(F){const cv=$('#pLg');if(!cv)return;const o=plotBase(cv);if(!o)r
 
 // ---------------- qayta ishlash ----------------
 // xatolikni 1–2 qiymatli raqamgacha yaxlitlash (birinchi raqam 1 yoki 2 bo'lsa — ikkita): o'nli xonalar soni
-function rdec(D){if(!(D>0))return 3;const e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e);return Math.max(0,(m<3?1:0)-e);}
+function rdec(D){if(!(D>0))return 3;const e=Math.floor(Math.log10(D)),m=D/Math.pow(10,e);return Math.max(0,(m<2.95?1:0)-e);}
 // lg I_a(lg U_a): I_q = 1,00 A, 5–40 V (eng kichik kvadratlar); Δk = t·S_k, t = t(P, n−1) — faqat nuqtalar tarqoqligi bo'yicha (lab matni)
 function fit(){if(fitV===DATV)return fitR;fitV=DATV;const s=DAT['1.00'];fitR=null;if(!s)return null;
   const p=ULIST.filter(u=>u<=40&&s[u]>0).map(u=>({U:u,I:s[u],x:Math.log10(u),y:Math.log10(s[u]*1e-3)})),n=p.length;fitR={n,p};if(n<3)return fitR;

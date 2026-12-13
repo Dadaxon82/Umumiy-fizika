@@ -175,7 +175,7 @@ function withDist(k,fn){const d0=ST.dist;ST.dist=k;try{return fn();}finally{ST.d
 function pairVals(I){return[r05(settle(I,1).psi),r05(-settle(I,-1).psi)];}
 function rowFor(I){let r=REC.find(r=>Math.abs(r.I-I)<1e-6);if(!r){if(REC.length>=8)return null;r={I,p1:null,p2:null};REC.push(r);REC.sort((a,b)=>a.I-b.I);}return r;}
 // natijani yaxlitlash: Δ — 1–2 qiymatli raqam (birinchi raqam 1 yoki 2 bo'lsa ikkita), x̄ — shu xonagacha
-function resFmt(x,D){if(!(D>0))return[f(x,2),'—'];const e=Math.floor(Math.log10(D)),lead=Math.floor(D/Math.pow(10,e)+1e-9),dg=lead<=2?e-1:e,q=Math.pow(10,dg),dec=Math.max(0,-dg);
+function resFmt(x,D){if(!(D>0))return[f(x,2),'—'];const e=Math.floor(Math.log10(D)),lead=D/Math.pow(10,e),dg=lead<2.95?e-1:e,q=Math.pow(10,dg),dec=Math.max(0,-dg);
   return[f(Math.round(x/q)*q,dec),f(Math.round(D/q)*q,dec)];}
 function stats(){
   const rows=REC.filter(r=>r.p1!=null&&r.p2!=null).map(r=>{const m=(r.p1+r.p2)/2,t=Math.tan(m*DEG);return{I:r.I,p1:r.p1,p2:r.p2,m,t,B:KC*r.I/t*1e6};});

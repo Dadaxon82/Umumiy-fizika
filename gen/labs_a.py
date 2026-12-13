@@ -76,10 +76,10 @@ B.append(dict(
 $$\rho_x=\rho_\text{suv}\frac{m_2-m_0}{m_1-m_0}$$
 <p>Suv zichligi temperaturaga bog‘liq: 15 °C da 999,1; 20 °C da 998,2; 25 °C da 997,0 kg/m³ — shuning uchun tajriba temperaturasi yoziladi. Usul aniqligi yuqori (0,05 % gacha), chunki asosiy xatolik manbai faqat tortish va piknometrni belgigacha to‘ldirish aniqligidir. Havo pufakchalari va piknometr tashqarisidagi namlik xatolikka olib keladi.</p>""",
  steps=["Piknometrni yuvib, quriting va bo‘sh holda (tiqini bilan) tortib, m₀ ni yozing.", "Piknometrni distillangan suv bilan belgigacha to‘ldiring, tashqarisini filtr qog‘oz bilan quriting va torting — m₁.", "Suv temperaturasini o‘lchang va jadvaldan ρ_suv ni oling.", "Suvni to‘kib, piknometrni tekshiriladigan suyuqlik bilan chayqang, so‘ng to‘ldirib torting — m₂.", "Har bir tortishni 3 marta takrorlang (piknometrni qaytadan to‘ldirib).", "ρ_x ni va uning xatoligini hisoblang, jadval qiymati bilan solishtiring."],
- table=(["Tajriba", "m₀, g", "m₁ (suv bilan), g", "m₂ (suyuqlik bilan), g", "ρ_x, kg/m³"], [["1", "18,215", "43,180", "37,962", "789,6"], ["2", "18,214", "43,178", "37,958", "789,5"], ["3", "18,216", "43,183", "37,965", "789,6"], ["O‘rtacha", "18,215", "43,180", "37,962", "789,5"]]),
- calc=r"""<p>Har bir tajriba uchun \(\rho_x=\rho_\text{suv}\frac{m_2-m_0}{m_1-m_0}\), \(\rho_\text{suv}(20\,^\circ\text{C})=998{,}2\) kg/m³. Masalan, 1-tajriba: \(\rho_x=998{,}2\cdot\frac{19{,}747}{24{,}965}=789{,}6\) kg/m³.</p>
-<p>O‘rtacha \(\bar\rho_x=789{,}5\) kg/m³; tasodifiy xatolik (\(n=3\), \(t=4{,}30\)): \(\Delta_\text{t}=0{,}14\) kg/m³. Tortish (\(\Delta m=0{,}002\) g; \(m_0\) surat va maxrajda qatnashadi) va temperatura (\(\pm0{,}5\) °C) xatoliklaridan \(\varepsilon_\text{B}\approx0{,}016\,\%\), \(\Delta_\text{B}=0{,}13\) kg/m³. To‘liq: \(\Delta\rho=\sqrt{0{,}14^2+0{,}13^2}=0{,}2\) kg/m³.</p>
-<p><b>Natija:</b> \(\rho_x=(789{,}5\pm0{,}2)\) kg/m³, \(P=0{,}95\). Jadvalda etil spirti uchun 20 °C da 789,3 kg/m³ — natija mos keladi.</p>""",
+ table=(["Tajriba", "m₀, g", "m₁ (suv bilan), g", "m₂ (suyuqlik bilan), g", "ρ_x, kg/m³"], [["1", "18,215", "43,180", "37,962", "789,56"], ["2", "18,214", "43,178", "37,958", "789,48"], ["3", "18,216", "43,183", "37,965", "789,58"], ["O‘rtacha", "18,215", "43,180", "37,962", "789,54"]]),
+ calc=r"""<p>Har bir tajriba uchun \(\rho_x=\rho_\text{suv}\frac{m_2-m_0}{m_1-m_0}\), \(\rho_\text{suv}(20\,^\circ\text{C})=998{,}2\) kg/m³. Masalan, 1-tajriba: \(\rho_x=998{,}2\cdot\frac{19{,}747}{24{,}965}=789{,}56\) kg/m³.</p>
+<p>O‘rtacha \(\bar\rho_x=789{,}54\) kg/m³; tasodifiy xatolik (\(n=3\), \(t=4{,}30\)): \(\Delta_\text{t}=0{,}14\) kg/m³. Tortish (\(\Delta m=0{,}002\) g; \(m_0\) surat va maxrajda qatnashadi) va temperatura (\(\pm0{,}5\) °C) xatoliklaridan \(\varepsilon_\text{B}\approx0{,}016\,\%\), \(\Delta_\text{B}=0{,}13\) kg/m³. To‘liq: \(\Delta\rho=\sqrt{0{,}14^2+0{,}13^2}=0{,}19\) kg/m³.</p>
+<p><b>Natija:</b> \(\rho_x=(789{,}54\pm0{,}19)\) kg/m³, \(P=0{,}95\). Jadvalda etil spirti uchun 20 °C da 789,3 kg/m³. Farq (0,24 kg/m³) xatolikdan biroz katta, ammo spirt temperaturasi ham \(\pm0{,}5\) °C aniqlikda ma’lum, uning zichligi esa 1 °C da \(\approx0{,}87\) kg/m³ ga o‘zgaradi (\(\beta\approx1{,}1\cdot10^{-3}\) K⁻¹, L10): taqqoslashda jadval qiymati \(\pm0{,}4\) kg/m³ ga noaniq, shuning uchun natija jadval qiymatiga mos keladi.</p>""",
  code="""import numpy as np
 m0 = np.array([18.215, 18.214, 18.216])   # bo'sh piknometr, g
 m1 = np.array([43.180, 43.178, 43.183])   # suv bilan, g
@@ -89,8 +89,8 @@ rho = rho_w*(m2 - m0)/(m1 - m0)
 n = len(rho); t95 = {3: 4.30, 4: 3.18, 5: 2.78}[n]
 dt = t95*rho.std(ddof=1)/np.sqrt(n)
 dB = rho.mean()*np.sqrt((0.002*(1/(m1 - m0).mean() - 1/(m2 - m0).mean()))**2 + (0.002/(m2 - m0).mean())**2 + (0.002/(m1 - m0).mean())**2 + (0.1/rho_w)**2)   # m0 surat va maxrajda: xususiy hosilalar
-print("Har bir tajriba:", np.round(rho, 1))
-print(f"rho = ({rho.mean():.1f} ± {np.hypot(dt, dB):.1f}) kg/m³")""",
+print("Har bir tajriba:", np.round(rho, 2))
+print(f"rho = ({rho.mean():.2f} ± {np.hypot(dt, dB):.2f}) kg/m³")""",
  questions=["Piknometr usulining g‘oyasi nimada? Nima uchun hajmni o‘lchash shart emas?", "Suv zichligi temperaturaga qanday bog‘liq va bu natijaga qanday ta’sir qiladi?", "Piknometrda havo pufakchasi qolsa, natija ortadimi yoki kamayadimi?", "Eritma konsentratsiyasini zichlik orqali qanday aniqlash mumkin?", "Piknometr va areometr usullarini aniqlik bo‘yicha taqqoslang."]
 ))
 
@@ -134,7 +134,7 @@ $$\mu=\tan\alpha_0$$
  table=(["m, kg", "N = mg, N", "F₁, N", "F₂, N", "F₃, N", "F̄, N"], [["0,150", "1,47", "0,44", "0,46", "0,45", "0,450"], ["0,250", "2,45", "0,74", "0,75", "0,73", "0,740"], ["0,350", "3,43", "1,03", "1,05", "1,04", "1,040"], ["0,450", "4,41", "1,31", "1,33", "1,32", "1,320"]]),
  calc=r"""<p><b>1-usul.</b> \(F(N)\) nuqtalariga eng kichik kvadratlar usulida to‘g‘ri chiziq o‘tkazamiz: qiyalik \(\mu=0{,}297\), ozod had 0,015 N (dinamometr nol xatoligi chegarasida). Qiyalik xatoligi (\(n=4\), \(t=4{,}30\)): \(\Delta\mu=0{,}012\). Demak \(\mu_1=0{,}297\pm0{,}012\).</p>
 <p><b>2-usul.</b> Sirpanish burchagi: 16,5°; 17,0°; 16,0°; 16,5°; 17,0° \(\Rightarrow\bar\alpha_0=16{,}6^\circ\pm0{,}7^\circ\). \(\mu_2=\tan16{,}6^\circ=0{,}298\), \(\Delta\mu=\dfrac{\Delta\alpha}{\cos^2\alpha}=0{,}014\).</p>
-<p><b>Xulosa:</b> ikki usul natijalari xatolik chegarasida mos keladi: \(\mu=0{,}30\pm0{,}01\) (yog‘och — yog‘och).</p>""",
+<p><b>Xulosa:</b> ikki usul natijalari xatolik chegarasida mos keladi: \(\mu\approx0{,}30\) (yog‘och — yog‘och).</p>""",
  code="""import numpy as np
 m = np.array([0.150, 0.250, 0.350, 0.450])          # kg
 F = np.array([[0.44, 0.46, 0.45], [0.74, 0.75, 0.73],
@@ -162,7 +162,7 @@ $$f=\frac{F l^3}{48\,E I},\qquad I=\frac{b h^3}{12}\quad\Longrightarrow\quad E=\
  calc=r"""<p>Po‘lat sterjen: \(l=500\pm1\) mm, \(b=20{,}0\pm0{,}1\) mm, \(h=5{,}00\pm0{,}01\) mm. \(f(F)\) nuqtalariga to‘g‘ri chiziq o‘tkazamiz: qiyalik \(k=f/F=0{,}0609\) mm/N (\(\varepsilon_k=1{,}2\,\%\)), ozod had \(\approx0\) — Guk qonuni bajariladi.</p>
 $$E=\frac{l^3}{4bh^3k}=\frac{0{,}125}{4\cdot0{,}020\cdot1{,}25\cdot10^{-7}\cdot6{,}09\cdot10^{-5}}=2{,}05\cdot10^{11}\ \text{Pa}$$
 <p>\(\varepsilon_E=\sqrt{(3\varepsilon_l)^2+\varepsilon_b^2+(3\varepsilon_h)^2+\varepsilon_k^2}=\sqrt{0{,}6^2+0{,}5^2+0{,}6^2+1{,}2^2}\,\%=1{,}6\,\%\). <b>Natija:</b> \(E=(205\pm3)\) GPa — po‘lat (jadvalda 195–210 GPa).</p>
-<p>2-mashg‘ulot (latun sterjen, namunaviy natija): \(E=(101\pm2)\) GPa (jadvalda 97–105 GPa).</p>""",
+<p>2-mashg‘ulot (latun sterjen, namunaviy natija): \(E=(100{,}7\pm1{,}3)\) GPa (jadvalda 97–105 GPa).</p>""",
  code="""import numpy as np
 l, b, h = 0.500, 0.0200, 0.00500          # m
 F = np.array([4.91, 9.81, 14.72, 19.62])   # N
@@ -186,7 +186,7 @@ $$T=2\pi\sqrt{\frac lg}\quad\Longrightarrow\quad g=\frac{4\pi^2l}{T^2}$$
  steps=["Sharcha diametrini shtangensirkul bilan o‘lchang; ip uzunligini l ≈ 0,4 m bo‘ladigan qilib tanlang.", "Mayatnikni 4–5° ga og‘dirib qo‘yib yuboring (bir tekislikda tebransin, aylanmasin).", "N = 20 ta to‘liq tebranish vaqtini 3 marta o‘lchang.", "Uzunlikni 0,6; 0,8; 1,0; 1,2 m ga o‘zgartirib, 2–3-bandlarni takrorlang.", "Har bir uzunlik uchun T va g ni hisoblang.", "T²(l) grafigini quring, qiyalikdan g ni toping va ikki usul natijasini solishtiring.", "Qo‘shimcha: amplitudani 20° ga oshirib, davr o‘zgarishini tekshiring."],
  table=(["l, m", "t (N = 20), s", "T, s", "T², s²", "g, m/s²"], [["0,400", "25,36", "1,268", "1,608", "9,82"], ["0,600", "31,10", "1,555", "2,418", "9,80"], ["0,800", "35,87", "1,794", "3,217", "9,82"], ["1,000", "40,15", "2,008", "4,030", "9,80"], ["1,200", "43,94", "2,197", "4,827", "9,81"]]),
  calc=r"""<p>Har bir uzunlik uchun \(g=4\pi^2l/T^2\); masalan, \(l=1{,}000\) m: \(T=40{,}15/20=2{,}0075\) s, \(g=39{,}478/4{,}030=9{,}80\) m/s². Besh qiymat o‘rtachasi \(\bar g=9{,}809\) m/s²; tasodifiy xatolik (\(n=5\), \(t=2{,}78\)) \(\Delta g_\text{t}=0{,}015\) m/s²; uzunlik xatoligi (\(\pm2\) mm) hissasi \(\approx0{,}025\) m/s². <b>Natija:</b> \(g=(9{,}81\pm0{,}03)\) m/s², \(P=0{,}95\).</p>
-<p><b>Grafik usul:</b> \(T^2=kl+b\) to‘g‘ri chizig‘ining qiyaligi \(k=4{,}025\) s²/m, \(g=4\pi^2/k=9{,}808\) m/s²; ozod had \(\approx0\) — osish nuqtasi to‘g‘ri aniqlangan. Ikkala natija jadval qiymati (\(g\approx9{,}80\) m/s²) bilan mos keladi.</p>""",
+<p><b>Grafik usul:</b> \(T^2=kl+b\) to‘g‘ri chizig‘ining qiyaligi \(k=4{,}025\) s²/m, \(g=4\pi^2/k=9{,}808\) m/s²; ozod had \(b=(0{,}000\pm0{,}019)\) s² — xatolik chegarasida nol: uzunlikda \(\Delta b/k\approx5\) mm dan katta doimiy xatolik yo‘q, demak sharcha radiusi hisobga olingan. Ikkala natija jadval qiymati (\(g\approx9{,}80\) m/s²) bilan mos keladi.</p>""",
  code="""import numpy as np
 l = np.array([0.400, 0.600, 0.800, 1.000, 1.200])   # m
 t = np.array([25.36, 31.10, 35.87, 40.15, 43.94])   # 20 ta tebranish vaqti, s
@@ -213,7 +213,7 @@ $$T=2\pi\sqrt{\frac{L^2/12+a^2}{g a}},\qquad g=\frac{4\pi^2}{T^2}\left(\frac{L^2
  steps=["Sterjen uzunligi L ni o‘lchang va massa markazini (o‘rtasini) belgilang.", "Sterjenni o‘rtasidan a ≈ 0,45 m masofadagi teshikdan osing va a ni aniq o‘lchang.", "Sterjenni 5° gacha og‘dirib, N = 20 ta tebranish vaqtini 3 marta o‘lchang.", "Tajribani a ning yana 4 xil qiymati uchun (0,10–0,35 m) takrorlang.", "Har bir a uchun g ni formuladan hisoblang.", "T(a) grafigini quring, minimal davrni toping va uni nazariy a = L/√12 bilan solishtiring.", "Natijani 8-laboratoriya ishi (matematik mayatnik) natijasi bilan taqqoslang."],
  table=(["a, m", "t (N = 20), s", "T, s", "l_kel = L²/(12a) + a, m", "g, m/s²"], [["0,450", "31,98", "1,599", "0,635", "9,81"], ["0,350", "30,76", "1,538", "0,588", "9,82"], ["0,290", "30,49", "1,525", "0,577", "9,81"], ["0,200", "31,51", "1,576", "0,617", "9,81"], ["0,100", "38,75", "1,938", "0,933", "9,82"]]),
  calc=r"""<p>Sterjen uzunligi \(L=1{,}000\) m. Masalan, \(a=0{,}450\) m: \(T=31{,}98/20=1{,}599\) s, \(l_\text{kel}=\frac{L^2}{12a}+a=0{,}6352\) m, \(g=\frac{4\pi^2l_\text{kel}}{T^2}=\frac{39{,}478\cdot0{,}6352}{2{,}557}=9{,}81\) m/s².</p>
-<p>Besh qiymat o‘rtachasi \(\bar g=9{,}811\) m/s², tasodifiy xatolik 0,005 m/s²; \(a\) va \(L\) ni o‘lchash xatoligi (\(\pm1\) mm) hissasi \(\approx0{,}02\) m/s². <b>Natija:</b> \(g=(9{,}81\pm0{,}02)\) m/s².</p>
+<p>Besh qiymat o‘rtachasi \(\bar g=9{,}811\) m/s², tasodifiy xatolik 0,005 m/s²; \(a\) va \(L\) ni o‘lchash xatoligi (\(\pm1\) mm) hissasi \(\approx0{,}019\) m/s². <b>Natija:</b> \(g=(9{,}811\pm0{,}020)\) m/s².</p>
 <p>\(T(a)\) grafigi \(a\approx0{,}29\) m da minimumga ega — nazariy \(a=L/\sqrt{12}=0{,}289\) m bilan mos keladi.</p>""",
  code="""import numpy as np
 L = 1.000                                         # sterjen uzunligi, m
@@ -267,7 +267,7 @@ $$p=p_\text{t}(t_h)-A\,p_\text{atm}(t-t_h)$$
  table=(["Usul", "O‘lchangan kattaliklar", "p, kPa", "φ, %", "ρ, g/m³"], [["Psixrometr", "t = 22,0 °C, t_h = 15,0 °C", "1,16", "44", "8,5"], ["Kondensatsion gigrometr", "t_sh = 9,3 °C (8,8 va 9,8 °C)", "1,17", "44", "8,6"], ["Elektron gigrometr", "—", "—", "45", "—"]]),
  calc=r"""<p>To‘yingan bug‘ bosimi jadvalidan: \(p_\text{t}(22\,^\circ\text{C})=2{,}645\) kPa, \(p_\text{t}(15\,^\circ\text{C})=1{,}705\) kPa. Psixrometrik formula (\(A=8\cdot10^{-4}\) K⁻¹, \(p_\text{atm}=96{,}5\) kPa):</p>
 $$p=1{,}705-8\cdot10^{-4}\cdot96{,}5\cdot7=1{,}165\ \text{kPa},\qquad \varphi=\frac{1{,}165}{2{,}645}=44\,\%$$
-<p>Gigrometr: \(t_\text{sh}=9{,}3\) °C, \(p=p_\text{t}(9{,}3\,^\circ\text{C})=1{,}172\) kPa, \(\varphi=44\,\%\). Absolyut namlik \(\rho=\frac{pM}{RT}=\frac{1172\cdot0{,}018}{8{,}314\cdot295{,}2}=8{,}6\) g/m³. Termometrlar xatoligi (\(\pm0{,}2\) °C) uchun \(\Delta\varphi\approx\pm2\,\%\). <b>Natija:</b> \(\varphi=(44\pm2)\,\%\) — uchala usul mos keladi.</p>""",
+<p>Gigrometr: \(t_\text{sh}=9{,}3\) °C, \(p=p_\text{t}(9{,}3\,^\circ\text{C})=1{,}172\) kPa, \(\varphi=44\,\%\). Absolyut namlik \(\rho=\frac{pM}{RT}=\frac{1172\cdot0{,}018}{8{,}314\cdot295{,}2}=8{,}6\) g/m³. Termometrlar xatoligi (\(\pm0{,}2\) °C) uchun \(\Delta\varphi\approx\pm1{,}8\,\%\). <b>Natija:</b> \(\varphi=(44{,}0\pm1{,}8)\,\%\) — uchala usul mos keladi.</p>""",
  code="""import numpy as np
 def p_t(t):                       # to'yingan bug' bosimi, kPa (Magnus formulasi, 0–50 °C)
     return 0.6112*np.exp(17.62*t/(243.12 + t))
@@ -292,7 +292,7 @@ $$(c m_1+C_k)(\theta-t_1)=c m_2(t_2-\theta)\quad\Rightarrow\quad\theta=\frac{(c 
  table=(["Tajriba", "m₁, g", "t₁, °C", "m₂, g", "t₂, °C", "θ (o‘lch.), °C", "θ (C_k = 0), °C", "C_k, J/K"], [["1", "150,0", "18,5", "100,0", "70,0", "38,3", "39,1", "42"], ["2", "120,0", "18,6", "130,0", "69,5", "44,0", "45,1", "44"]]),
  calc=r"""<p>1-tajriba: kalorimetr hisobga olinmasa \(\theta=\frac{m_1t_1+m_2t_2}{m_1+m_2}=39{,}1\) °C, o‘lchangan \(\theta=38{,}3\) °C. Farq kalorimetr isishiga ketgan issiqlik bilan izohlanadi:</p>
 $$C_k=\frac{cm_2(t_2-\theta)}{\theta-t_1}-cm_1=\frac{418{,}6\cdot31{,}7}{19{,}8}-627{,}9=42\ \text{J/K}$$
-<p>2-tajribada \(C_k=44\) J/K. Termometrlar xatoligi (\(\pm0{,}1\) °C) 1-tajribada \(\Delta C_k\approx7\) J/K, 2-tajribada \(\approx5\) J/K beradi. O‘rtacha: \(C_k=(43\pm5)\) J/K. Bu qiymat L13–L14 da ishlatiladi.</p>""",
+<p>2-tajribada \(C_k=44\) J/K. Termometrlar xatoligi (\(\pm0{,}1\) °C) 1-tajribada \(\Delta C_k\approx7\) J/K, 2-tajribada \(\approx5\) J/K beradi, ya’ni asbob xatoligi \(\Delta_\text{a}=\sqrt{7^2+5^2}/2\approx4{,}3\) J/K. Ikki tajriba tarqoqligidan (\(C_k=42{,}3\) va \(44{,}0\) J/K; \(n=2\), \(t=12{,}71\)) \(\Delta_\text{t}=10{,}9\) J/K, to‘liq xatolik \(\Delta=\sqrt{10{,}9^2+4{,}3^2}\approx12\) J/K. O‘rtacha: \(C_k=(43\pm12)\) J/K — tasodifiy xatolik katta, shuning uchun tajribani kamida 3 marta o‘tkazish tavsiya etiladi. Bu qiymat L13–L14 da ishlatiladi.</p>""",
  code="""import numpy as np
 c = 4186.0                                   # J/(kg·K)
 m1, t1, m2, t2, th = 0.150, 18.5, 0.100, 70.0, 38.3
@@ -316,10 +316,10 @@ $$c m(t_2-\theta)=(c_\text{s}m_1+C_k)(\theta-t_1)\quad\Rightarrow\quad c=\frac{(
  table=(["Namuna", "m, g", "t₂, °C", "m₁, g", "t₁, °C", "θ, °C", "c, J/(kg·K)", "C_μ = cM, J/(mol·K)"], [["Alyuminiy", "80,0", "99,5", "150,0", "19,0", "26,7", "887", "23,9"], ["Mis", "120,0", "99,5", "150,0", "19,2", "24,3", "379", "24,1"]]),
  calc=r"""<p>Kalorimetr: \(C_k=43\) J/K (L12), \(c_\text{s}m_1+C_k=4186\cdot0{,}150+43=670{,}9\) J/K.</p>
 $$c_\text{Al}=\frac{670{,}9\cdot(26{,}7-19{,}0)}{0{,}080\cdot(99{,}5-26{,}7)}=887\ \text{J/(kg·K)}$$
-<p>Xatolik asosan \(\theta-t_1\) ayirmasidan (\(\pm0{,}14\) °C, 1,8 %) va \(C_k\) dan (0,7 %): \(\varepsilon_c\approx2\,\%\). <b>Natija:</b> \(c_\text{Al}=(890\pm20)\) J/(kg·K) (jadvalda 900), \(c_\text{Cu}=(379\pm11)\) J/(kg·K) (jadvalda 385). Molyar issiqlik sig‘imlari 23,9 va 24,1 J/(mol·K) — Dyulong–Pti qiymatiga (\(3R=24{,}9\)) yaqin.</p>
+<p>Xatolik asosan \(\theta-t_1\) ayirmasidan (\(\pm0{,}14\) °C; alyuminiyda 1,8 %, misda 2,7 %) va \(C_k\) dan (\(\pm12\) J/K, 1,8 %): \(\varepsilon_c\approx2{,}6\,\%\) va \(3{,}3\,\%\). <b>Natija:</b> \(c_\text{Al}=(887\pm23)\) J/(kg·K) (jadvalda 900), \(c_\text{Cu}=(379\pm13)\) J/(kg·K) (jadvalda 385). Namunaviy jadvalda har bir metall uchun bitta tajriba keltirilgan, shuning uchun bu yerda faqat asbob xatoligi baholangan; tajriba ikki marta o‘tkazilsa, tasodifiy xatolik ham qo‘shiladi: \(\Delta=\sqrt{\Delta_\text{t}^2+\Delta_\text{a}^2}\) (\(n=2\), \(t=12{,}71\)). Molyar issiqlik sig‘imlari 23,9 va 24,1 J/(mol·K) — Dyulong–Pti qiymatiga (\(3R=24{,}9\)) yaqin.</p>
 <div class="callout info"><b>Sistematik xatolik</b>Natijalar jadvaldan biroz kichik: namuna kalorimetrga o‘tkazilayotganda soviydi va aralashma atrofga issiqlik beradi — ikkalasi ham c ni kamaytiradi.</div>""",
  code="""import numpy as np
-cs, Ck, dCk = 4186.0, 43.0, 5.0
+cs, Ck, dCk = 4186.0, 43.0, 12.0
 namunalar = {  # nom: (m, t2, m1, t1, theta, M)
     "Alyuminiy": (0.080, 99.5, 0.150, 19.0, 26.7, 0.02698),
     "Mis":       (0.120, 99.5, 0.150, 19.2, 24.3, 0.06355)}
@@ -341,8 +341,8 @@ $$\frac{p_1}{p_0}=\left(\frac{p_1}{p_2}\right)^{\gamma}\quad\Longrightarrow\quad
 <p>(taqribiy formula \(h\ll p_0/\rho g\) da o‘rinli). Havo asosan ikki atomli gaz bo‘lgani uchun nazariy \(\gamma=(i+2)/i=1{,}40\). Klapan uzoq ochiq tursa, gaz qisman isishga ulguradi, \(h_2\) kamayib, \(\gamma\) kichik chiqadi; juda qisqa ochilsa, bosim atmosferagacha tushmaydi — shuning uchun 2-mashg‘ulotda ochiq turish vaqtining ta’siri tekshiriladi.</p>""",
  steps=["1-mashg‘ulot. Jo‘mrak orqali ballonga havo damlab, manometrda 20–25 sm farq hosil qiling va jo‘mrakni yoping.", "2–3 daqiqa kuting (temperatura tenglashadi), barqaror farq h₁ ni yozing.", "Klapanni tez ochib, bosim tenglashgan zahoti (≈ 0,5 s) yoping.", "Havo isishini kutib (2–3 daqiqa), barqaror farq h₂ ni yozing.", "Tajribani 6–10 marta takrorlang va γ ni har biri uchun hisoblang.", "2-mashg‘ulot. Klapan ochiq turish vaqti τ = 0,5; 1; 2; 3 s bo‘lgan seriyalarni bajaring.", "γ(τ) grafigini quring, τ → 0 ga ekstrapolyatsiya qiling va natijani nazariy 1,40 bilan solishtiring."],
  table=(["№", "h₁, sm", "h₂, sm", "h₁ − h₂, sm", "γ = h₁/(h₁ − h₂)"], [["1", "22,0", "5,9", "16,1", "1,366"], ["2", "23,5", "6,4", "17,1", "1,374"], ["3", "21,0", "5,6", "15,4", "1,364"], ["4", "24,0", "6,6", "17,4", "1,379"], ["5", "22,5", "6,0", "16,5", "1,364"], ["6", "20,5", "5,6", "14,9", "1,376"], ["O‘rtacha", "", "", "", "1,371"]]),
- calc=r"""<p>1-mashg‘ulot (klapan ≈ 0,5 s ochiq): olti tajriba o‘rtachasi \(\bar\gamma=1{,}371\); tasodifiy xatolik (\(n=6\), \(t=2{,}57\)) 0,007; manometr shkalasi (\(\pm1\) mm) hissasi \(\approx0{,}006\). Natija: \(\gamma=1{,}37\pm0{,}01\).</p>
-<p>2-mashg‘ulot: klapanning ochiq turish vaqti \(\tau=0{,}5;\ 1;\ 2;\ 3\) s da \(\gamma=1{,}37;\ 1{,}34;\ 1{,}30;\ 1{,}26\). Chiziqli ekstrapolyatsiya \(\tau\to0\): \(\gamma_0=1{,}39\pm0{,}02\) — ikki atomli gaz uchun nazariy 1,40 ga mos. Kichikroq natijalar kengayish to‘liq adiabatik bo‘lmasligi (devorlardan issiqlik oqimi) bilan izohlanadi.</p>""",
+ calc=r"""<p>1-mashg‘ulot (klapan ≈ 0,5 s ochiq): olti tajriba o‘rtachasi \(\bar\gamma=1{,}371\); tasodifiy xatolik (\(n=6\), \(t=2{,}57\)) 0,007; manometr shkalasi (\(\pm1\) mm) hissasi \(\approx0{,}006\). Natija: \(\gamma=1{,}371\pm0{,}009\).</p>
+<p>2-mashg‘ulot: klapanning ochiq turish vaqti \(\tau=0{,}5;\ 1;\ 2;\ 3\) s da \(\gamma=1{,}37;\ 1{,}34;\ 1{,}30;\ 1{,}26\). Chiziqli ekstrapolyatsiya \(\tau\to0\): \(\gamma_0=1{,}387\pm0{,}019\) (\(n-2=2\), \(t=4{,}30\)) — ikki atomli gaz uchun nazariy 1,40 ga mos. Kichikroq natijalar kengayish to‘liq adiabatik bo‘lmasligi (devorlardan issiqlik oqimi) bilan izohlanadi.</p>""",
  code="""import numpy as np
 h1 = np.array([22.0, 23.5, 21.0, 24.0, 22.5, 20.5])   # sm
 h2 = np.array([5.9, 6.4, 5.6, 6.6, 6.0, 5.6])
@@ -360,22 +360,40 @@ B.append(dict(
  title="Tomchilar usulida sirt taranglik koeffitsiyentini aniqlash",
  goal="Tomchilar (tomchi uzilishi) usulida suyuqliklarning sirt taranglik koeffitsiyentini aniqlash; suv bilan taqqoslash orqali nisbiy usulni qo‘llash va sirt-faol modda ta’sirini kuzatish.",
  equip=["Byuretka yoki jo‘mrakli tomizgich (bo‘yni diametri ma’lum)", "Elektron tarozi (0,001 g) va byuks", "Distillangan suv, tekshiriladigan suyuqliklar (spirt, sovunli suv)", "Shtangensirkul yoki o‘lchov mikroskopi (bo‘yin diametri uchun)", "Termometr"],
- theory=r"""<p>Tomizgich uchida osilib turgan tomchini sirt taranglik kuchi ushlab turadi; tomchi og‘irligi bo‘yin aylanasi bo‘ylab ta’sir etuvchi sirt taranglik kuchiga tenglashganda u uziladi:</p>
-$$m g\approx\pi d\sigma\quad\Longrightarrow\quad\sigma=\frac{m g}{\pi d}=\frac{M g}{\pi d N}$$
-<p>bu yerda \(M\) — \(N\) ta tomchi massasi, \(d\) — tomchi uzilish bo‘yni diametri. Haqiqatda tomchining bir qismi uzilmay qoladi, shuning uchun aniq o‘lchashda tuzatish koeffitsiyenti kiritiladi yoki <b>nisbiy usul</b> qo‘llanadi: bir xil tomizgichdan suv (\(\sigma_0\) ma’lum) va tekshiriladigan suyuqlik tomiziladi:</p>
-$$\sigma_x=\sigma_0\frac{m_x}{m_0}$$
-<p>(\(m_x\), \(m_0\) — bitta tomchining o‘rtacha massalari). Sirt taranglik temperatura ortishi bilan kamayadi (suv: 20 °C da 72,8; 40 °C da 69,6 mN/m), sirt-faol moddalar qo‘shilganda keskin kamayadi.</p>""",
- steps=["Toza byuksni torting.", "Byuretkadan byuksga suvni sekin tomizib (bir tomchi 2–3 s da), N = 50 tomchini sanang; byuksni torting va bitta tomchi massasi m₀ ni toping. 3 marta takrorlang.", "Tomizgich bo‘yni diametri d ni o‘lchang.", "Xuddi shu tomizgich bilan tekshiriladigan suyuqlik (spirt) uchun 2-bandni takrorlang — m_x.", "σ ni absolyut formula va nisbiy usul bilan hisoblang.", "Suvga bir tomchi suyuq sovun qo‘shib, tajribani takrorlang va natijani izohlang."],
- table=(["Suyuqlik", "50 tomchi massasi M, g (3 tajriba)", "Bitta tomchi m, mg", "σ (nisbiy usul), mN/m"], [["Distillangan suv (20 °C)", "1,470; 1,472; 1,467", "29,39", "72,8 (jadval)"], ["Etil spirti", "0,451; 0,449; 0,452", "9,01", "22,3"], ["Sovunli suv", "0,621; 0,618; 0,622", "12,41", "30,7"]]),
- calc=r"""<p><b>Absolyut baho</b> (suv, \(d=2{,}10\) mm): \(\sigma=\frac{mg}{\pi d}=\frac{29{,}39\cdot10^{-6}\cdot9{,}81}{\pi\cdot2{,}10\cdot10^{-3}}=43{,}7\) mN/m — jadval qiymatidan (72,8) ancha kichik: uzilishda tomchining \(\approx40\,\%\) qismi tomizgichda qoladi (Xarkins–Braun tuzatmasi \(f\approx0{,}6\)).</p>
-<p><b>Nisbiy usul:</b> \(\sigma_x=\sigma_0\frac{m_x}{m_0}=72{,}8\cdot\frac{9{,}01}{29{,}39}=22{,}3\) mN/m. Xatolik: tortish (0,2–0,4 %), tomchilar hajmidagi tarqoqlik (\(\approx1\,\%\)) va tuzatma koeffitsiyentining suyuqlikka bog‘liqligi (\(\approx2\,\%\)): \(\varepsilon\approx2{,}5\,\%\). <b>Natija:</b> \(\sigma_\text{spirt}=(22{,}3\pm0{,}6)\) mN/m (jadvalda 22,3 mN/m). Sovun qo‘shilganda σ 72,8 dan 30,7 mN/m gacha kamaydi — sirt-faol modda ta’siri.</p>""",
+ theory=r"""<p>Tomizgich uchida osilib turgan tomchini sirt taranglik kuchi ushlab turadi. Soddalashtirilgan shartga ko‘ra (Teyt qonuni) tomchi og‘irligi bo‘yin aylanasi bo‘ylab ta’sir etuvchi sirt taranglik kuchiga tenglashganda u uziladi:</p>
+$$m g\approx\pi d\sigma\quad\Longrightarrow\quad\sigma\approx\frac{m g}{\pi d}=\frac{M g}{\pi d N}$$
+<p>bu yerda \(M\) — \(N\) ta tomchi massasi, \(d\) — tomchi uzilish bo‘yni diametri. Haqiqatda tomchi bu chegaraga yetmasdan uziladi va suyuqlikning bir qismi uchda qoladi, shuning uchun tushgan tomchi og‘irligi \(\pi d\sigma\) ning faqat \(f\) qismiga teng:</p>
+$$m g=f\,\pi d\sigma,\qquad f=f(x),\quad x=\frac{r}{V^{1/3}},\quad V=\frac{m}{\rho},\quad r=\frac{d}{2}$$
+<p>\(f\) — Xarkins–Braun koeffitsiyenti; u tajribada aniqlangan va jadval yoki approksimatsiya ko‘rinishida beriladi, masalan \(0{,}3\le x\le1{,}2\) uchun Lando–Oakley formulasi \(f=1/[2\pi(0{,}14782+0{,}27896x-0{,}16626x^2)]\) (jadvaldan farqi \(\approx1\,\%\)). Bu ishdagi tomizgich uchun (\(d=2{,}10\) mm) suv tomchisida \(x\approx0{,}32\), \(f\approx0{,}72\); spirt va sovunli suv tomchilari kichikroq: \(x\approx0{,}44\)–\(0{,}45\), \(f\approx0{,}66\)–\(0{,}67\). <b>Nisbiy usulda</b> bir xil tomizgichdan suv (\(\sigma_0\) ma’lum) va tekshiriladigan suyuqlik tomiziladi; \(d\) qisqaradi, \(f\) lar esa har xil bo‘lgani uchun ularning nisbati qoladi:</p>
+$$\sigma_x=\sigma_0\,\frac{m_x}{m_0}\cdot\frac{f_0}{f_x}$$
+<p>(\(m_x\), \(m_0\) — bitta tomchining o‘rtacha massalari, \(f_x\), \(f_0\) — ularga mos koeffitsiyentlar). Tuzatmasiz \(\sigma_0m_x/m_0\) bu ishda σ ni \(\approx8\,\%\) kam beradi. Sirt taranglik temperatura ortishi bilan kamayadi (suv: 20 °C da 72,74; 40 °C da 69,60 mN/m), sirt-faol moddalar qo‘shilganda keskin kamayadi.</p>""",
+ steps=["Toza byuksni torting.", "Byuretkadan byuksga suvni sekin tomizib (bir tomchi 2–3 s da), N = 50 tomchini sanang; byuksni torting va bitta tomchi massasi m₀ ni toping. 3 marta takrorlang.", "Tomizgich bo‘yni diametri d ni o‘lchang.", "Xuddi shu tomizgich bilan tekshiriladigan suyuqlik (spirt) uchun 2-bandni takrorlang — m_x.", "σ ni absolyut formula va nisbiy usul bilan hisoblang; ikkala holda ham Xarkins–Braun tuzatmasini kiriting: \\(f(x)\\), \\(x = r/V^{1/3}\\), \\(V = m/\\rho\\).", "Suvga bir tomchi suyuq sovun qo‘shib, tajribani takrorlang va natijani izohlang."],
+ table=(["Suyuqlik", "50 tomchi massasi M, g (3 tajriba)", "Bitta tomchi m, mg", "σ (nisbiy usul, Xarkins–Braun tuzatmasi bilan), mN/m"], [["Distillangan suv (20 °C)", "1,766; 1,773; 1,768", "35,38", "72,74 (jadval)"], ["Etil spirti", "0,497; 0,499; 0,498", "9,96", "22,3"], ["Sovunli suv", "0,691; 0,688; 0,691", "13,80", "30,7"]]),
+ calc=r"""<p><b>Absolyut baho</b> (suv, \(d=2{,}10\) mm): \(\sigma=\frac{mg}{\pi d}=\frac{35{,}38\cdot10^{-6}\cdot9{,}81}{\pi\cdot2{,}10\cdot10^{-3}}=52{,}6\) mN/m — jadval qiymatidan (72,74 mN/m) \(\approx28\,\%\) kichik: tushgan tomchi og‘irligi \(\pi d\sigma\) ning \(\approx72\,\%\) i. <b>Xarkins–Braun tuzatmasi:</b> \(V_0=m_0/\rho_0=35{,}44\) mm³, \(x_0=r/V_0^{1/3}=1{,}05/3{,}285=0{,}320\), \(f_0=0{,}7234\); \(\sigma=\frac{mg}{\pi d f_0}=(72{,}7\pm0{,}9)\) mN/m (xatolikka \(m\), \(d\) va \(f\) ning \(\approx1\,\%\) aniqligi kiradi) — jadval qiymatiga mos.</p>
+<p><b>Nisbiy usul</b> (etil spirti): oddiy nisbat \(\sigma_0\frac{m_x}{m_0}=72{,}74\cdot\frac{9{,}96}{35{,}38}=20{,}48\) mN/m — jadvaldagi 22,3 dan \(\approx8\,\%\) kam, chunki spirt tomchisi kichikroq (\(V_x=12{,}62\) mm³, \(x_x=0{,}451\)) va \(f_x=0{,}6637<f_0\). Tuzatma bilan: \(\sigma_x=20{,}48\cdot\frac{0{,}7234}{0{,}6637}=20{,}48\cdot1{,}090=22{,}32\) mN/m. Xatolik: tortish va tomchilar tarqoqligi (\(P=0{,}95\), \(t=4{,}30\)) spirt uchun 0,6 %, suv uchun 0,5 %; Lando–Oakley approksimatsiyasi Xarkins–Braun jadvalidan \(\approx1\,\%\) farq qiladi, \(f_0/f_x\) nisbati uchun \(\varepsilon_f=\sqrt2\cdot1\,\%\approx1{,}4\,\%\); \(\varepsilon=\sqrt{0{,}6^2+0{,}5^2+1{,}4^2}\,\%\approx1{,}6\,\%\). <b>Natija:</b> \(\sigma_\text{spirt}=(22{,}3\pm0{,}4)\) mN/m (jadvalda 22,3 mN/m). Sovunli suv uchun xuddi shunday: \(x=0{,}437\), \(f_0/f_x=1{,}082\), \(\sigma=(30{,}7\pm0{,}5)\) mN/m — sovun qo‘shilganda σ 72,74 dan 30,7 mN/m gacha kamaydi: sirt-faol modda ta’siri.</p>""",
  code="""import numpy as np
-sigma0, N, d, g = 72.8e-3, 50, 2.10e-3, 9.81       # N/m, tomchilar soni, m, m/s²
-M = {"suv": [1.470, 1.472, 1.467], "spirt": [0.451, 0.449, 0.452], "sovunli suv": [0.621, 0.618, 0.622]}  # g
-m = {k: np.mean(v)/N*1e-3 for k, v in M.items()}    # bitta tomchi, kg
-print(f"Absolyut baho (suv): sigma = {m['suv']*g/(np.pi*d)*1e3:.1f} mN/m")
+sigma0, N, d, g = 72.74e-3, 50, 2.10e-3, 9.81      # N/m, tomchilar soni, m, m/s²
+r = d/2
+rho = {"suv": 998.2, "spirt": 789.3, "sovunli suv": 998.2}                                               # kg/m³
+M = {"suv": [1.766, 1.773, 1.768], "spirt": [0.497, 0.499, 0.498], "sovunli suv": [0.691, 0.688, 0.691]}  # g
+f = lambda x: 1/(2*np.pi*(0.14782 + 0.27896*x - 0.16626*x**2))   # Xarkins–Braun (Lando–Oakley), 0,3 ≤ x ≤ 1,2
+def rr(v, D):   # yaxlitlash: Δ ning birinchi raqami 1 yoki 2 bo‘lsa — ikkita qiymatli raqam, aks holda bitta
+    e = int(np.floor(np.log10(D))); k = max(0, (2 if D/10**e < 2.95 else 1) - 1 - e)
+    return f"({v:.{k}f} ± {D:.{k}f})"
+m, eps, x = {}, {}, {}
+for k, v in M.items():
+    v = np.array(v); Mm = v.mean()
+    eps[k] = np.hypot(4.30*v.std(ddof=1)/np.sqrt(len(v)), np.sqrt(2)*0.001)/Mm   # P = 0,95, n = 3
+    m[k] = Mm/N*1e-3                                 # bitta tomchi, kg
+    x[k] = r/(m[k]/rho[k])**(1/3)                    # x = r/V^(1/3), V = m/ρ
+s = m["suv"]*g/(np.pi*d); f0 = f(x["suv"])
+e0 = np.sqrt(eps["suv"]**2 + (0.01/2.10)**2 + 0.01**2)    # m, d va f xatoliklari
+print(f"Suv: m0 = {m['suv']*1e6:.2f} mg; absolyut baho {s*1e3:.1f} mN/m ({(1 - s/sigma0)*100:.0f} % kam); "
+      f"x0 = {x['suv']:.3f}, f0 = {f0:.4f} -> {rr(s/f0*1e3, e0*s/f0*1e3)} mN/m")
 for k in ["spirt", "sovunli suv"]:
-    s = sigma0*m[k]/m["suv"]
-    print(f"{k}: sigma = ({s*1e3:.1f} ± {0.025*s*1e3:.1f}) mN/m")""",
+    s1 = sigma0*m[k]/m["suv"]; fr = f0/f(x[k]); sx = s1*fr
+    e = np.sqrt(eps[k]**2 + eps["suv"]**2 + 2*0.01**2)                   # f0/fx: √2·1 %
+    print(f"{k}: m = {m[k]*1e6:.2f} mg, x = {x[k]:.3f}, f = {f(x[k]):.4f}, f0/fx = {fr:.3f}; "
+          f"oddiy {s1*1e3:.2f}, tuzatilgan {sx*1e3:.2f} mN/m; eps = {e*100:.1f} % -> {rr(sx*1e3, e*sx*1e3)} mN/m")""",
  questions=["Sirt taranglikning molekulyar sababi nima?", "Nima uchun absolyut formula sirt taranglikni kam ko‘rsatadi?", "Nisbiy usulning afzalligi nimada?", "Tomchilarni juda tez tomizsak, natija qanday o‘zgaradi?", "Sirt-faol moddalarning yuvish ta’siri qanday tushuntiriladi?"]
 ))

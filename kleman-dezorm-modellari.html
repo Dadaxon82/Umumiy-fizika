@@ -496,9 +496,9 @@ function plotS2(){if(!S2.done)return;const D=[];S2.ser.forEach(s=>s.g.forEach(g=
     S,D,E:[[0,S2.b-S2.Db,S2.b+S2.Db,'#ff5d5d']],L:[[.12,1.225,`τ → 0: γ₀ = ${S2.res.m} ± ${S2.res.D}`,'#ffb0b0']]});}
 
 // ---------------- natijalarni qayta ishlash ----------------
-// absolyut xatolik bitta qiymatli raqamgacha yaxlitlanadi (lab matnidagidek: 0,0096 → 0,01; 0,019 → 0,02); o‘rtacha qiymat shu xonagacha
-function rres(m,D){if(!(D>0))return{m:f(m,3),D:'0',dec:3};let dec=-Math.floor(Math.log10(D));const r=()=>Math.round(D*Math.pow(10,dec))/Math.pow(10,dec);
-  if(r()>=Math.pow(10,1-dec)*(1-1e-9))dec--;dec=Math.max(0,dec);return{m:f(m,dec),D:f(r(),dec),dec};}
+// absolyut xatolik 1–2 qiymatli raqamgacha yaxlitlanadi (birinchi raqami 1 yoki 2 bo'lsa — ikkita: 0,0096 → 0,010; 0,019 → 0,019; 0,034 → 0,03); o‘rtacha qiymat shu xonagacha
+function rres(m,D){if(!(D>0))return{m:f(m,3),D:'0',dec:3};const e=Math.floor(Math.log10(D)+1e-9),dec=Math.max(0,-e+(D/Math.pow(10,e)<2.95?1:0));
+  return{m:f(m,dec),D:f(Math.round(D*Math.pow(10,dec))/Math.pow(10,dec),dec),dec};}
 // 1-mashg‘ulot: τ ≈ 0,5 s, 6 tajriba (bular 1–2-sahnadagi 1–6-tajribalar bilan bir xil tasodifiy sonlardan)
 function runS1(){const rows=[1,2,3,4,5,6].map(k=>plan(E.seed,0,k,.5)),g=rows.map(r=>r.g),n=6,m=avg(g),S=Math.sqrt(g.reduce((s,v)=>s+(v-m)*(v-m),0)/(n*(n-1))),t=TST[6],Dt=t*S;
   const h1=avg(rows.map(r=>r.h1r)),h2=avg(rows.map(r=>r.h2r)),dh=Math.SQRT2*.05,Da=Math.hypot(h1,h2)*dh/((h1-h2)*(h1-h2)),D=Math.hypot(Dt,Da);   // Δh = √2·0,5 mm, sm
@@ -541,7 +541,7 @@ function renderPanel(){
   }else if(SCENE==='tajriba'){
     el.innerHTML=`<div class="kicker">2-sahna · tajriba</div><h2>Adiabatik kengayish va izoxorik isish</h2>
     <p><b>1 → 2.</b> Klapan ochilganda havo ≈ 0,15 s da p₀ gacha kengayadi; issiqlik almashishga ulgurmaydi — jarayon adiabatik, havo soviydi. <b>2 → 3.</b> Klapan yopilgach havo izoxorik isiydi va bosim p₂ = p₀ + ρgh₂ gacha ko‘tariladi.</p>
-    <p>1 va 3 holatlar bir izotermada yotadi, shuning uchun (p₁/p₀)<sup>γ−1</sup> = (p₁/p₂)<sup>γ</sup>, ya’ni γ = ln(p₁/p₀)/ln(p₁/p₂) ≈ h₁/(h₁ − h₂). Klapan uzoq ochiq tursa, havo devordan isiydi: h₂ va γ kamayadi.</p>
+    <p>1 va 3 holatlar bir izotermada yotadi, shuning uchun p₁/p₀ = (p₁/p₂)<sup>γ</sup>, ya’ni γ = ln(p₁/p₀)/ln(p₁/p₂) ≈ h₁/(h₁ − h₂). Klapan uzoq ochiq tursa, havo devordan isiydi: h₂ va γ kamayadi.</p>
     <div class="card"><h4>Klapan</h4>${slider('stau','Klapan ochiq turish vaqti τ',.05,5,.05,'E','tau','s')}${seg('tau',TAUS.map(v=>[v,f(v,1).replace(/,0$/,'')+' s']),E.tau)}
     <label class="chk"><input type="checkbox" id="chold"${P.holdOpt?' checked':''}> Klapan yopilganda pauza</label>${ctrl()}
     <div class="row" style="margin-top:8px"><button type="button" class="btn" id="bvalve">Klapanni ochish</button>${newBtn}</div>${slowSeg()}${truChk()}</div>
