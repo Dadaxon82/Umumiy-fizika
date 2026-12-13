@@ -67,8 +67,8 @@ $$\rho=\frac{R S}{l}=\frac{\pi d^2R}{4\,l}$$
  table=(["U, V", "I (a sxema), mA", "I (b sxema), mA", "R = U/I (a), Ω"], [["0,50", "57", "54", "8,77"], ["1,00", "114", "108", "8,77"], ["1,50", "172", "161", "8,72"], ["2,00", "229", "215", "8,73"], ["2,50", "285", "269", "8,77"], ["3,00", "343", "323", "8,75"]]),
  calc=r"""<p>a) sxema: \(I(U)\) qiyaligi 0,1143 A/V \(\Rightarrow R=8{,}75\) Ω (voltmetr ichki qarshiligi 10 MΩ — tuzatma \(<10^{-5}\)). b) sxemada \(R_\text{o‘lch}=9{,}30\) Ω: farq 0,55 Ω — ampermetr ichki qarshiligi \(R_A\). Demak kichik qarshiliklar a) sxema bo‘yicha o‘lchanishi kerak.</p>
 <p>Solishtirma qarshilik (\(l=1{,}000\) m, \(d=0{,}400\pm0{,}005\) mm):</p>
-$$\rho=\frac{\pi d^2R}{4l}=\frac{\pi\cdot(4{,}00\cdot10^{-4})^2\cdot8{,}75}{4\cdot1{,}000}=1{,}10\cdot10^{-6}\ \Omega\cdot\text{m}$$
-<p>\(\varepsilon_\rho=\sqrt{(2\varepsilon_d)^2+\varepsilon_R^2+\varepsilon_l^2}=\sqrt{2{,}5^2+0{,}5^2+0{,}1^2}\,\%=2{,}6\,\%\). <b>Natija:</b> \(\rho=(1{,}10\pm0{,}03)\cdot10^{-6}\) Ω·m — nixrom.</p>""",
+$$\rho=\frac{\pi d^2R}{4l}=\frac{\pi\cdot(4{,}00\cdot10^{-4})^2\cdot8{,}75}{4\cdot1{,}000}=1{,}100\cdot10^{-6}\ \Omega\cdot\text{m}$$
+<p>\(\varepsilon_\rho=\sqrt{(2\varepsilon_d)^2+\varepsilon_R^2+\varepsilon_l^2}=\sqrt{2{,}5^2+0{,}5^2+0{,}1^2}\,\%=2{,}55\,\%\). <b>Natija:</b> \(\rho=(1{,}100\pm0{,}028)\cdot10^{-6}\) Ω·m — nixrom.</p>""",
  code="""import numpy as np
 U  = np.array([0.50, 1.00, 1.50, 2.00, 2.50, 3.00])   # V
 Ia = np.array([57, 114, 172, 229, 285, 343])*1e-3      # A, a) sxema
@@ -78,7 +78,7 @@ print(f"R(a) = {Ra:.2f} Ω, R(b) = {Rb:.2f} Ω, R_A ≈ {Rb - Ra:.2f} Ω")
 l, d, dd = 1.000, 0.400e-3, 0.005e-3
 rho = np.pi*d**2*Ra/(4*l)
 eps = np.sqrt((2*dd/d)**2 + 0.005**2 + 0.001**2)
-print(f"rho = ({rho*1e6:.2f} ± {rho*eps*1e6:.2f})·10^-6 Ω·m")""",
+print(f"rho = ({rho*1e6:.3f} ± {rho*eps*1e6:.3f})·10^-6 Ω·m")""",
  questions=["Zanjir qismi uchun Om qonunini ta’riflang.", "Qaysi hollarda a) va b) sxemalar ishlatiladi?", "VAX to‘g‘ri chiziq bo‘lmasa, bu nimani bildiradi?", "Simning solishtirma qarshiligi nimalarga bog‘liq?", "Nima uchun sim diametrini o‘lchash xatoligi natijaga eng katta ta’sir qiladi?"]
 ))
 
