@@ -558,7 +558,7 @@ def sims_page():
 def annot_page():
     toc = [("bib", "Bibliografik ma’lumot"), ("ann", "Annotatsiya (uz/ru/en)"), ("soz", "So‘z boshi"), ("fan", "Fan ma’lumotlari"), ("tn", "Ta’lim natijalari"), ("std", "Xalqaro standartlar"), ("mund", "Mundarija"), ("adab", "Adabiyotlar"), ("foyd", "Foydalanish tavsiyalari")]
     S = []
-    S.append(sec("bib", 1, "Bibliografik ma’lumot", f"""<p><b>{AUTHOR}</b> Umumiy fizika: interaktiv ovozli elektron darslik (bakalavriat, 60530100 — Kimyo). — Qo‘qon: Qo‘qon davlat universiteti, 2026.</p>
+    S.append(sec("bib", 1, "Bibliografik ma’lumot", f"""<p><b>{AUTHOR}</b> Umumiy fizika: interaktiv ovozli elektron darslik (bakalavriat, 60530100 — Kimyo). — Qo‘qon: Qo‘qon davlat universiteti, 2026. — DOI: <a href="https://doi.org/10.5281/zenodo.25177537" target="_blank" rel="noopener">10.5281/zenodo.25177537</a>.</p>
 <p><b>Fan dasturini tuzuvchi:</b> Meliqo‘ziyev D.J. — QDU Fizika va astronomiya kafedrasi o‘qituvchisi.</p>
 <p><b>Taqrizchilar:</b> N.X. Yo‘ldoshev — fizika-matematika fanlari doktori, professor (Farg‘ona davlat texnika universiteti, “Fizika” kafedrasi); F.O. Dadaboyeva — pedagogika fanlari bo‘yicha falsafa doktori (PhD), dotsent (Qo‘qon davlat universiteti, “Fizika va astronomiya” kafedrasi).</p>
 <p><b>Litsenziya:</b> © 2026 {AUTHOR} Darslik mazmuni — <a rel="license noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> (muallifni ko‘rsatib, notijorat maqsadda erkin foydalanish va o‘zgartirish mumkin; o‘zgartirilgan nusxa shu litsenziyada tarqatiladi); dastur kodi — MIT. Batafsil: <a href="https://github.com/Dadaxon82/Umumiy-fizika/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>.</p>
