@@ -1,10 +1,10 @@
 # Umumiy fizika — interaktiv ovozli elektron darslik
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177537.svg)](https://doi.org/10.5281/zenodo.25177537)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25177538.svg)](https://doi.org/10.5281/zenodo.25177538)
 
 Qo‘qon davlat universiteti, Fizika va astronomiya kafedrasi · 60530100 — Kimyo (bakalavriat) · fan kodi **UMF11210** · 10 ECTS (300 soat: ma’ruza 54, laboratoriya 66, mustaqil ta’lim 180) · 2026/2027 o‘quv yili, 1–2-semestr.
 
-Muallif: **Meliqo‘ziyev D.J.** Sayt: https://dadaxon82.github.io/Umumiy-fizika/ · DOI: [10.5281/zenodo.25177537](https://doi.org/10.5281/zenodo.25177537)
+Muallif: **Meliqo‘ziyev D.J.** Sayt: https://dadaxon82.github.io/Umumiy-fizika/ · DOI: [10.5281/zenodo.25177538](https://doi.org/10.5281/zenodo.25177538)
 
 Darslik fan dasturidagi besh bo‘limni qamrab oladi: mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi.
 
@@ -201,6 +201,6 @@ Batafsil: `LICENSE`.
 
 ## Iqtibos keltirish
 
-Meliqo‘ziyev D.J. Umumiy fizika: interaktiv ovozli elektron darslik (bakalavriat, 60530100 — Kimyo). — Qo‘qon: Qo‘qon davlat universiteti, 2026. — DOI: [10.5281/zenodo.25177537](https://doi.org/10.5281/zenodo.25177537).
+Meliqo‘ziyev D.J. Umumiy fizika: interaktiv ovozli elektron darslik (bakalavriat, 60530100 — Kimyo). — Qo‘qon: Qo‘qon davlat universiteti, 2026. — DOI: [10.5281/zenodo.25177538](https://doi.org/10.5281/zenodo.25177538).
 
-Bu DOI Zenodo arxividagi barcha versiyalarni bildiradi va har doim oxirgisini ochadi. Har bir versiyaning o‘z DOI si bor: v1.0 — [10.5281/zenodo.25177538](https://doi.org/10.5281/zenodo.25177538).
+Bu DOI Zenodo arxividagi v1.0 versiyasiniki. Barcha versiyalar uchun umumiy DOI — [10.5281/zenodo.25177537](https://doi.org/10.5281/zenodo.25177537): u har doim oxirgi versiyani ochadi.
