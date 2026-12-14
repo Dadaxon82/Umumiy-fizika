@@ -1,0 +1,36 @@
+{
+  "title": "Umumiy fizika: interaktiv ovozli elektron darslik",
+  "upload_type": "publication",
+  "publication_type": "book",
+  "description": "<p><strong>Umumiy fizika: interaktiv ovozli elektron darslik</strong> (bakalavriat, 60530100 — Kimyo; fan kodi UMF11210). Sayt: <a href=\"https://dadaxon82.github.io/Umumiy-fizika/\">https://dadaxon82.github.io/Umumiy-fizika/</a></p><p><strong>O‘zbekcha.</strong> Elektron darslikda umumiy fizika kursining besh bo‘limi — mexanika, molekulyar fizika va termodinamika, elektr va magnetizm, optika, atom va yadro fizikasi — fan dasturidagi 27 ta ma’ruza, 33 ta laboratoriya mashg‘uloti va 45 ta mustaqil ta’lim mavzusi asosida bayon etilgan. Har bir ma’ruza maqsad va ta’lim natijalari, nazariy qism, ishlangan misollar, interaktiv model, sun’iy intellekt bilan ishlash topshirig‘i, tipik xato tushunchalar tahlili, 10 savolli test va adabiyotlardan iborat; matn tabiiy o‘zbekcha ovozda tinglanadi. Laboratoriya ishlari o‘lchash xatoliklarini xalqaro GUM tavsiyalari asosida baholash va natijalarni Python bilan qayta ishlashni o‘z ichiga oladi. Darslik kimyo yo‘nalishi talabalari va o‘qituvchilar uchun mo‘ljallangan.</p><p><strong>English.</strong> This interactive, voice-enabled e-textbook covers the five parts of the general physics course — mechanics, molecular physics and thermodynamics, electricity and magnetism, optics, atomic and nuclear physics — following the 27 lectures, 33 laboratory sessions and 45 independent-study topics of the approved syllabus. Each lecture includes learning objectives and outcomes, theory, worked examples, an interactive model, an AI-assisted task, an analysis of common misconceptions, a 10-question quiz and references; the text can be listened to in natural Uzbek speech. Laboratory work includes uncertainty evaluation following the GUM and data processing in Python. It is intended for Chemistry undergraduates and instructors.</p><p><strong>Русский.</strong> В электронном учебнике изложены пять разделов курса общей физики — механика, молекулярная физика и термодинамика, электричество и магнетизм, оптика, атомная и ядерная физика — в соответствии с 27 лекциями, 33 лабораторными занятиями и 45 темами самостоятельной работы учебной программы. Каждая лекция содержит цели и результаты обучения, теорию, решённые примеры, интерактивную модель, задание с использованием ИИ, разбор типичных ошибок, тест из 10 вопросов и список литературы; текст озвучен естественным узбекским голосом. Лабораторные работы включают оценку погрешностей по рекомендациям GUM и обработку результатов на Python. Учебник предназначен для студентов направления «Химия» и преподавателей.</p><p>Taqrizchilar: N.X. Yo‘ldoshev — fizika-matematika fanlari doktori, professor (Farg‘ona davlat texnika universiteti, “Fizika” kafedrasi); F.O. Dadaboyeva — pedagogika fanlari bo‘yicha falsafa doktori (PhD), dotsent (Qo‘qon davlat universiteti, “Fizika va astronomiya” kafedrasi).</p><p>Darslik “Umumiy fizika” fanining 2026/2027 o‘quv yili uchun tasdiqlangan o‘quv dasturi (UMF11210) asosida tayyorlangan.</p><p>Arxivda saytning to‘liq manbasi bor: HTML sahifalar, 2D va 3D interaktiv modellar, o‘zbekcha ovoz fayllari (audio/uz) va sahifalarni yig‘uvchi kod (gen/).</p><p>Litsenziya: darslik mazmuni — CC BY-NC-SA 4.0; dastur kodi — MIT (LICENSE-CODE); uchinchi tomon fayllari (vendor/, img/textures/) o‘z litsenziyalarida qoladi; muallif surati (img/muallif.webp) litsenziyaga kirmaydi. Batafsil: LICENSE.</p>",
+  "creators": [
+    {
+      "name": "Meliqo‘ziyev, D. J.",
+      "affiliation": "Qo‘qon davlat universiteti (Kokand State University)",
+      "orcid": "0009-0006-2704-7134"
+    }
+  ],
+  "access_right": "open",
+  "license": "cc-by-nc-sa-4.0",
+  "keywords": [
+    "umumiy fizika",
+    "elektron darslik",
+    "interaktiv modellar",
+    "virtual laboratoriya",
+    "o‘lchash noaniqligi (GUM)",
+    "kimyo bakalavriati",
+    "UMF11210",
+    "general physics",
+    "interactive e-textbook",
+    "physics education",
+    "virtual laboratory",
+    "Uzbek"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://dadaxon82.github.io/Umumiy-fizika/",
+      "relation": "isVariantFormOf",
+      "scheme": "url"
+    }
+  ]
+}
